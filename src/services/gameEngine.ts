@@ -915,6 +915,18 @@ export const gameEngine = {
     return session.leaderboard;
   },
 
+  // Host adjusts a participant's score manually on the leaderboard
+  adjustPlayerScore(pin: string, playerId: string, delta: number): LeaderboardEntry[] {
+    const session = this.getSession(pin);
+    if (!session || !session.participants[playerId]) return [];
+    session.participants[playerId].score = Math.max(0, (session.participants[playerId].score || 0) + delta);
+    const leaderboard = this._computeLeaderboard(session);
+    session.leaderboard = leaderboard;
+    this.saveSession(session, { type: 'LEADERBOARD_READY', leaderboard });
+    this.broadcast(pin, { type: 'LEADERBOARD_READY', leaderboard });
+    return leaderboard;
+  },
+
   // Show leaderboard screen
   showLeaderboard(pin: string): void {
     const session = this.getSession(pin);

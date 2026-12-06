@@ -1,20 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { LeaderboardEntry } from '../../types/game';
 import { FullBodyKahootCharacter } from '../common/FullBodyKahootCharacter';
-import { ChevronRight, Flame, Rocket, Award } from 'lucide-react';
+import { ChevronRight, Flame, Rocket, Award, SlidersHorizontal, Plus, Minus } from 'lucide-react';
 
 interface LeaderboardScreenProps {
   leaderboard: LeaderboardEntry[];
   onNext: () => void;
   isLastQuestion: boolean;
+  onAdjustScore?: (playerId: string, delta: number) => void;
 }
 
 export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
   leaderboard,
   onNext,
   isLastQuestion,
+  onAdjustScore,
 }) => {
   const [visible, setVisible] = useState<boolean[]>([]);
+  const [showHostControls, setShowHostControls] = useState(false);
 
   useEffect(() => {
     setVisible([]);
@@ -106,14 +109,36 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
                 </div>
               </div>
 
-              {/* Right: Score */}
-              <div className="text-right">
-                <span className="text-xl sm:text-2xl font-black text-slate-900 font-mono">
-                  {entry.score.toLocaleString()}
-                </span>
-                <span className="text-xs font-extrabold text-slate-400 block -mt-1">
-                  pts
-                </span>
+              {/* Right: Score + Optional Host Score Controls */}
+              <div className="flex items-center space-x-3">
+                {showHostControls && onAdjustScore && (
+                  <div className="flex items-center space-x-1">
+                    <button
+                      type="button"
+                      onClick={() => onAdjustScore(entry.playerId, -100)}
+                      title="Subtract 100 pts"
+                      className="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-black text-xs flex items-center cursor-pointer"
+                    >
+                      <Minus className="w-3 h-3 mr-0.5" />100
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onAdjustScore(entry.playerId, 100)}
+                      title="Add 100 pts"
+                      className="px-2 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-700 font-black text-xs flex items-center cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3 mr-0.5" />100
+                    </button>
+                  </div>
+                )}
+                <div className="text-right">
+                  <span className="text-xl sm:text-2xl font-black text-slate-900 font-mono">
+                    {entry.score.toLocaleString()}
+                  </span>
+                  <span className="text-xs font-extrabold text-slate-400 block -mt-1">
+                    pts
+                  </span>
+                </div>
               </div>
             </div>
           );
@@ -121,7 +146,24 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
       </div>
 
       {/* FOOTER */}
-      <footer className="px-8 py-5 bg-[#381174]/95 border-t border-purple-800/40 flex items-center justify-end shadow-2xl">
+      <footer className="px-8 py-5 bg-[#381174]/95 border-t border-purple-800/40 flex items-center justify-between shadow-2xl">
+        {onAdjustScore ? (
+          <button
+            type="button"
+            onClick={() => setShowHostControls((prev) => !prev)}
+            className={`px-4 py-2.5 rounded-xl font-black text-xs transition flex items-center space-x-2 border cursor-pointer ${
+              showHostControls
+                ? 'bg-amber-400 text-slate-950 border-amber-300'
+                : 'bg-white/10 hover:bg-white/20 text-purple-200 border-white/20'
+            }`}
+          >
+            <SlidersHorizontal className="w-4 h-4" />
+            <span>{showHostControls ? 'Done Editing Scores' : 'Host Score Controls'}</span>
+          </button>
+        ) : (
+          <div />
+        )}
+
         <button
           onClick={onNext}
           className="px-8 py-3.5 bg-white hover:bg-slate-100 active:scale-95 text-[#46178F] font-black text-base rounded-2xl shadow-xl transition flex items-center space-x-2 cursor-pointer border-b-4 border-slate-300"

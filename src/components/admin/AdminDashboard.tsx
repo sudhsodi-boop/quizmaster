@@ -1,7 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useQuiz } from '../../context/QuizContext';
 import { Quiz } from '../../types/quiz';
 import { QuizCard } from './QuizCard';
+import { parseWordQuizFile } from '../../utils/wordQuizParser';
 import { 
   PlusCircle, 
   Search, 
@@ -11,7 +12,8 @@ import {
   Trophy, 
   RotateCcw,
   Sparkles,
-  Compass
+  Compass,
+  FileUp
 } from 'lucide-react';
 
 interface AdminDashboardProps {
@@ -38,7 +40,36 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     duplicateQuiz,
     deleteQuiz,
     resetToDefault,
+    createQuiz,
   } = useQuiz();
+  const wordInputRef = useRef<HTMLInputElement>(null);
+  const [importingWord, setImportingWord] = useState(false);
+
+  const handleWordUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImportingWord(true);
+    try {
+      const parsed = await parseWordQuizFile(file);
+      if (parsed.questions.length === 0) {
+        alert('No questions with multiple-choice options were found in that Word file. Make sure each question has options (e.g. A), B), C), D)).');
+        return;
+      }
+      const created = createQuiz({
+        title: parsed.title,
+        description: `Imported from ${file.name} (${parsed.rounds.length} round${parsed.rounds.length !== 1 ? 's' : ''}, ${parsed.questions.length} questions)`,
+        category: parsed.rounds[0] || 'General',
+        questions: parsed.questions,
+      });
+      onEditQuiz(created);
+    } catch (err) {
+      console.error('Word import error:', err);
+      alert('Failed to read Word (.docx) file. Please ensure it is a valid .docx document.');
+    } finally {
+      setImportingWord(false);
+      e.target.value = '';
+    }
+  };
 
   // Aggregate stats
   const totalQuestions = useMemo(() => {
@@ -67,7 +98,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center space-x-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             onClick={resetToDefault}
             title="Reload initial seed quizzes"
@@ -76,6 +107,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <RotateCcw className="w-4 h-4 text-slate-400" />
             <span>Reset Demo Data</span>
           </button>
+
+          <button
+            onClick={() => wordInputRef.current?.click()}
+            disabled={importingWord}
+            title="Upload a .docx Word file with questions, rounds, and bold/highlighted answers"
+            className="px-4 py-2.5 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-bold flex items-center space-x-1.5 transition active:scale-95"
+          >
+            <FileUp className="w-4 h-4 text-purple-600" />
+            <span>{importingWord ? 'Importing...' : 'Import Word (.docx)'}</span>
+          </button>
+          <input
+            ref={wordInputRef}
+            type="file"
+            accept=".docx"
+            className="hidden"
+            onChange={handleWordUpload}
+          />
 
           <button
             onClick={onCreateNewQuiz}

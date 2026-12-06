@@ -9,6 +9,7 @@ interface QuestionResultsScreenProps {
   results: QuestionResults;
   question: Question;
   onNext: () => void;
+  onSkipLeaderboard?: () => void;
 }
 
 const OPTION_THEMES = [
@@ -55,6 +56,7 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
   results,
   question,
   onNext,
+  onSkipLeaderboard,
 }) => {
   const [animatedHeights, setAnimatedHeights] = useState<number[]>([]);
 
@@ -361,13 +363,23 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
           </div>
         </div>
 
-        <button
-          onClick={onNext}
-          className="px-8 py-3.5 bg-white hover:bg-slate-100 active:scale-95 text-[#46178F] font-black text-base rounded-2xl shadow-xl transition flex items-center space-x-2 cursor-pointer border-b-4 border-slate-300"
-        >
-          <span>Next</span>
-          <ChevronRight className="w-5 h-5 stroke-[3]" />
-        </button>
+        <div className="flex items-center space-x-3">
+          {onSkipLeaderboard && (
+            <button
+              onClick={onSkipLeaderboard}
+              className="px-5 py-3.5 bg-white/15 hover:bg-white/25 active:scale-95 text-white font-black text-sm rounded-2xl transition cursor-pointer border border-white/20"
+            >
+              Skip Leaderboard
+            </button>
+          )}
+          <button
+            onClick={onNext}
+            className="px-8 py-3.5 bg-white hover:bg-slate-100 active:scale-95 text-[#46178F] font-black text-base rounded-2xl shadow-xl transition flex items-center space-x-2 cursor-pointer border-b-4 border-slate-300"
+          >
+            <span>Leaderboard</span>
+            <ChevronRight className="w-5 h-5 stroke-[3]" />
+          </button>
+        </div>
       </footer>
     </div>
   );

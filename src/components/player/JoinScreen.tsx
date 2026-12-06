@@ -154,7 +154,7 @@ export const JoinScreen: React.FC<JoinScreenProps> = ({
       <header className="z-10 text-center pt-2">
         <div className="flex items-center justify-center space-x-1.5 mb-1">
           <span className="text-4xl sm:text-5xl font-black tracking-tight text-white drop-shadow-md">
-            Kahoot<span className="text-amber-400">!</span>
+            Quiz<span className="text-amber-400">Master</span>
           </span>
         </div>
       </header>

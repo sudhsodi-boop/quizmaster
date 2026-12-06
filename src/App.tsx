@@ -44,7 +44,7 @@ const AppContent: React.FC = () => {
   const { user } = useAuth();
   const { createQuiz, updateQuiz } = useQuiz();
 
-  // If URL has ?pin=XXXXXX or path is /join, land on 'join' by default!
+  // If URL has ?pin=XXXXXX or path is /join, open 'join'; otherwise default to Main Dashboard
   const [currentView, setCurrentView] = useState<AppView>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -52,7 +52,7 @@ const AppContent: React.FC = () => {
         return 'join';
       }
     }
-    return 'join'; // Kahoot default entry experience is the join screen!
+    return 'dashboard';
   });
 
   // Active quiz / session state
@@ -401,6 +401,7 @@ const AppContent: React.FC = () => {
             results={lastResults}
             question={activeHostSession.quiz.questions[lastResults.questionIndex]}
             onNext={handleHostResultsNext}
+            onSkipLeaderboard={handleHostLeaderboardNext}
           />
         )}
 
@@ -409,6 +410,10 @@ const AppContent: React.FC = () => {
             leaderboard={currentLeaderboard.length > 0 ? currentLeaderboard : gameEngine.getLeaderboard(activeHostSession.pin)}
             onNext={handleHostLeaderboardNext}
             isLastQuestion={activeHostSession.currentQuestionIndex >= activeHostSession.quiz.questions.length - 1}
+            onAdjustScore={(playerId, delta) => {
+              const updatedLb = gameEngine.adjustPlayerScore(activeHostSession.pin, playerId, delta);
+              setCurrentLeaderboard(updatedLb);
+            }}
           />
         )}
 

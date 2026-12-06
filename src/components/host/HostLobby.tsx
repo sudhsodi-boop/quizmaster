@@ -107,7 +107,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
       <header className="px-8 py-3.5 bg-[#381174]/95 border-b border-purple-800/40 flex items-center justify-between shrink-0 z-10 shadow-md">
         <div className="flex items-center space-x-3">
           <span className="text-2xl font-black text-white tracking-tight">
-            Kahoot<span className="text-amber-400">!</span>
+            Quiz<span className="text-amber-400">Master</span>
           </span>
           <span className="text-xs text-purple-300 font-bold px-2 py-0.5 rounded-full bg-white/10 border border-white/10">
             Host Screen
@@ -181,8 +181,8 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
             <span className="text-xs font-black uppercase tracking-widest text-purple-700 bg-purple-100 px-3 py-1 rounded-full border border-purple-200">
               Join at
             </span>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight">
-              kahoot.it
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight break-all">
+              {typeof window !== 'undefined' ? window.location.host : 'QuizMaster'}
             </h1>
             <p className="text-xs sm:text-sm font-bold text-slate-500">
               with Game PIN:

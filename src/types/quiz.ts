@@ -33,6 +33,7 @@ export interface SliderConfig {
 export interface Question {
   id: string;
   title: string;
+  round?: string;
   type: QuestionType;
   timeLimit: number; // in seconds (e.g. 5, 10, 20, 30, 60, 90, 120)
   points: number;    // e.g. 1000 (standard), 2000 (double), 0 (none)

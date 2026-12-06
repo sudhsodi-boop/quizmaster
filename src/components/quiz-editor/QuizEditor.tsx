@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Quiz, Question, AnswerOption, QuestionType, ShapeType, CardColor } from '../../types/quiz';
-import { 
+import { parseWordQuizFile } from '../../utils/wordQuizParser';
+import {
   ArrowLeft, 
   Save, 
   Eye, 
@@ -18,7 +19,8 @@ import {
   Upload,
   AlertCircle,
   Music,
-  Bell
+  Bell,
+  FileUp
 } from 'lucide-react';
 
 interface QuizEditorProps {
@@ -54,6 +56,28 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
   const [saveSuccess, setSaveSuccess] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
+  const wordImportRef = useRef<HTMLInputElement>(null);
+
+  const handleImportWordIntoQuiz = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = await parseWordQuizFile(file);
+      if (parsed.questions.length === 0) {
+        setValidationError('No valid multiple-choice questions found in Word file.');
+        return;
+      }
+      setQuiz((prev) => ({
+        ...prev,
+        questions: [...prev.questions, ...parsed.questions],
+      }));
+      setActiveQuestionIndex(quiz.questions.length);
+    } catch {
+      setValidationError('Failed to parse Word (.docx) file.');
+    } finally {
+      e.target.value = '';
+    }
+  };
 
   const activeQuestion: Question | undefined = quiz.questions[activeQuestionIndex];
 
@@ -364,6 +388,22 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
         {/* Action Controls */}
         <div className="flex items-center space-x-2 shrink-0">
           <button
+            onClick={() => wordImportRef.current?.click()}
+            className="px-3 py-2 border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-bold rounded-xl transition flex items-center space-x-1.5 active:scale-95"
+            title="Import questions & rounds from a .docx Word file"
+          >
+            <FileUp className="w-4 h-4 text-purple-600" />
+            <span className="hidden md:inline">Import Word</span>
+          </button>
+          <input
+            ref={wordImportRef}
+            type="file"
+            accept=".docx"
+            className="hidden"
+            onChange={handleImportWordIntoQuiz}
+          />
+
+          <button
             onClick={() => onPreview(quiz)}
             className="px-3.5 py-2 border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl transition flex items-center space-x-1.5 active:scale-95"
           >
@@ -439,13 +479,20 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                       : 'bg-white hover:bg-slate-50 border-slate-200'
                   }`}
                 >
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex items-center justify-between mb-1.5 gap-1">
                     <span className="text-xs font-extrabold text-slate-400">
                       #{idx + 1}
                     </span>
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 uppercase">
-                      {q.type.replace('_', ' ')}
-                    </span>
+                    <div className="flex items-center gap-1">
+                      {q.round && (
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 truncate max-w-[90px]">
+                          {q.round}
+                        </span>
+                      )}
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 uppercase">
+                        {q.type.replace('_', ' ')}
+                      </span>
+                    </div>
                   </div>
 
                   <p className="text-xs font-bold text-slate-800 line-clamp-2">
@@ -517,9 +564,18 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
             {/* Question Header & Prompt Input */}
             <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                  Question #{activeQuestionIndex + 1}
-                </span>
+                <div className="flex items-center space-x-2">
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                    Question #{activeQuestionIndex + 1}
+                  </span>
+                  <input
+                    type="text"
+                    value={activeQuestion.round || ''}
+                    onChange={(e) => updateActiveQuestion({ round: e.target.value })}
+                    placeholder="Round (e.g. Round 1)"
+                    className="px-2.5 py-1 bg-purple-50 border border-purple-200 rounded-lg text-xs font-bold text-purple-800 placeholder:text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-400/40 w-36"
+                  />
+                </div>
 
                 <div className="flex items-center space-x-2">
                   <button
