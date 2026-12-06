@@ -72,6 +72,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const endedRef = useRef(false);
   const lastTickRef = useRef(-1);
+  const customAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const question = session.quiz.questions[session.currentQuestionIndex];
   const duration = session.currentQuestionDuration || question?.timeLimit || 20;
@@ -121,7 +122,15 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
 
     tick();
     intervalRef.current = setInterval(tick, 100);
-    if (question?.type !== 'BUZZ') {
+    const customAudioSrc = question?.audioUrl || (question?.type !== 'BUZZ' ? session.quiz.backgroundMusicUrl : undefined);
+    if (customAudioSrc && !isMuted) {
+      sfx.stopMusic();
+      const audioEl = new Audio(customAudioSrc);
+      audioEl.loop = !question?.audioUrl;
+      audioEl.volume = 0.6;
+      audioEl.play().catch(() => {});
+      customAudioRef.current = audioEl;
+    } else if (question?.type !== 'BUZZ') {
       sfx.startQuestionMusic();
     } else {
       sfx.stopMusic();
@@ -129,9 +138,13 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
 
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
+      if (customAudioRef.current) {
+        customAudioRef.current.pause();
+        customAudioRef.current = null;
+      }
       sfx.stopMusic();
     };
-  }, [session.questionStartTime, duration, handleEnd, question?.type]);
+  }, [session.questionStartTime, duration, handleEnd, question?.type, question?.audioUrl, session.quiz.backgroundMusicUrl, isMuted]);
 
   // Subscribe to real-time updates and auto-advance if all answered
   useEffect(() => {
@@ -236,12 +249,17 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
       </header>
 
       {/* QUESTION PROMPT CARD (Signature Kahoot White Banner) */}
-      <div className="px-6 pt-5 pb-2 z-10">
+      <div className="px-6 pt-5 pb-2 z-10 space-y-2">
         <div className="max-w-5xl mx-auto bg-white text-slate-900 rounded-2xl shadow-2xl px-8 py-5 border-b-4 border-slate-300 text-center">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight leading-snug">
             {question.title}
           </h2>
         </div>
+        {question.hostNotes && (
+          <div className="max-w-3xl mx-auto bg-amber-400/20 border border-amber-300/40 text-amber-100 rounded-xl px-4 py-1.5 text-xs font-bold text-center">
+            Host Note: {question.hostNotes}
+          </div>
+        )}
       </div>
 
       {/* CENTER STAGE: Timer (Left) + Media Image (Center) + Counter (Right) */}

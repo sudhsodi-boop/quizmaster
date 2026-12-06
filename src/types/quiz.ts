@@ -38,10 +38,12 @@ export interface Question {
   timeLimit: number; // in seconds (e.g. 5, 10, 20, 30, 60, 90, 120)
   points: number;    // e.g. 1000 (standard), 2000 (double), 0 (none)
   imageUrl?: string;
+  audioUrl?: string;
   options: AnswerOption[];
   acceptableAnswers?: string[]; // For TYPE_ANSWER
   sliderConfig?: SliderConfig;  // For SLIDER
   explanation?: string;
+  hostNotes?: string;
 }
 
 export interface Quiz {
@@ -50,6 +52,7 @@ export interface Quiz {
   description: string;
   category: string;
   coverImage: string;
+  backgroundMusicUrl?: string;
   questions: Question[];
   isPublic: boolean;
   authorId?: string;

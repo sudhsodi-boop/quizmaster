@@ -11,7 +11,8 @@ import {
   MoreVertical,
   CheckCircle2,
   AlertTriangle,
-  Link2
+  Link2,
+  Download
 } from 'lucide-react';
 import { Modal } from '../common/Modal';
 
@@ -110,6 +111,22 @@ export const QuizCard: React.FC<QuizCardProps> = ({
                 >
                   <Eye className="w-3.5 h-3.5 text-slate-500" />
                   <span>Preview</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setShowMenu(false);
+                    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(quiz, null, 2));
+                    const a = document.createElement('a');
+                    a.setAttribute('href', dataStr);
+                    a.setAttribute('download', `quizmaster-${quiz.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`);
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                  }}
+                  className="w-full text-left px-3.5 py-1.5 text-xs text-slate-700 hover:bg-slate-100 flex items-center space-x-2 font-medium"
+                >
+                  <Download className="w-3.5 h-3.5 text-slate-500" />
+                  <span>Download (.json)</span>
                 </button>
                 <div className="border-t border-slate-100 my-1" />
                 <button

@@ -358,6 +358,13 @@ const AppContent: React.FC = () => {
           <QuizEditor
             quiz={editingQuiz}
             onSave={handleSaveQuiz}
+            onSaveAsCopy={(copySource) => {
+              const copied = createQuiz({
+                ...copySource,
+                title: `${copySource.title} (Copy)`,
+              });
+              setEditingQuiz(copied);
+            }}
             onCancel={() => {
               setEditingQuiz(null);
               setCurrentView('dashboard');

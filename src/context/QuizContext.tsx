@@ -66,6 +66,7 @@ export const QuizProvider: React.FC<{ children: React.ReactNode }> = ({ children
       description: quizData?.description || 'A fun new interactive quiz!',
       category: quizData?.category || 'General',
       coverImage: quizData?.coverImage || 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?auto=format&fit=crop&w=1200&q=80',
+      backgroundMusicUrl: quizData?.backgroundMusicUrl,
       isPublic: quizData?.isPublic ?? true,
       playCount: 0,
       createdAt: new Date().toISOString(),

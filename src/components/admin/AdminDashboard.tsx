@@ -2,7 +2,12 @@ import React, { useMemo, useRef, useState } from 'react';
 import { useQuiz } from '../../context/QuizContext';
 import { Quiz } from '../../types/quiz';
 import { QuizCard } from './QuizCard';
-import { parseWordQuizFile } from '../../utils/wordQuizParser';
+import { ImportQuestionsModal } from '../quiz-editor/ImportQuestionsModal';
+import {
+  listRecoveryDrafts,
+  removeRecoveryDraft,
+  RecoveryDraft,
+} from '../../utils/recoveryDrafts';
 import { gameEngine } from '../../services/gameEngine';
 import QRCode from 'qrcode';
 import { 
@@ -48,8 +53,38 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     resetToDefault,
     createQuiz,
   } = useQuiz();
-  const wordInputRef = useRef<HTMLInputElement>(null);
-  const [importingWord, setImportingWord] = useState(false);
+  const jsonInputRef = useRef<HTMLInputElement>(null);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [showDraftsModal, setShowDraftsModal] = useState(false);
+  const [recoveryDrafts, setRecoveryDrafts] = useState<RecoveryDraft[]>(() => listRecoveryDrafts());
+
+  const refreshDrafts = () => setRecoveryDrafts(listRecoveryDrafts());
+
+  const handleJsonImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as Partial<Quiz>;
+      if (!parsed.questions || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
+        alert('Invalid QuizMaster .json file: no questions found.');
+        return;
+      }
+      const created = createQuiz({
+        title: parsed.title || file.name.replace(/\.json$/i, ''),
+        description: parsed.description || 'Imported from JSON',
+        category: parsed.category || 'General',
+        coverImage: parsed.coverImage,
+        backgroundMusicUrl: parsed.backgroundMusicUrl,
+        questions: parsed.questions,
+      });
+      onEditQuiz(created);
+    } catch {
+      alert('Failed to parse .json quiz file.');
+    } finally {
+      e.target.value = '';
+    }
+  };
   const [assignedLink, setAssignedLink] = useState<{ title: string; url: string; qr: string } | null>(null);
   const [copiedChallenge, setCopiedChallenge] = useState(false);
 
@@ -66,30 +101,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setCopiedChallenge(false);
   };
 
-  const handleWordUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setImportingWord(true);
-    try {
-      const parsed = await parseWordQuizFile(file);
-      if (parsed.questions.length === 0) {
-        alert('No questions with multiple-choice options were found in that Word file. Make sure each question has options (e.g. A), B), C), D)).');
-        return;
-      }
-      const created = createQuiz({
-        title: parsed.title,
-        description: `Imported from ${file.name} (${parsed.rounds.length} round${parsed.rounds.length !== 1 ? 's' : ''}, ${parsed.questions.length} questions)`,
-        category: parsed.rounds[0] || 'General',
-        questions: parsed.questions,
-      });
-      onEditQuiz(created);
-    } catch (err) {
-      console.error('Word import error:', err);
-      alert('Failed to read Word (.docx) file. Please ensure it is a valid .docx document.');
-    } finally {
-      setImportingWord(false);
-      e.target.value = '';
-    }
+  const handleModalImport = (parsed: { title: string; questions: Quiz['questions']; rounds: string[]; fileName?: string }) => {
+    const created = createQuiz({
+      title: parsed.title,
+      description: parsed.fileName
+        ? `Imported from ${parsed.fileName} (${parsed.rounds.length || 1} round${(parsed.rounds.length || 1) !== 1 ? 's' : ''}, ${parsed.questions.length} questions)`
+        : `Imported (${parsed.rounds.length || 1} round${(parsed.rounds.length || 1) !== 1 ? 's' : ''}, ${parsed.questions.length} questions)`,
+      category: parsed.rounds[0] || 'General',
+      questions: parsed.questions,
+    });
+    onEditQuiz(created);
   };
 
   // Aggregate stats
@@ -130,21 +151,43 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </button>
 
           <button
-            onClick={() => wordInputRef.current?.click()}
-            disabled={importingWord}
-            title="Upload a .docx Word file with questions, rounds, and bold/highlighted answers"
+            onClick={() => jsonInputRef.current?.click()}
+            title="Import a downloaded .json quiz file"
+            className="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center space-x-1.5 transition active:scale-95"
+          >
+            <FileUp className="w-4 h-4 text-slate-500" />
+            <span>Import .json</span>
+          </button>
+          <input
+            ref={jsonInputRef}
+            type="file"
+            accept=".json,application/json"
+            className="hidden"
+            onChange={handleJsonImport}
+          />
+
+          {recoveryDrafts.length > 0 && (
+            <button
+              onClick={() => {
+                refreshDrafts();
+                setShowDraftsModal(true);
+              }}
+              title="Restore or clear unsaved auto-recovered quiz drafts"
+              className="px-3.5 py-2.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold flex items-center space-x-1.5 transition active:scale-95"
+            >
+              <RotateCcw className="w-4 h-4 text-amber-600" />
+              <span>Recover drafts ({recoveryDrafts.length})</span>
+            </button>
+          )}
+
+          <button
+            onClick={() => setIsImportModalOpen(true)}
+            title="Import questions from .docx, .txt, or pasted text"
             className="px-4 py-2.5 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-bold flex items-center space-x-1.5 transition active:scale-95"
           >
             <FileUp className="w-4 h-4 text-purple-600" />
-            <span>{importingWord ? 'Importing...' : 'Import Word (.docx)'}</span>
+            <span>Import Questions</span>
           </button>
-          <input
-            ref={wordInputRef}
-            type="file"
-            accept=".docx"
-            className="hidden"
-            onChange={handleWordUpload}
-          />
 
           <button
             onClick={onCreateNewQuiz}
@@ -286,6 +329,76 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           >
             Clear Filters
           </button>
+        </div>
+      )}
+
+      {/* Import Questions Modal (.docx, .txt, or Paste) */}
+      <ImportQuestionsModal
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        modeLabel="create"
+        onImport={handleModalImport}
+      />
+
+      {/* Recovery Drafts Modal */}
+      {showDraftsModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-lg font-black text-slate-900">Recover Unsaved Drafts</h3>
+                <p className="text-xs text-slate-500">
+                  Auto-saved snapshots from recent editing sessions in this browser.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowDraftsModal(false)}
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {recoveryDrafts.length === 0 ? (
+              <p className="text-xs text-slate-500 py-6 text-center">No recovery drafts found.</p>
+            ) : (
+              <div className="space-y-2 max-h-72 overflow-y-auto">
+                {recoveryDrafts.map((draft) => (
+                  <div
+                    key={draft.id}
+                    className="p-3 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-extrabold text-slate-900 truncate">{draft.title}</p>
+                      <p className="text-[11px] text-slate-500">
+                        {draft.questionCount} questions • Saved {new Date(draft.savedAt).toLocaleString()}
+                      </p>
+                    </div>
+                    <div className="flex items-center space-x-1.5 shrink-0">
+                      <button
+                        onClick={() => {
+                          setShowDraftsModal(false);
+                          onEditQuiz(draft.quiz);
+                        }}
+                        className="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold"
+                      >
+                        Restore
+                      </button>
+                      <button
+                        onClick={() => {
+                          removeRecoveryDraft(draft.id);
+                          refreshDrafts();
+                        }}
+                        className="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
