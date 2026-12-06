@@ -1,0 +1,223 @@
+import React, { useMemo } from 'react';
+import { useQuiz } from '../../context/QuizContext';
+import { Quiz } from '../../types/quiz';
+import { QuizCard } from './QuizCard';
+import { 
+  PlusCircle, 
+  Search, 
+  Layers, 
+  HelpCircle, 
+  Users, 
+  Trophy, 
+  RotateCcw,
+  Sparkles,
+  Compass
+} from 'lucide-react';
+
+interface AdminDashboardProps {
+  onEditQuiz: (quiz: Quiz) => void;
+  onPreviewQuiz: (quiz: Quiz) => void;
+  onCreateNewQuiz: () => void;
+  onHostQuiz: (quiz: Quiz) => void;
+}
+
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({
+  onEditQuiz,
+  onPreviewQuiz,
+  onCreateNewQuiz,
+  onHostQuiz,
+}) => {
+  const {
+    quizzes,
+    filteredQuizzes,
+    categories,
+    activeCategory,
+    setActiveCategory,
+    searchQuery,
+    setSearchQuery,
+    duplicateQuiz,
+    deleteQuiz,
+    resetToDefault,
+  } = useQuiz();
+
+  // Aggregate stats
+  const totalQuestions = useMemo(() => {
+    return quizzes.reduce((sum, q) => sum + (q.questions?.length || 0), 0);
+  }, [quizzes]);
+
+  const totalPlays = useMemo(() => {
+    return quizzes.reduce((sum, q) => sum + (q.playCount || 0), 0);
+  }, [quizzes]);
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      {/* Top Welcome & Quick Actions */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
+        <div>
+          <div className="flex items-center space-x-2">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200/60">
+              Admin & Host Suite
+            </span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
+            Quiz Management Center
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl">
+            Create, organize, test, and host interactive live multiplayer quizzes with real-time timers and leaderboards.
+          </p>
+        </div>
+
+        <div className="flex items-center space-x-3 shrink-0">
+          <button
+            onClick={resetToDefault}
+            title="Reload initial seed quizzes"
+            className="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold flex items-center space-x-1.5 transition active:scale-95"
+          >
+            <RotateCcw className="w-4 h-4 text-slate-400" />
+            <span>Reset Demo Data</span>
+          </button>
+
+          <button
+            onClick={onCreateNewQuiz}
+            className="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold rounded-xl shadow-md shadow-brand-500/20 hover:shadow-lg hover:shadow-brand-500/30 transition flex items-center space-x-2 active:scale-95"
+          >
+            <PlusCircle className="w-5 h-5" />
+            <span>Create New Quiz</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Stats Summary Bar */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-4">
+          <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+            <Layers className="w-6 h-6" />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Quizzes</p>
+            <h3 className="text-2xl font-extrabold text-slate-900">{quizzes.length}</h3>
+          </div>
+        </div>
+
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-4">
+          <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <HelpCircle className="w-6 h-6" />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Questions</p>
+            <h3 className="text-2xl font-extrabold text-slate-900">{totalQuestions}</h3>
+          </div>
+        </div>
+
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-4">
+          <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <Trophy className="w-6 h-6" />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Times Hosted</p>
+            <h3 className="text-2xl font-extrabold text-slate-900">{totalPlays}</h3>
+          </div>
+        </div>
+
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-4">
+          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <Compass className="w-6 h-6" />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Categories</p>
+            <h3 className="text-2xl font-extrabold text-slate-900">{categories.length - 1 || 1}</h3>
+          </div>
+        </div>
+      </div>
+
+      {/* Search & Category Filter Bar */}
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          {/* Search Box */}
+          <div className="relative flex-1 max-w-md">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+            <input
+              type="text"
+              placeholder="Search quizzes by title or category..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 shadow-xs transition"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 top-2.5 text-xs text-slate-400 hover:text-slate-600"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+
+          <div className="text-xs font-semibold text-slate-500 flex items-center justify-end">
+            Showing <span className="font-bold text-slate-800 mx-1">{filteredQuizzes.length}</span> of {quizzes.length} quizzes
+          </div>
+        </div>
+
+        {/* Category Pills */}
+        <div className="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-none">
+          {categories.map((cat) => {
+            const isActive = activeCategory.toLowerCase() === cat.name.toLowerCase();
+            return (
+              <button
+                key={cat.name}
+                onClick={() => setActiveCategory(cat.name)}
+                className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                  isActive
+                    ? 'bg-slate-900 text-white shadow-xs scale-105'
+                    : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200'
+                }`}
+              >
+                <span>{cat.name}</span>
+                <span className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] ${
+                  isActive ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-500'
+                }`}>
+                  {cat.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Quiz Grid */}
+      {filteredQuizzes.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredQuizzes.map((quiz) => (
+            <QuizCard
+              key={quiz.id}
+              quiz={quiz}
+              onEdit={onEditQuiz}
+              onPreview={onPreviewQuiz}
+              onDuplicate={duplicateQuiz}
+              onDelete={deleteQuiz}
+              onHost={onHostQuiz}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center max-w-lg mx-auto">
+          <div className="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+            <Search className="w-8 h-8" />
+          </div>
+          <h3 className="text-lg font-bold text-slate-800">No quizzes found</h3>
+          <p className="text-xs text-slate-500 mt-1">
+            {searchQuery
+              ? `No quizzes matching "${searchQuery}". Try clearing your search.`
+              : `No quizzes in category "${activeCategory}".`}
+          </p>
+          <button
+            onClick={() => { setSearchQuery(''); setActiveCategory('All'); }}
+            className="mt-4 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition"
+          >
+            Clear Filters
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};

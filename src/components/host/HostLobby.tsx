@@ -1,0 +1,280 @@
+import React, { useState, useEffect } from 'react';
+import { GameSession, Participant } from '../../types/game';
+import { gameEngine } from '../../services/gameEngine';
+import { sfx } from '../../services/audio';
+import { FullBodyKahootCharacter } from '../common/FullBodyKahootCharacter';
+import QRCode from 'qrcode';
+import { 
+  Users, 
+  Lock, 
+  Unlock, 
+  Play, 
+  X, 
+  Copy, 
+  Check, 
+  Volume2, 
+  VolumeX, 
+  UserX,
+  Sparkles
+} from 'lucide-react';
+
+interface HostLobbyProps {
+  session: GameSession;
+  onStartGame: () => void;
+  onCancelGame: () => void;
+}
+
+export const HostLobby: React.FC<HostLobbyProps> = ({
+  session: initialSession,
+  onStartGame,
+  onCancelGame,
+}) => {
+  const [session, setSession] = useState<GameSession>(initialSession);
+  const [qrCodeUrl, setQrCodeUrl] = useState<string>('');
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [isMuted, setIsMuted] = useState(sfx.getMuted());
+
+  const participants = Object.values(session.participants || {});
+  const joinUrl = `${window.location.origin}/?pin=${session.pin}`;
+
+  // Generate QR Code for fast mobile joining
+  useEffect(() => {
+    QRCode.toDataURL(joinUrl, {
+      width: 240,
+      margin: 1.5,
+      color: {
+        dark: '#250854',
+        light: '#ffffff',
+      },
+    })
+      .then((url) => setQrCodeUrl(url))
+      .catch((err) => console.error('Failed to generate QR Code:', err));
+  }, [joinUrl]);
+
+  // Subscribe to real-time events for this room
+  useEffect(() => {
+    const unsubscribe = gameEngine.subscribe(session.pin, (event, updatedSession) => {
+      if (updatedSession) {
+        setSession(updatedSession);
+      }
+      if (event.type === 'PLAYER_JOINED') {
+        sfx.playTick(1.2);
+      }
+    });
+
+    // Start lobby music
+    sfx.startLobbyMusic();
+
+    return () => {
+      unsubscribe();
+      sfx.stopMusic();
+    };
+  }, [session.pin]);
+
+  // Handle room lock toggle
+  const handleToggleLock = () => {
+    const isLocked = gameEngine.toggleRoomLock(session.pin);
+    setSession((prev) => ({ ...prev, isLocked }));
+  };
+
+  // Handle kick player
+  const handleKick = (playerId: string) => {
+    gameEngine.kickParticipant(session.pin, playerId);
+  };
+
+  // Copy Join Link
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(joinUrl);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+  const toggleSound = () => {
+    const next = !isMuted;
+    sfx.setMuted(next);
+    setIsMuted(next);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#46178F] text-white flex flex-col justify-between select-none font-sans relative overflow-hidden">
+      {/* Background ambient lighting */}
+      <div className="absolute inset-0 pointer-events-none opacity-20">
+        <div className="absolute top-10 left-1/4 w-96 h-96 bg-purple-400 rounded-full blur-[100px]" />
+        <div className="absolute bottom-10 right-1/4 w-96 h-96 bg-pink-500 rounded-full blur-[120px]" />
+      </div>
+
+      {/* TOP HEADER: Kahoot! Brand + Title + Quick Actions */}
+      <header className="px-8 py-3.5 bg-[#381174]/95 border-b border-purple-800/40 flex items-center justify-between shrink-0 z-10 shadow-md">
+        <div className="flex items-center space-x-3">
+          <span className="text-2xl font-black text-white tracking-tight">
+            Kahoot<span className="text-amber-400">!</span>
+          </span>
+          <span className="text-xs text-purple-300 font-bold px-2 py-0.5 rounded-full bg-white/10 border border-white/10">
+            Host Screen
+          </span>
+          <span className="text-xs font-bold text-purple-200 hidden sm:inline-block">
+            {session.quizTitle}
+          </span>
+        </div>
+
+        {/* Room Controls */}
+        <div className="flex items-center space-x-3">
+          {/* Sound Toggle */}
+          <button
+            onClick={toggleSound}
+            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition text-purple-200"
+            title="Toggle SFX"
+          >
+            {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+          </button>
+
+          {/* Lock / Unlock Toggle */}
+          <button
+            onClick={handleToggleLock}
+            className={`px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center space-x-1.5 border ${
+              session.isLocked
+                ? 'bg-amber-400 text-slate-900 border-amber-300 shadow-sm'
+                : 'bg-white/15 text-white border-white/20 hover:bg-white/25'
+            }`}
+          >
+            {session.isLocked ? (
+              <>
+                <Lock className="w-4 h-4" />
+                <span>Locked</span>
+              </>
+            ) : (
+              <>
+                <Unlock className="w-4 h-4 text-purple-300" />
+                <span>Lock</span>
+              </>
+            )}
+          </button>
+
+          {/* Copy Direct Join Link */}
+          <button
+            onClick={handleCopyLink}
+            className="px-3 py-1.5 bg-white/15 hover:bg-white/25 text-white border border-white/20 rounded-xl text-xs font-black transition flex items-center space-x-1.5"
+          >
+            {copiedLink ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-purple-300" />}
+            <span>{copiedLink ? 'Copied' : 'Link'}</span>
+          </button>
+
+          {/* Cancel Game Button */}
+          <button
+            onClick={() => {
+              gameEngine.endGame(session.pin);
+              onCancelGame();
+            }}
+            className="p-2 text-purple-300 hover:text-rose-400 hover:bg-white/10 rounded-xl transition"
+            title="Exit Lobby"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+      </header>
+
+      {/* CENTER PRESENTATION STAGE: Kahoot Giant Banner */}
+      <main className="flex-1 max-w-6xl w-full mx-auto p-6 sm:p-8 flex flex-col justify-between z-10">
+        {/* TOP BANNER: Instruction + Big PIN + QR Code */}
+        <div className="bg-white rounded-3xl shadow-[0_15px_35px_rgba(0,0,0,0.3)] p-6 sm:p-8 border-b-6 border-slate-300 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="text-center md:text-left space-y-2 flex-1">
+            <span className="text-xs font-black uppercase tracking-widest text-purple-700 bg-purple-100 px-3 py-1 rounded-full border border-purple-200">
+              Join at
+            </span>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight">
+              kahoot.it
+            </h1>
+            <p className="text-xs sm:text-sm font-bold text-slate-500">
+              with Game PIN:
+            </p>
+            <div className="pt-1">
+              <span className="text-5xl sm:text-6xl md:text-7xl font-black tracking-widest text-slate-900 font-mono select-all">
+                {session.pin.slice(0, 3)} {session.pin.slice(3)}
+              </span>
+            </div>
+          </div>
+
+          {/* QR Code */}
+          {qrCodeUrl && (
+            <div className="bg-slate-50 p-3.5 rounded-2xl shadow-inner border-2 border-slate-200 shrink-0 text-center flex flex-col items-center">
+              <img src={qrCodeUrl} alt="Scan to Join" className="w-36 h-36 sm:w-44 sm:h-44 rounded-xl object-contain" />
+              <span className="text-[11px] font-black text-slate-700 mt-2">Scan with camera to join</span>
+            </div>
+          )}
+        </div>
+
+        {/* PARTICIPANTS STAGE */}
+        <div className="my-6 flex-1 flex flex-col min-h-[220px]">
+          <div className="flex items-center justify-between mb-4 px-2">
+            <div className="flex items-center space-x-2">
+              <Users className="w-5 h-5 text-amber-300" />
+              <h3 className="text-base font-black text-white">
+                Players ({participants.length})
+              </h3>
+            </div>
+
+            {participants.length === 0 && (
+              <span className="text-xs text-purple-200 font-bold animate-pulse">
+                Waiting for players to join...
+              </span>
+            )}
+          </div>
+
+          {/* Player Cards */}
+          {participants.length > 0 ? (
+            <div className="flex-1 flex flex-wrap gap-3.5 content-start overflow-y-auto max-h-[300px] p-1">
+              {participants.map((p) => (
+                <div
+                  key={p.id}
+                  className="bg-white text-slate-900 rounded-2xl px-4 py-2 flex items-center space-x-3 shadow-lg border-b-4 border-slate-300 group transition-all duration-200 animate-in zoom-in-95 hover:scale-105"
+                >
+                  <FullBodyKahootCharacter avatarKey={p.avatar} size="sm" animate={true} />
+                  <span className="text-base font-black tracking-tight max-w-[150px] truncate">
+                    {p.nickname}
+                  </span>
+                  <button
+                    onClick={() => handleKick(p.id)}
+                    title={`Kick ${p.nickname}`}
+                    className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-600 transition"
+                  >
+                    <UserX className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-white/5 rounded-3xl border-2 border-dashed border-white/20">
+              <span className="text-sm font-black text-purple-200">
+                No players in lobby yet
+              </span>
+              <p className="text-xs text-purple-300/80 mt-1">
+                Open a new tab or use a mobile device and enter PIN <strong className="text-white font-mono">{session.pin}</strong>
+              </p>
+            </div>
+          )}
+        </div>
+      </main>
+
+      {/* BOTTOM FOOTER WITH GIANT START BUTTON */}
+      <footer className="px-8 py-5 bg-[#381174]/95 border-t border-purple-800/40 flex items-center justify-between z-10 shadow-2xl">
+        <div className="flex items-center space-x-2 text-xs font-bold text-purple-200">
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
+          <span>Kahoot Engine Active</span>
+        </div>
+
+        <button
+          onClick={onStartGame}
+          disabled={participants.length === 0}
+          className={`px-10 py-4 rounded-2xl font-black text-lg transition flex items-center space-x-2.5 shadow-2xl active:scale-95 border-b-4 ${
+            participants.length > 0
+              ? 'bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white border-emerald-700 cursor-pointer shadow-emerald-500/30'
+              : 'bg-slate-700/60 text-slate-400 border-slate-800 cursor-not-allowed opacity-50'
+          }`}
+        >
+          <Play className="w-5 h-5 fill-current" />
+          <span>Start ({participants.length})</span>
+        </button>
+      </footer>
+    </div>
+  );
+};

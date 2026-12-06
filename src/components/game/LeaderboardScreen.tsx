@@ -1,0 +1,135 @@
+import React, { useEffect, useState } from 'react';
+import { LeaderboardEntry } from '../../types/game';
+import { FullBodyKahootCharacter } from '../common/FullBodyKahootCharacter';
+import { ChevronRight, Flame, Rocket, Award } from 'lucide-react';
+
+interface LeaderboardScreenProps {
+  leaderboard: LeaderboardEntry[];
+  onNext: () => void;
+  isLastQuestion: boolean;
+}
+
+export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
+  leaderboard,
+  onNext,
+  isLastQuestion,
+}) => {
+  const [visible, setVisible] = useState<boolean[]>([]);
+
+  useEffect(() => {
+    setVisible([]);
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    leaderboard.slice(0, 5).forEach((_, i) => {
+      timers.push(
+        setTimeout(() => {
+          setVisible((prev) => {
+            const next = [...prev];
+            next[i] = true;
+            return next;
+          });
+        }, i * 150 + 100)
+      );
+    });
+    return () => timers.forEach(clearTimeout);
+  }, [leaderboard]);
+
+  const top5 = leaderboard.slice(0, 5);
+
+  return (
+    <div className="min-h-screen bg-[#46178F] text-white flex flex-col justify-between font-sans select-none overflow-hidden">
+      {/* TOP HEADER */}
+      <div className="px-8 pt-6 pb-3 text-center relative">
+        <div className="inline-flex items-center space-x-2 px-5 py-1.5 bg-[#381174] rounded-full border border-purple-500/30 text-xs font-black uppercase tracking-widest text-amber-300 mb-2 shadow-md">
+          <Award className="w-4 h-4 text-amber-300" />
+          <span>Scoreboard</span>
+        </div>
+        <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md">
+          Leaderboard
+        </h2>
+      </div>
+
+      {/* STAGGERED LEADERBOARD ROWS */}
+      <div className="flex-1 flex flex-col justify-center gap-4 px-6 max-w-3xl mx-auto w-full py-4 overflow-visible">
+        {top5.map((entry, i) => {
+          const isVisible = !!visible[i];
+
+          return (
+            <div
+              key={entry.playerId}
+              className={`
+                flex items-center justify-between px-6 py-3 rounded-2xl overflow-visible
+                bg-white text-slate-900 shadow-xl border-b-4 border-slate-300
+                transition-all duration-500 ease-out
+                ${entry.rank === 1 ? 'ring-4 ring-amber-300/80' : ''}
+                ${isVisible ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-6 scale-95'}
+              `}
+            >
+              {/* Left: Rank + Avatar + Name */}
+              <div className="flex items-center space-x-4 overflow-visible">
+                <div className={`w-10 h-10 rounded-xl font-black text-lg flex items-center justify-center shrink-0 shadow-sm ${
+                  entry.rank === 1 ? 'bg-amber-400 text-slate-950' : 'bg-[#46178F] text-white'
+                }`}>
+                  {entry.rank}
+                </div>
+                {/* Full body character in cheering celebratory victory pose */}
+                <div className="shrink-0 -my-3 overflow-visible">
+                  <FullBodyKahootCharacter 
+                    avatarKey={entry.avatar} 
+                    size="md" 
+                    animate={true} 
+                    pose="cheer" 
+                  />
+                </div>
+                <div>
+                  <div className="flex items-center space-x-2">
+                    <span className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+                      {entry.nickname}
+                    </span>
+                    {entry.isOnFire && (
+                      <span className="flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-xs font-black space-x-0.5 border border-amber-300">
+                        <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                        <span>{entry.streak}</span>
+                      </span>
+                    )}
+                    {entry.isHighestClimber && (
+                      <span className="flex items-center px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-black space-x-0.5 border border-indigo-300">
+                        <Rocket className="w-3.5 h-3.5 text-indigo-600" />
+                        <span>Climber</span>
+                      </span>
+                    )}
+                  </div>
+                  {entry.rankDelta > 0 && (
+                    <span className="text-xs font-bold text-emerald-600">
+                      ▲ Up {entry.rankDelta} place{entry.rankDelta > 1 ? 's' : ''}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Right: Score */}
+              <div className="text-right">
+                <span className="text-xl sm:text-2xl font-black text-slate-900 font-mono">
+                  {entry.score.toLocaleString()}
+                </span>
+                <span className="text-xs font-extrabold text-slate-400 block -mt-1">
+                  pts
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* FOOTER */}
+      <footer className="px-8 py-5 bg-[#381174]/95 border-t border-purple-800/40 flex items-center justify-end shadow-2xl">
+        <button
+          onClick={onNext}
+          className="px-8 py-3.5 bg-white hover:bg-slate-100 active:scale-95 text-[#46178F] font-black text-base rounded-2xl shadow-xl transition flex items-center space-x-2 cursor-pointer border-b-4 border-slate-300"
+        >
+          <span>{isLastQuestion ? 'Go to Podium' : 'Next Question'}</span>
+          <ChevronRight className="w-5 h-5 stroke-[3]" />
+        </button>
+      </footer>
+    </div>
+  );
+};

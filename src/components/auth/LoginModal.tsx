@@ -1,0 +1,216 @@
+import React, { useState } from 'react';
+import { Modal } from '../common/Modal';
+import { useAuth } from '../../context/AuthContext';
+import { Zap, Shield, Laptop, Smartphone, Mail, Lock, User, AlertCircle } from 'lucide-react';
+
+interface LoginModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
+  const { loginAsDemo, loginWithEmail, registerWithEmail, isFirebaseActive } = useAuth();
+  const [tab, setTab] = useState<'demo' | 'login' | 'register'>('demo');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleDemoSelect = (role: 'admin' | 'host' | 'player') => {
+    loginAsDemo(role);
+    onClose();
+  };
+
+  const handleEmailSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    try {
+      if (tab === 'login') {
+        const res = await loginWithEmail(email, password);
+        if (res.success) {
+          onClose();
+        } else {
+          setError(res.error || 'Failed to sign in');
+        }
+      } else {
+        const res = await registerWithEmail(email, password, name);
+        if (res.success) {
+          onClose();
+        } else {
+          setError(res.error || 'Failed to create account');
+        }
+      }
+    } catch (err: unknown) {
+      const error = err as Error;
+      setError(error.message || 'An unexpected error occurred');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} maxWidth="md">
+      <div className="text-center mb-6">
+        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white mx-auto mb-3 shadow-lg shadow-brand-500/25">
+          <Zap className="w-7 h-7 fill-amber-300 text-amber-300" />
+        </div>
+        <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+          Welcome to QuizMaster
+        </h2>
+        <p className="text-sm text-slate-500 mt-1">
+          {isFirebaseActive ? 'Connected to Firebase Authentication' : 'Instant local access & demo modes'}
+        </p>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex bg-slate-100 p-1 rounded-xl mb-6">
+        <button
+          onClick={() => { setTab('demo'); setError(null); }}
+          className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
+            tab === 'demo' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          Instant Demo
+        </button>
+        <button
+          onClick={() => { setTab('login'); setError(null); }}
+          className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
+            tab === 'login' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          Sign In
+        </button>
+        <button
+          onClick={() => { setTab('register'); setError(null); }}
+          className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
+            tab === 'register' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          Register
+        </button>
+      </div>
+
+      {error && (
+        <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center space-x-2">
+          <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* Instant Demo Selection */}
+      {tab === 'demo' && (
+        <div className="space-y-3">
+          <p className="text-xs font-semibold text-slate-500 mb-2">
+            Select a role to start testing immediately with zero credentials required:
+          </p>
+
+          <button
+            onClick={() => handleDemoSelect('admin')}
+            className="w-full p-3.5 border-2 border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 rounded-2xl flex items-center space-x-3 text-left transition group active:scale-[0.99]"
+          >
+            <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0 group-hover:bg-brand-600 group-hover:text-white transition-colors">
+              <Shield className="w-5 h-5" />
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center space-x-2">
+                <span className="font-bold text-sm text-slate-900">Admin Mode</span>
+                <span className="text-[10px] bg-purple-100 text-purple-800 font-bold px-1.5 py-0.5 rounded-full">Recommended</span>
+              </div>
+              <p className="text-xs text-slate-500">Create, edit, duplicate, and manage quizzes</p>
+            </div>
+          </button>
+
+          <button
+            onClick={() => handleDemoSelect('host')}
+            className="w-full p-3.5 border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 rounded-2xl flex items-center space-x-3 text-left transition group active:scale-[0.99]"
+          >
+            <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+              <Laptop className="w-5 h-5" />
+            </div>
+            <div className="flex-1">
+              <span className="font-bold text-sm text-slate-900">Host Mode</span>
+              <p className="text-xs text-slate-500">Launch live games and control question flow</p>
+            </div>
+          </button>
+
+          <button
+            onClick={() => handleDemoSelect('player')}
+            className="w-full p-3.5 border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 rounded-2xl flex items-center space-x-3 text-left transition group active:scale-[0.99]"
+          >
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+              <Smartphone className="w-5 h-5" />
+            </div>
+            <div className="flex-1">
+              <span className="font-bold text-sm text-slate-900">Participant Mode</span>
+              <p className="text-xs text-slate-500">Join games with PIN and submit answers</p>
+            </div>
+          </button>
+        </div>
+      )}
+
+      {/* Email / Password Forms */}
+      {(tab === 'login' || tab === 'register') && (
+        <form onSubmit={handleEmailSubmit} className="space-y-4">
+          {tab === 'register' && (
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Your Name</label>
+              <div className="relative">
+                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Alex Morgan"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition"
+                />
+              </div>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
+            <div className="relative">
+              <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+              <input
+                type="email"
+                required
+                placeholder="admin@quizmaster.io"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">Password</label>
+            <div className="relative">
+              <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+              <input
+                type="password"
+                required
+                minLength={6}
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-2.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-sm rounded-xl transition shadow-md shadow-brand-500/20 active:scale-95"
+          >
+            {loading ? 'Processing...' : tab === 'login' ? 'Sign In to Dashboard' : 'Create My Account'}
+          </button>
+        </form>
+      )}
+    </Modal>
+  );
+};
