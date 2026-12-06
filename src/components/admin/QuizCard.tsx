@@ -10,7 +10,8 @@ import {
   HelpCircle, 
   MoreVertical,
   CheckCircle2,
-  AlertTriangle
+  AlertTriangle,
+  Link2
 } from 'lucide-react';
 import { Modal } from '../common/Modal';
 
@@ -21,6 +22,7 @@ interface QuizCardProps {
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
   onHost: (quiz: Quiz) => void;
+  onAssign?: (quiz: Quiz) => void;
 }
 
 export const QuizCard: React.FC<QuizCardProps> = ({
@@ -30,6 +32,7 @@ export const QuizCard: React.FC<QuizCardProps> = ({
   onDuplicate,
   onDelete,
   onHost,
+  onAssign,
 }) => {
   const [showMenu, setShowMenu] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -147,6 +150,18 @@ export const QuizCard: React.FC<QuizCardProps> = ({
                 <Eye className="w-3.5 h-3.5 text-slate-500" />
                 <span>Preview</span>
               </button>
+
+              {/* Assign / Offline Self-Paced Link Button */}
+              {onAssign && (
+                <button
+                  onClick={() => onAssign(quiz)}
+                  title="Create Offline / Self-Paced Link"
+                  className="px-2.5 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 text-xs font-bold flex items-center space-x-1 transition active:scale-95"
+                >
+                  <Link2 className="w-3.5 h-3.5" />
+                  <span>Assign</span>
+                </button>
+              )}
 
               {/* Host Live Button */}
               <button

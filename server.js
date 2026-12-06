@@ -13,8 +13,9 @@ const wss = new WebSocketServer({ server, path: '/ws' });
 
 app.use(express.json({ limit: '5mb' }));
 
-// In-memory live sessions & WebSocket room subscribers
+// In-memory live sessions, self-paced challenges & WebSocket room subscribers
 const sessions = new Map(); // pin -> GameSession
+const challenges = new Map(); // challengeId -> ChallengeSession
 const rooms = new Map();    // pin -> Set<WebSocket>
 
 function broadcastToRoom(pin, event, session) {
@@ -228,6 +229,46 @@ app.post('/api/sessions/:pin/buzz', (req, res) => {
 
   broadcastToRoom(pin, { type: 'PLAYER_BUZZED', entry, questionIndex }, session);
   res.json({ success: true, position, entry, session });
+});
+
+// ------------------------------------------------------------------
+// SELF-PACED / OFFLINE CHALLENGE ENDPOINTS
+// ------------------------------------------------------------------
+app.post('/api/challenges', (req, res) => {
+  const challenge = req.body;
+  if (!challenge || !challenge.id || !challenge.quiz) {
+    return res.status(400).json({ error: 'Invalid challenge payload.' });
+  }
+  if (!Array.isArray(challenge.entries)) challenge.entries = [];
+  challenges.set(challenge.id, challenge);
+  res.json({ ok: true, challenge });
+});
+
+app.get('/api/challenges/:id', (req, res) => {
+  const challenge = challenges.get(req.params.id);
+  if (!challenge) {
+    return res.status(404).json({ error: 'Offline challenge not found.' });
+  }
+  res.json({ challenge });
+});
+
+app.post('/api/challenges/:id/submit', (req, res) => {
+  const challenge = challenges.get(req.params.id);
+  if (!challenge) {
+    return res.status(404).json({ error: 'Offline challenge not found.' });
+  }
+  const entry = req.body;
+  if (!entry || !entry.playerId) {
+    return res.status(400).json({ error: 'Invalid entry.' });
+  }
+  const idx = challenge.entries.findIndex((e) => e.playerId === entry.playerId);
+  if (idx >= 0) {
+    challenge.entries[idx] = entry;
+  } else {
+    challenge.entries.push(entry);
+  }
+  challenge.entries.sort((a, b) => b.score - a.score || a.completedAt - b.completedAt);
+  res.json({ ok: true, challenge });
 });
 
 // WebSocket connection per PIN room

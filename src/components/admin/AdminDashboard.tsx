@@ -3,6 +3,8 @@ import { useQuiz } from '../../context/QuizContext';
 import { Quiz } from '../../types/quiz';
 import { QuizCard } from './QuizCard';
 import { parseWordQuizFile } from '../../utils/wordQuizParser';
+import { gameEngine } from '../../services/gameEngine';
+import QRCode from 'qrcode';
 import { 
   PlusCircle, 
   Search, 
@@ -13,7 +15,11 @@ import {
   RotateCcw,
   Sparkles,
   Compass,
-  FileUp
+  FileUp,
+  Link2,
+  Copy,
+  Check,
+  X
 } from 'lucide-react';
 
 interface AdminDashboardProps {
@@ -44,6 +50,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   } = useQuiz();
   const wordInputRef = useRef<HTMLInputElement>(null);
   const [importingWord, setImportingWord] = useState(false);
+  const [assignedLink, setAssignedLink] = useState<{ title: string; url: string; qr: string } | null>(null);
+  const [copiedChallenge, setCopiedChallenge] = useState(false);
+
+  const handleAssignQuiz = async (quiz: Quiz) => {
+    const ch = gameEngine.createChallenge(quiz);
+    const url = `${window.location.origin}/?challenge=${ch.id}`;
+    let qr = '';
+    try {
+      qr = await QRCode.toDataURL(url, { width: 200, margin: 1 });
+    } catch {
+      // Ignored
+    }
+    setAssignedLink({ title: quiz.title, url, qr });
+    setCopiedChallenge(false);
+  };
 
   const handleWordUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -244,6 +265,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               onDuplicate={duplicateQuiz}
               onDelete={deleteQuiz}
               onHost={onHostQuiz}
+              onAssign={handleAssignQuiz}
             />
           ))}
         </div>
@@ -264,6 +286,58 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           >
             Clear Filters
           </button>
+        </div>
+      )}
+
+      {/* Offline / Self-Paced Challenge Link Modal */}
+      {assignedLink && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200 text-center relative">
+            <button
+              onClick={() => setAssignedLink(null)}
+              className="absolute top-4 right-4 p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center mx-auto">
+              <Link2 className="w-6 h-6" />
+            </div>
+
+            <div>
+              <span className="text-[11px] font-black uppercase tracking-widest text-purple-700 bg-purple-100 px-3 py-1 rounded-full">
+                Offline / Self-Paced Link Ready
+              </span>
+              <h3 className="text-xl font-black text-slate-900 mt-2">{assignedLink.title}</h3>
+              <p className="text-xs text-slate-500 mt-1">
+                Share this link or QR code. Participants can play anytime on their own schedule!
+              </p>
+            </div>
+
+            {assignedLink.qr && (
+              <img src={assignedLink.qr} alt="Challenge QR" className="w-40 h-40 mx-auto rounded-xl border border-slate-200 p-2" />
+            )}
+
+            <div className="flex items-center space-x-2 bg-slate-100 p-2 rounded-xl border border-slate-200">
+              <input
+                type="text"
+                readOnly
+                value={assignedLink.url}
+                className="flex-1 bg-transparent text-xs font-mono font-bold text-slate-800 px-2 focus:outline-none"
+              />
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(assignedLink.url);
+                  setCopiedChallenge(true);
+                  setTimeout(() => setCopiedChallenge(false), 2000);
+                }}
+                className="px-3 py-2 rounded-lg bg-[#46178F] hover:bg-purple-800 text-white text-xs font-black flex items-center space-x-1 shrink-0 cursor-pointer"
+              >
+                {copiedChallenge ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedChallenge ? 'Copied!' : 'Copy'}</span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

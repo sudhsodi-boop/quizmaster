@@ -20,12 +20,15 @@ import { QuestionResultsScreen } from './components/game/QuestionResultsScreen';
 import { LeaderboardScreen } from './components/game/LeaderboardScreen';
 import { PodiumScreen } from './components/game/PodiumScreen';
 import { PostGameReportScreen } from './components/game/PostGameReportScreen';
+import { SelfPacedQuizScreen } from './components/game/SelfPacedQuizScreen';
 import { FullBodyKahootCharacter } from './components/common/FullBodyKahootCharacter';
+import { ChallengeSession } from './types/game';
 
 type AppView =
   | 'dashboard'
   | 'editor'
   | 'join'
+  | 'self-paced'
   | 'player-lobby'
   | 'host-lobby'
   | 'host-intro'
@@ -67,6 +70,22 @@ const AppContent: React.FC = () => {
   const [podiumData, setPodiumData] = useState<PodiumEntry[]>([]);
   const [playerFeedback, setPlayerFeedback] = useState<PlayerFeedback | null>(null);
   const [postGameReport, setPostGameReport] = useState<SessionReport | null>(null);
+  const [activeChallenge, setActiveChallenge] = useState<ChallengeSession | null>(null);
+
+  // Check for ?challenge=XXXXXX offline quiz link on mount
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const chId = new URLSearchParams(window.location.search).get('challenge');
+      if (chId) {
+        gameEngine.fetchChallenge(chId).then((ch) => {
+          if (ch) {
+            setActiveChallenge(ch);
+            setCurrentView('self-paced');
+          }
+        });
+      }
+    }
+  }, []);
 
   // Modals
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
@@ -301,6 +320,7 @@ const AppContent: React.FC = () => {
     'host-leaderboard',
     'host-podium',
     'host-summary',
+    'self-paced',
     'player-intro',
     'player-question',
     'player-feedback',
@@ -347,6 +367,17 @@ const AppContent: React.FC = () => {
         )}
 
         {/* DEFAULT & DEDICATED PLAYER JOIN SCREEN */}
+        {currentView === 'self-paced' && activeChallenge && (
+          <SelfPacedQuizScreen
+            challenge={activeChallenge}
+            onExit={() => {
+              setActiveChallenge(null);
+              window.history.replaceState({}, '', '/');
+              setCurrentView('dashboard');
+            }}
+          />
+        )}
+
         {currentView === 'join' && (
           <JoinScreen
             onJoinSuccess={handleJoinSuccess}

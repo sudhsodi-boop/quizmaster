@@ -132,6 +132,26 @@ export interface SessionReport {
   playerStandings: SessionReportPlayer[];
 }
 
+export interface ChallengeEntry {
+  playerId: string;
+  nickname: string;
+  avatar: string;
+  score: number;
+  correctCount: number;
+  totalQuestions: number;
+  accuracyPct: number;
+  completedAt: number;
+}
+
+export interface ChallengeSession {
+  id: string;
+  quizId: string;
+  quizTitle: string;
+  quiz: Quiz;
+  createdAt: number;
+  entries: ChallengeEntry[];
+}
+
 export interface GameSession {
   pin: string;
   quizId: string;

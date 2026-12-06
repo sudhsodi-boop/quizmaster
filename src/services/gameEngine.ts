@@ -1,4 +1,4 @@
-import { GameSession, Participant, GameStatus, GameEvent, QuestionResults, LeaderboardEntry, PodiumEntry, PlayerFeedback, SessionReport, SessionReportQuestion, SessionReportPlayer, BuzzEntry } from '../types/game';
+import { GameSession, Participant, GameStatus, GameEvent, QuestionResults, LeaderboardEntry, PodiumEntry, PlayerFeedback, SessionReport, SessionReportQuestion, SessionReportPlayer, BuzzEntry, ChallengeSession, ChallengeEntry } from '../types/game';
 import { Quiz } from '../types/quiz';
 import { rtdb, isFirebaseConfigured } from './firebase';
 import { ref, set, onValue, update, remove, get } from 'firebase/database';
@@ -1070,6 +1070,86 @@ export const gameEngine = {
       questionBreakdown,
       playerStandings,
     };
+  },
+
+  // ------------------------------------------------------------------
+  // SELF-PACED / OFFLINE CHALLENGE METHODS
+  // ------------------------------------------------------------------
+  createChallenge(quiz: Quiz): ChallengeSession {
+    const id = 'ch' + Math.floor(100000 + Math.random() * 900000).toString();
+    const challenge: ChallengeSession = {
+      id,
+      quizId: quiz.id,
+      quizTitle: quiz.title,
+      quiz,
+      createdAt: Date.now(),
+      entries: [],
+    };
+    localStorage.setItem('qm_challenge_' + id, JSON.stringify(challenge));
+
+    if (typeof window !== 'undefined') {
+      fetch('/api/challenges', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(challenge),
+      }).catch(() => {});
+    }
+
+    return challenge;
+  },
+
+  async fetchChallenge(id: string): Promise<ChallengeSession | null> {
+    try {
+      const res = await fetch(`/api/challenges/${encodeURIComponent(id)}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.challenge) {
+          localStorage.setItem('qm_challenge_' + id, JSON.stringify(data.challenge));
+          return data.challenge as ChallengeSession;
+        }
+      }
+    } catch {
+      // Fallback to localStorage
+    }
+    try {
+      const raw = localStorage.getItem('qm_challenge_' + id);
+      return raw ? (JSON.parse(raw) as ChallengeSession) : null;
+    } catch {
+      return null;
+    }
+  },
+
+  async submitChallengeEntry(id: string, entry: ChallengeEntry): Promise<ChallengeSession | null> {
+    try {
+      const res = await fetch(`/api/challenges/${encodeURIComponent(id)}/submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(entry),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.challenge) {
+          localStorage.setItem('qm_challenge_' + id, JSON.stringify(data.challenge));
+          return data.challenge as ChallengeSession;
+        }
+      }
+    } catch {
+      // Fallback to localStorage
+    }
+
+    try {
+      const raw = localStorage.getItem('qm_challenge_' + id);
+      if (!raw) return null;
+      const ch = JSON.parse(raw) as ChallengeSession;
+      const idx = ch.entries.findIndex((e) => e.playerId === entry.playerId);
+      if (idx >= 0) ch.entries[idx] = entry;
+      else ch.entries.push(entry);
+      ch.entries.sort((a, b) => b.score - a.score || a.completedAt - b.completedAt);
+      localStorage.setItem('qm_challenge_' + id, JSON.stringify(ch));
+      return ch;
+    } catch {
+      return null;
+    }
   },
 
   // Get podium (top 3)
