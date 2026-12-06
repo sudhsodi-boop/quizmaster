@@ -275,7 +275,7 @@ export const JoinScreen: React.FC<JoinScreenProps> = ({
 
       {/* FOOTER */}
       <footer className="z-10 text-center py-2 text-[11px] font-bold text-purple-200/60">
-        Personal-use Kahoot-style recreation
+        QuizMaster Live Quiz Platform
       </footer>
 
       {/* Character Customizer Studio Modal */}

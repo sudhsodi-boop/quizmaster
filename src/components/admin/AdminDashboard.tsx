@@ -85,11 +85,44 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       e.target.value = '';
     }
   };
-  const [assignedLink, setAssignedLink] = useState<{ title: string; url: string; qr: string } | null>(null);
+  const [assignedLink, setAssignedLink] = useState<{
+    id: string;
+    title: string;
+    url: string;
+    qr: string;
+    expiresAt?: number | null;
+  } | null>(null);
+  const [assignQuizTarget, setAssignQuizTarget] = useState<Quiz | null>(null);
+  const [expiryOption, setExpiryOption] = useState<'never' | '1h' | '24h' | '3d' | '7d' | 'custom'>('24h');
+  const [customExpiryDate, setCustomExpiryDate] = useState<string>('');
   const [copiedChallenge, setCopiedChallenge] = useState(false);
 
-  const handleAssignQuiz = async (quiz: Quiz) => {
-    const ch = gameEngine.createChallenge(quiz);
+  const computeExpiresAt = (): number | null => {
+    const now = Date.now();
+    if (expiryOption === 'never') return null;
+    if (expiryOption === '1h') return now + 60 * 60 * 1000;
+    if (expiryOption === '24h') return now + 24 * 60 * 60 * 1000;
+    if (expiryOption === '3d') return now + 3 * 24 * 60 * 60 * 1000;
+    if (expiryOption === '7d') return now + 7 * 24 * 60 * 60 * 1000;
+    if (expiryOption === 'custom' && customExpiryDate) {
+      const parsed = new Date(customExpiryDate).getTime();
+      return isNaN(parsed) ? null : parsed;
+    }
+    return null;
+  };
+
+  const handleOpenAssignModal = (quiz: Quiz) => {
+    setAssignQuizTarget(quiz);
+    setExpiryOption('24h');
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    tomorrow.setMinutes(tomorrow.getMinutes() - tomorrow.getTimezoneOffset());
+    setCustomExpiryDate(tomorrow.toISOString().slice(0, 16));
+  };
+
+  const handleGenerateChallenge = async () => {
+    if (!assignQuizTarget) return;
+    const expiresAt = computeExpiresAt();
+    const ch = gameEngine.createChallenge(assignQuizTarget, expiresAt);
     const url = `${window.location.origin}/?challenge=${ch.id}`;
     let qr = '';
     try {
@@ -97,7 +130,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     } catch {
       // Ignored
     }
-    setAssignedLink({ title: quiz.title, url, qr });
+    setAssignedLink({ id: ch.id, title: assignQuizTarget.title, url, qr, expiresAt });
+    setAssignQuizTarget(null);
     setCopiedChallenge(false);
   };
 
@@ -308,7 +342,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               onDuplicate={duplicateQuiz}
               onDelete={deleteQuiz}
               onHost={onHostQuiz}
-              onAssign={handleAssignQuiz}
+              onAssign={handleOpenAssignModal}
             />
           ))}
         </div>
@@ -402,6 +436,95 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
+      {/* Configure Expiration / Assign Quiz Modal */}
+      {assignQuizTarget && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200 relative text-left">
+            <button
+              onClick={() => setAssignQuizTarget(null)}
+              className="absolute top-4 right-4 p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                <Link2 className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
+                  Assign Quiz
+                </span>
+                <h3 className="text-lg font-black text-slate-900 mt-0.5">{assignQuizTarget.title}</h3>
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-500">
+              Set an expiration deadline for this self-paced challenge. After the deadline, participants will no longer be able to submit answers.
+            </p>
+
+            <div className="space-y-2">
+              <label className="block text-xs font-bold text-slate-700">Expiration Time Limit</label>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { value: '1h', label: '1 Hour' },
+                  { value: '24h', label: '24 Hours' },
+                  { value: '3d', label: '3 Days' },
+                  { value: '7d', label: '7 Days' },
+                  { value: 'custom', label: 'Custom' },
+                  { value: 'never', label: 'Never' },
+                ].map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setExpiryOption(opt.value as any)}
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
+                      expiryOption === opt.value
+                        ? 'bg-purple-600 text-white border-purple-600 shadow-sm'
+                        : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              {expiryOption === 'custom' && (
+                <div className="pt-2">
+                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                    Select Exact Expiration Date & Time:
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={customExpiryDate}
+                    onChange={(e) => setCustomExpiryDate(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400"
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end space-x-2 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setAssignQuizTarget(null)}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleGenerateChallenge}
+                className="px-5 py-2.5 rounded-xl bg-[#46178F] hover:bg-purple-800 text-white text-xs font-black transition active:scale-95 shadow-md flex items-center space-x-1.5"
+              >
+                <Link2 className="w-4 h-4" />
+                <span>Create Link</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Offline / Self-Paced Challenge Link Modal */}
       {assignedLink && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -422,8 +545,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 Offline / Self-Paced Link Ready
               </span>
               <h3 className="text-xl font-black text-slate-900 mt-2">{assignedLink.title}</h3>
+              {assignedLink.expiresAt ? (
+                <p className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl mt-1.5 inline-block">
+                  Expires: {new Date(assignedLink.expiresAt).toLocaleString()}
+                </p>
+              ) : (
+                <p className="text-xs font-bold text-slate-500 mt-1">No expiration limit (Never expires)</p>
+              )}
               <p className="text-xs text-slate-500 mt-1">
-                Share this link or QR code. Participants can play anytime on their own schedule!
+                Share this link or QR code. Participants can play anytime on their own schedule before expiration!
               </p>
             </div>
 

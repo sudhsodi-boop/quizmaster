@@ -259,7 +259,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
       <footer className="px-8 py-5 bg-[#381174]/95 border-t border-purple-800/40 flex items-center justify-between z-10 shadow-2xl">
         <div className="flex items-center space-x-2 text-xs font-bold text-purple-200">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-          <span>Kahoot Engine Active</span>
+          <span>QuizMaster Engine Active</span>
         </div>
 
         <button

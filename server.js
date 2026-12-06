@@ -257,6 +257,9 @@ app.post('/api/challenges/:id/submit', (req, res) => {
   if (!challenge) {
     return res.status(404).json({ error: 'Offline challenge not found.' });
   }
+  if (challenge.expiresAt && Date.now() > challenge.expiresAt) {
+    return res.status(410).json({ error: 'This challenge has expired and is no longer accepting submissions.' });
+  }
   const entry = req.body;
   if (!entry || !entry.playerId) {
     return res.status(400).json({ error: 'Invalid entry.' });

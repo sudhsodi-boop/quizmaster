@@ -1075,7 +1075,7 @@ export const gameEngine = {
   // ------------------------------------------------------------------
   // SELF-PACED / OFFLINE CHALLENGE METHODS
   // ------------------------------------------------------------------
-  createChallenge(quiz: Quiz): ChallengeSession {
+  createChallenge(quiz: Quiz, expiresAt?: number | null): ChallengeSession {
     const id = 'ch' + Math.floor(100000 + Math.random() * 900000).toString();
     const challenge: ChallengeSession = {
       id,
@@ -1083,6 +1083,7 @@ export const gameEngine = {
       quizTitle: quiz.title,
       quiz,
       createdAt: Date.now(),
+      expiresAt: expiresAt || null,
       entries: [],
     };
     localStorage.setItem('qm_challenge_' + id, JSON.stringify(challenge));

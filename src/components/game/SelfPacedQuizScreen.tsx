@@ -10,7 +10,7 @@ import {
 } from '../common/FullBodyKahootCharacter';
 import { FullBodyCharacterModal } from '../common/FullBodyCharacterModal';
 import confetti from 'canvas-confetti';
-import { Shuffle, ArrowRight, CheckCircle2, XCircle, Trophy, Send, ArrowUp, ArrowDown } from 'lucide-react';
+import { Shuffle, ArrowRight, CheckCircle2, XCircle, Trophy, Send, ArrowUp, ArrowDown, Clock, AlertTriangle } from 'lucide-react';
 
 interface SelfPacedQuizScreenProps {
   challenge: ChallengeSession;
@@ -54,6 +54,7 @@ export const SelfPacedQuizScreen: React.FC<SelfPacedQuizScreenProps> = ({ challe
 
   const questions = challenge.quiz.questions;
   const currentQ = questions[qIndex];
+  const isExpired = challenge.expiresAt ? Date.now() > challenge.expiresAt : false;
 
   useEffect(() => {
     if (phase === 'question' && currentQ) {
@@ -182,6 +183,42 @@ export const SelfPacedQuizScreen: React.FC<SelfPacedQuizScreenProps> = ({ challe
 
   // PHASE 1: JOIN SELF-PACED CHALLENGE
   if (phase === 'join') {
+    if (isExpired) {
+      return (
+        <div className="fixed inset-0 bg-[#46178F] text-white flex flex-col items-center justify-center p-6 select-none overflow-y-auto">
+          <div className="w-full max-w-md bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border-b-4 border-slate-300 text-center space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+              <Clock className="w-7 h-7" />
+            </div>
+            <div>
+              <span className="text-[11px] font-black uppercase tracking-widest text-rose-700 bg-rose-100 px-3 py-1 rounded-full">
+                Challenge Expired
+              </span>
+              <h1 className="text-2xl font-black text-slate-900 mt-2">{challenge.quizTitle}</h1>
+              <p className="text-xs font-bold text-slate-500 mt-2">
+                This quiz reached its deadline on {new Date(challenge.expiresAt!).toLocaleString()} and is no longer accepting new attempts.
+              </p>
+            </div>
+            {challenge.entries.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setPhase('leaderboard')}
+                className="w-full py-3 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 font-bold text-xs transition"
+              >
+                View Final Leaderboard ({challenge.entries.length} participants)
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onExit}
+              className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-black text-sm rounded-xl transition"
+            >
+              Back to Home
+            </button>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="fixed inset-0 bg-[#46178F] text-white flex flex-col items-center justify-center p-6 select-none overflow-y-auto">
         <div className="w-full max-w-md bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border-b-4 border-slate-300 text-center space-y-5">
@@ -193,6 +230,12 @@ export const SelfPacedQuizScreen: React.FC<SelfPacedQuizScreenProps> = ({ challe
             <p className="text-xs font-bold text-slate-500 mt-1">
               {questions.length} questions • Play at your own pace
             </p>
+            {challenge.expiresAt && (
+              <p className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl mt-2 inline-flex items-center space-x-1">
+                <Clock className="w-3.5 h-3.5 shrink-0" />
+                <span>Expires: {new Date(challenge.expiresAt).toLocaleString()}</span>
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col items-center">

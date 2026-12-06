@@ -149,6 +149,7 @@ export interface ChallengeSession {
   quizTitle: string;
   quiz: Quiz;
   createdAt: number;
+  expiresAt?: number | null; // epoch timestamp in ms when quiz link expires
   entries: ChallengeEntry[];
 }
 
