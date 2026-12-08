@@ -36,6 +36,8 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
 
   const participants = Object.values(session.participants || {});
   const joinUrl = `${window.location.origin}/?pin=${session.pin}`;
+  const maxPlayers = Number(session.maxParticipants) || 0;
+  const isFull = maxPlayers > 0 && participants.length >= maxPlayers;
 
   // Generate QR Code for fast mobile joining
   useEffect(() => {
@@ -75,6 +77,16 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
   const handleToggleLock = () => {
     const isLocked = gameEngine.toggleRoomLock(session.pin);
     setSession((prev) => ({ ...prev, isLocked }));
+  };
+
+  // Handle max participants change
+  const handleMaxParticipantsChange = (limit: number) => {
+    const ok = gameEngine.setMaxParticipants(session.pin, limit);
+    if (!ok) {
+      alert(`Cannot set the limit below the current player count (${participants.length}).`);
+      return;
+    }
+    setSession((prev) => ({ ...prev, maxParticipants: limit }));
   };
 
   // Handle kick player
@@ -150,6 +162,26 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
             )}
           </button>
 
+          {/* Max Participants Selector */}
+          <div
+            className="flex items-center space-x-1.5 bg-white/10 border border-white/20 rounded-xl px-2.5 py-1.5"
+            title="Maximum participants allowed in this game"
+          >
+            <Users className="w-4 h-4 text-purple-200 shrink-0" />
+            <select
+              value={maxPlayers}
+              onChange={(e) => handleMaxParticipantsChange(Number(e.target.value))}
+              className="bg-transparent text-white text-xs font-black focus:outline-none cursor-pointer"
+            >
+              <option value={0} className="text-slate-900">No limit</option>
+              {[10, 25, 50, 100, 200, 500].map((n) => (
+                <option key={n} value={n} disabled={n < participants.length} className="text-slate-900">
+                  Max {n}
+                </option>
+              ))}
+            </select>
+          </div>
+
           {/* Copy Direct Join Link */}
           <button
             onClick={handleCopyLink}
@@ -209,8 +241,13 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
             <div className="flex items-center space-x-2">
               <Users className="w-5 h-5 text-amber-300" />
               <h3 className="text-base font-black text-white">
-                Players ({participants.length})
+                Players ({participants.length}{maxPlayers > 0 ? ` / ${maxPlayers}` : ''})
               </h3>
+              {isFull && (
+                <span className="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider">
+                  Full
+                </span>
+              )}
             </div>
 
             {participants.length === 0 && (

@@ -122,6 +122,14 @@ app.post('/api/sessions/:pin/join', (req, res) => {
     return res.status(403).json({ success: false, error: 'This room has been locked by the host.' });
   }
 
+  const maxPlayers = Number(session.maxParticipants) || 0;
+  if (maxPlayers > 0 && Object.keys(session.participants || {}).length >= maxPlayers) {
+    return res.status(403).json({
+      success: false,
+      error: `This game is full (maximum ${maxPlayers} players).`,
+    });
+  }
+
   const { nickname, avatar } = req.body || {};
   const { valid, sanitized, error } = sanitizeNickname(nickname);
   if (!valid) {

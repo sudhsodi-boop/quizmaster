@@ -161,6 +161,7 @@ export interface GameSession {
   hostId: string;
   status: GameStatus;
   isLocked: boolean;
+  maxParticipants?: number; // 0 or undefined = unlimited
   createdAt: number;
   currentQuestionIndex: number;
   participants: Record<string, Participant>;

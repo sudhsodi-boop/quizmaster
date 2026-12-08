@@ -77,6 +77,7 @@ export const gameEngine = {
       hostId,
       status: 'LOBBY',
       isLocked: false,
+      maxParticipants: 0,
       createdAt: Date.now(),
       currentQuestionIndex: 0,
       participants: {},
@@ -183,6 +184,11 @@ export const gameEngine = {
 
     if (session.isLocked) {
       return { success: false, error: 'This room has been locked by the host.' };
+    }
+
+    const maxPlayers = Number(session.maxParticipants) || 0;
+    if (maxPlayers > 0 && Object.keys(session.participants || {}).length >= maxPlayers) {
+      return { success: false, error: `This game is full (maximum ${maxPlayers} players).` };
     }
 
     const { valid, sanitized, error } = sanitizeNickname(nickname);
@@ -341,6 +347,20 @@ export const gameEngine = {
     session.isLocked = !session.isLocked;
     this.saveSession(session);
     return session.isLocked;
+  },
+
+  // Set maximum participants (0 = unlimited)
+  setMaxParticipants(pin: string, maxParticipants: number): boolean {
+    const session = this.getSession(pin);
+    if (!session) return false;
+
+    const limit = Math.max(0, Math.floor(Number(maxParticipants) || 0));
+    const currentCount = Object.keys(session.participants || {}).length;
+    if (limit > 0 && limit < currentCount) return false;
+
+    session.maxParticipants = limit;
+    this.saveSession(session);
+    return true;
   },
 
   // Host starts the game
