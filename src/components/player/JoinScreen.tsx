@@ -46,7 +46,19 @@ export const JoinScreen: React.FC<JoinScreenProps> = ({
         const clean = queryPin.replace(/\D/g, '');
         setPin(clean);
         if (clean.length === 6) {
-          gameEngine.fetchSession(clean).then(() => {
+          gameEngine.fetchSession(clean).then((session) => {
+            if (!session) {
+              setError('We could not find a game with that PIN. Please check the host screen.');
+              return;
+            }
+            if (session.status !== 'LOBBY') {
+              setError('This game has already started and cannot be joined.');
+              return;
+            }
+            if (session.isLocked) {
+              setError('This room is currently locked by the host.');
+              return;
+            }
             setStep('nickname');
           });
         }

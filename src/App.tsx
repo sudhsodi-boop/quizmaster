@@ -97,9 +97,26 @@ const AppContent: React.FC = () => {
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
   const [isHostConsoleOpen, setIsHostConsoleOpen] = useState(false);
 
-  // Reclaim a host session after a refresh (never hijack an active player tab)
+  // Reclaim a host session after a refresh (never hijack an active player tab
+  // or an explicit join/display deep link)
   useEffect(() => {
     if (sessionStorage.getItem('qm_player_session')) return;
+
+    // An explicit join / challenge / display link always wins over host reclaim.
+    // Without this, a host clicking their own shared join link (same browser)
+    // would be bounced straight back to the host screen.
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (
+        params.get('pin') ||
+        params.get('challenge') ||
+        params.get('display') ||
+        window.location.pathname.includes('join')
+      ) {
+        return;
+      }
+    }
+
     gameEngine.reclaimHostSession().then((session) => {
       if (!session) return;
       setActiveHostSession(session);
