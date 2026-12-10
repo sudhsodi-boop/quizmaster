@@ -102,9 +102,9 @@ export const PlayerLobby: React.FC<PlayerLobbyProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 bg-[#09233E] flex flex-col justify-between items-center py-6 px-4 select-none font-sans overflow-y-auto">
+    <div className="pl-root fixed inset-0 bg-[#09233E] flex flex-col justify-between items-center py-6 px-4 select-none font-sans overflow-y-auto">
       {/* Top Status Pill */}
-      <header className="text-center pt-2">
+      <header className="pl-header text-center pt-2">
         <div className="inline-flex items-center space-x-2 px-4 py-1.5 bg-white/10 rounded-full border border-white/15 text-emerald-300 text-xs font-black">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
           <span>You're in! See your nickname on screen?</span>
@@ -112,7 +112,7 @@ export const PlayerLobby: React.FC<PlayerLobbyProps> = ({
       </header>
 
       {/* Center Authentic Kahoot Character Stage (Exact match to uploaded screenshot) */}
-      <div className="my-auto flex flex-col items-center">
+      <div className="pl-stage my-auto flex flex-col items-center">
         <div className="relative">
           {/* White Circular Pencil Edit Button in top-right corner */}
           <button
@@ -126,25 +126,25 @@ export const PlayerLobby: React.FC<PlayerLobbyProps> = ({
           {/* Slightly lighter navy rounded square character frame */}
           <div
             onClick={() => setIsCustomizerOpen(true)}
-            className="w-64 h-64 sm:w-72 sm:h-72 bg-[#0E3156] rounded-2xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] flex items-center justify-center cursor-pointer hover:bg-[#113964] transition"
+            className="char-frame w-64 h-64 sm:w-72 sm:h-72 bg-[#0E3156] rounded-2xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] flex items-center justify-center cursor-pointer hover:bg-[#113964] transition"
           >
             <FullBodyKahootCharacter avatarKey={avatarKey} size="xl" animate={true} />
           </div>
         </div>
 
         {/* Bold White Nickname Underneath */}
-        <h2 className="mt-5 text-4xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md text-center">
+        <h2 className="pl-name mt-5 text-4xl sm:text-5xl font-black text-white tracking-tight drop-shadow-md text-center">
           {participant.nickname}
         </h2>
 
-        <div className="mt-4 flex items-center justify-center space-x-2 text-xs text-sky-200/80 font-bold">
+        <div className="pl-wait mt-4 flex items-center justify-center space-x-2 text-xs text-sky-200/80 font-bold">
           <Clock className="w-4 h-4 animate-spin text-sky-300" />
           <span>Waiting for host to start...</span>
         </div>
       </div>
 
       {/* Footer */}
-      <footer className="text-center py-2 flex flex-col items-center space-y-2">
+      <footer className="pl-footer text-center py-2 flex flex-col items-center space-y-2">
         <button
           onClick={onLeaveGame}
           className="text-xs font-bold text-slate-300 hover:text-white flex items-center justify-center space-x-1 underline cursor-pointer px-3 py-2 tap-target"

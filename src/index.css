@@ -361,3 +361,214 @@
   animation: kahoot-eye-blink 3.6s ease-in-out infinite;
   transform-origin: 100px 78px;
 }
+
+/* ---------------------------------------------------------------------------
+   Short landscape phones.
+
+   A phone held sideways is wide but very short: 653x280 (Fold cover) and
+   844x390 (iPhone 12) are real. Width is never the problem there — vertical
+   space is. These rules compact the chrome and the decorative intro art so
+   screens fit without scrolling, and are deliberately placed after the
+   Tailwind layers so they win against the sm: utilities they override.
+   --------------------------------------------------------------------------- */
+@media (orientation: landscape) and (max-height: 480px) {
+  /* Top bar: 56/64px is a fifth of a 280px-tall screen. */
+  .app-header.app-header {
+    height: 3rem;
+  }
+
+  /* Bottom tab bar: keep it reachable but stop it eating the viewport. */
+  .tabbar-item.tabbar-item {
+    min-height: 44px;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+  .tabbar-spacer.tabbar-spacer {
+    height: 44px;
+  }
+
+  /* Question intro: hide the decorative character row and shrink the
+     countdown so the question title stays on screen. */
+  .intro-art.intro-art {
+    display: none;
+  }
+  .intro-count.intro-count {
+    font-size: 3.25rem;
+    line-height: 1;
+  }
+  .intro-badge.intro-badge {
+    margin-bottom: 0.5rem;
+  }
+  .intro-announce.intro-announce {
+    margin-bottom: 0.375rem;
+  }
+  .intro-body.intro-body {
+    margin-top: 0.5rem;
+  }
+  .intro-body-card.intro-body-card {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  /* Modal / dialog panels get the whole short viewport instead of a fixed
+     max-height that leaves dead space. */
+  .fit-short-panel.fit-short-panel {
+    max-height: calc(100dvh - 1rem);
+  }
+
+  /* A 288px character frame or a 224px buzz button is larger than a 280px-tall
+     screen. Scale them to something proportionate. */
+  .char-frame.char-frame {
+    width: 6rem;
+    height: 6rem;
+  }
+  /* The character inside the frame is a fixed 220px box; scale it with the
+     frame instead of letting it spill over the nickname. */
+  .pl-stage.pl-stage .char-frame > div {
+    width: 6rem !important;
+    height: 6rem !important;
+  }
+
+  /* Player lobby: header pill + character stage + nickname + footer came to
+     ~399px, so the nickname and "waiting for host" line needed a scroll. */
+  .pl-root.pl-root {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+  .pl-header.pl-header {
+    padding-top: 0;
+  }
+  .pl-stage.pl-stage {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+  .pl-name.pl-name {
+    font-size: 1.5rem;
+    margin-top: 0.25rem;
+  }
+  .pl-wait.pl-wait {
+    margin-top: 0.25rem;
+  }
+  .pl-footer.pl-footer {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .buzz-circle.buzz-circle {
+    width: 8rem;
+    height: 8rem;
+  }
+
+  /* The join card's character preview is decorative; drop it so the PIN and
+     nickname fields are on screen without scrolling. */
+  .join-avatar.join-avatar {
+    display: none;
+  }
+
+  /* Join screen. Brand header + card + host link + footer came to ~424px on
+     the PIN step, so the Enter button sat below the fold. Compact the chrome
+     and drop the decorative footer line. */
+  .join-root.join-root {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+  .join-logo.join-logo {
+    font-size: 1.75rem;
+    line-height: 1.1;
+  }
+  .join-card.join-card {
+    padding: 0.75rem;
+  }
+  .join-card.join-card > form > * + * {
+    margin-top: 0.5rem;
+  }
+  .join-pin-input.join-pin-input {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    font-size: 1.5rem;
+  }
+  .join-pin-btn.join-pin-btn {
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+  }
+  .join-footer.join-footer {
+    display: none;
+  }
+  .join-hostlink.join-hostlink {
+    margin-top: 0.5rem;
+  }
+
+  /* Nickname step: side-by-side instead of stacked, so the avatar card stops
+     pushing the nickname field and OK button off screen. */
+  .join-nick.join-nick {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 0.5rem;
+    align-items: start;
+  }
+  .join-nick.join-nick > * + * {
+    margin-top: 0;
+  }
+  .join-avatar-card.join-avatar-card {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+
+  /* Player question screen. Header + 2x2 answers + reaction bar came to
+     ~487px, so on a 280px-tall screen the bottom two answers sat below the
+     fold during a timed question. Compact the header and the answer tiles and
+     drop the reaction bar (a social nicety, not part of answering). */
+  .pq-header.pq-header {
+    padding-top: 0.375rem;
+    padding-bottom: 0;
+  }
+  .pq-header.pq-header > div:first-child {
+    margin-bottom: 0.25rem;
+  }
+  .pq-header.pq-header > div:last-child {
+    height: 0.375rem;
+  }
+  .pq-banner.pq-banner {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    margin-bottom: 0.25rem;
+  }
+  .pq-banner.pq-banner h3 {
+    font-size: 0.8rem;
+    line-height: 1.2;
+    -webkit-line-clamp: 2;
+  }
+  .pq-grid.pq-grid {
+    gap: 0.25rem;
+  }
+  .pq-option.pq-option {
+    padding: 0.1875rem;
+    gap: 0.25rem;
+  }
+  .pq-option.pq-option > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .pq-option.pq-option > span:not(.absolute) {
+    font-size: 0.7rem;
+    line-height: 1.1;
+    -webkit-line-clamp: 2;
+  }
+  .pq-reactions.pq-reactions {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Viewport units.
+
+   100vh on a phone is the *large* viewport, i.e. the height with the browser
+   URL bar hidden. In landscape the URL bar is always visible, so anything
+   sized with 100vh is taller than the area the user can actually see and its
+   bottom edge ends up under the chrome. dvh tracks the real visible height in
+   both orientations, so every full-screen view uses it where supported.
+   --------------------------------------------------------------------------- */
+@supports (min-height: 100dvh) {
+  .min-h-screen {
+    min-height: 100dvh;
+  }
+}

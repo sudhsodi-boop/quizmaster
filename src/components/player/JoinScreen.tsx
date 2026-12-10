@@ -156,16 +156,16 @@ export const JoinScreen: React.FC<JoinScreenProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-[#46178F] flex flex-col justify-between items-center py-6 px-4 select-none font-sans overflow-y-auto">
+    <div className="join-root fixed inset-0 bg-[#46178F] flex flex-col justify-between items-center py-6 px-4 select-none font-sans overflow-y-auto">
       {/* Background ambient lighting */}
-      <div className="absolute inset-0 pointer-events-none opacity-20">
+      <div className="fixed inset-0 overflow-hidden pointer-events-none opacity-20">
         <div className="absolute top-10 left-1/2 -translate-x-1/2 w-96 h-96 bg-purple-500 rounded-full blur-[100px]" />
       </div>
 
       {/* TOP: Brand Logo Header */}
       <header className="z-10 text-center pt-2">
         <div className="flex items-center justify-center space-x-1.5 mb-1">
-          <span className="text-4xl sm:text-5xl font-black tracking-tight text-white drop-shadow-md">
+          <span className="join-logo text-4xl sm:text-5xl font-black tracking-tight text-white drop-shadow-md">
             Quiz<span className="text-amber-400">Master</span>
           </span>
         </div>
@@ -173,7 +173,7 @@ export const JoinScreen: React.FC<JoinScreenProps> = ({
 
       {/* CENTER: Kahoot White Card Box */}
       <div className="w-full max-w-sm z-10 my-auto">
-        <div className="bg-white rounded-2xl shadow-[0_12px_30px_rgba(0,0,0,0.35)] p-6 sm:p-7 border-b-4 border-slate-300 text-center">
+        <div className="join-card bg-white rounded-2xl shadow-[0_12px_30px_rgba(0,0,0,0.35)] p-6 sm:p-7 border-b-4 border-slate-300 text-center">
           {error && (
             <div className="p-3 mb-4 bg-rose-50 border-2 border-rose-200 rounded-xl text-rose-700 text-xs font-bold flex items-center space-x-2 text-left animate-in fade-in">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
@@ -192,13 +192,13 @@ export const JoinScreen: React.FC<JoinScreenProps> = ({
                   onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
                   placeholder="Game PIN"
                   autoFocus
-                  className="w-full text-center text-3xl font-black tracking-wider py-3.5 px-4 rounded-xl border-2 border-slate-300 focus:border-[#46178F] focus:outline-none focus:ring-4 focus:ring-purple-200 placeholder:text-slate-300 placeholder:font-extrabold font-mono transition text-slate-900"
+                  className="join-pin-input w-full text-center text-3xl font-black tracking-wider py-3.5 px-4 rounded-xl border-2 border-slate-300 focus:border-[#46178F] focus:outline-none focus:ring-4 focus:ring-purple-200 placeholder:text-slate-300 placeholder:font-extrabold font-mono transition text-slate-900"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-4 bg-[#333333] hover:bg-slate-900 active:scale-95 text-white font-black text-base rounded-xl transition shadow-md flex items-center justify-center space-x-2 cursor-pointer border-b-4 border-black"
+                className="join-pin-btn w-full py-4 bg-[#333333] hover:bg-slate-900 active:scale-95 text-white font-black text-base rounded-xl transition shadow-md flex items-center justify-center space-x-2 cursor-pointer border-b-4 border-black"
               >
                 <span>Enter</span>
               </button>
@@ -207,9 +207,9 @@ export const JoinScreen: React.FC<JoinScreenProps> = ({
 
           {/* STEP 2: NICKNAME & CHARACTER */}
           {step === 'nickname' && (
-            <div className="space-y-4">
+            <div className="join-nick space-y-4">
               {/* Character Avatar Preview & Shuffle */}
-              <div className="relative py-4 px-3 bg-gradient-to-b from-purple-50 to-slate-100 rounded-2xl border-2 border-purple-200 flex flex-col items-center">
+              <div className="join-avatar-card relative py-4 px-3 bg-gradient-to-b from-purple-50 to-slate-100 rounded-2xl border-2 border-purple-200 flex flex-col items-center">
                 <div className="absolute top-2 right-2 flex items-center space-x-1">
                   <button
                     type="button"
@@ -231,7 +231,7 @@ export const JoinScreen: React.FC<JoinScreenProps> = ({
 
                 <div
                   onClick={() => setIsCustomizerOpen(true)}
-                  className="cursor-pointer transition-transform hover:scale-105 active:scale-95 my-1"
+                  className="join-avatar cursor-pointer transition-transform hover:scale-105 active:scale-95 my-1"
                 >
                   <FullBodyKahootCharacter avatarKey={avatarKey} size="lg" animate={!isSpinning} />
                 </div>
@@ -275,7 +275,7 @@ export const JoinScreen: React.FC<JoinScreenProps> = ({
         </div>
 
         {/* Host switch link below */}
-        <div className="mt-4 text-center">
+        <div className="join-hostlink mt-4 text-center">
           <button
             onClick={onGoToDashboard}
             className="text-xs font-black text-purple-200 hover:text-white underline tracking-wide inline-flex items-center justify-center px-3 py-2 tap-target"
@@ -286,7 +286,7 @@ export const JoinScreen: React.FC<JoinScreenProps> = ({
       </div>
 
       {/* FOOTER */}
-      <footer className="z-10 text-center py-2 text-[11px] font-bold text-purple-200/60">
+      <footer className="join-footer z-10 text-center py-2 text-[11px] font-bold text-purple-200/60">
         QuizMaster Live Quiz Platform
       </footer>
 

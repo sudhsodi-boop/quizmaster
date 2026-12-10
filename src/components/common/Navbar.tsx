@@ -43,7 +43,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
     <header className="sticky top-0 z-40 bg-white border-b border-slate-200/80 shadow-xs backdrop-blur-md bg-white/95">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <div className="app-header max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
         {/* Brand / Logo */}
         <div className="flex items-center space-x-3 min-w-0">
           <button
@@ -221,7 +221,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={() => onNavigate('dashboard')}
             aria-current={currentView === 'dashboard' ? 'page' : undefined}
-            className={`flex flex-col items-center justify-center gap-0.5 py-2 min-h-[52px] text-[10px] font-bold transition ${
+            className={`flex flex-col items-center justify-center tabbar-item gap-0.5 py-2 min-h-[52px] text-[10px] font-bold transition ${
               currentView === 'dashboard' ? 'text-brand-600' : 'text-slate-500'
             }`}
           >
@@ -231,7 +231,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={() => onNavigate('join')}
             aria-current={currentView === 'join' ? 'page' : undefined}
-            className={`flex flex-col items-center justify-center gap-0.5 py-2 min-h-[52px] text-[10px] font-bold transition ${
+            className={`flex flex-col items-center justify-center tabbar-item gap-0.5 py-2 min-h-[52px] text-[10px] font-bold transition ${
               currentView === 'join' ? 'text-emerald-600' : 'text-slate-500'
             }`}
           >
@@ -240,7 +240,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
           <button
             onClick={onCreateNewQuiz}
-            className="flex flex-col items-center justify-center gap-0.5 py-2 min-h-[52px] text-[10px] font-bold text-slate-500"
+            className="flex flex-col items-center justify-center tabbar-item gap-0.5 py-2 min-h-[52px] text-[10px] font-bold text-slate-500"
           >
             <PlusCircle className="w-5 h-5" />
             Create
@@ -248,14 +248,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={toggleSound}
             aria-pressed={!muted}
-            className="flex flex-col items-center justify-center gap-0.5 py-2 min-h-[52px] text-[10px] font-bold text-slate-500"
+            className="flex flex-col items-center justify-center tabbar-item gap-0.5 py-2 min-h-[52px] text-[10px] font-bold text-slate-500"
           >
             {muted ? <VolumeX className="w-5 h-5 text-rose-500" /> : <Volume2 className="w-5 h-5" />}
             Sound
           </button>
         </div>
       </nav>
-      <div className="md:hidden h-[52px] safe-bottom" aria-hidden="true" />
+      <div className="tabbar-spacer md:hidden h-[52px] safe-bottom" aria-hidden="true" />
     </>
   );
 };

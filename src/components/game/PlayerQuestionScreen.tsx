@@ -216,7 +216,7 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
   return (
     <div className="fixed inset-0 bg-[#381174] flex flex-col justify-between overflow-y-auto overscroll-contain select-none font-sans">
       {/* TOP HEADER */}
-      <div className="px-4 pt-3 pb-2 shrink-0 bg-[#250854]/90 border-b border-purple-800/40 shadow-md">
+      <div className="pq-header px-4 pt-3 pb-2 shrink-0 bg-[#250854]/90 border-b border-purple-800/40 shadow-md">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-black text-purple-200 uppercase tracking-widest">
             Question {session.currentQuestionIndex + 1} of {session.quiz.questions.length}
@@ -238,7 +238,7 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
         </div>
 
         {/* PROMPT BANNER FOR PARTICIPANT */}
-        <div className="bg-white text-slate-900 rounded-xl px-4 py-2.5 shadow-md border-b-2 border-slate-300 text-center mb-2">
+        <div className="pq-banner bg-white text-slate-900 rounded-xl px-4 py-2.5 shadow-md border-b-2 border-slate-300 text-center mb-2">
           <h3 className="text-sm sm:text-base font-black tracking-tight leading-snug line-clamp-2">
             {question.title}
           </h3>
@@ -288,7 +288,7 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
               </div>
               <button
                 onClick={handleBuzzIn}
-                className="w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 rounded-full bg-gradient-to-b from-[#FF2A4B] to-[#C8102E] hover:brightness-110 active:scale-95 active:translate-y-2 text-white font-black shadow-[0_14px_0_#7F0A1D,0_24px_50px_rgba(226,27,60,0.5)] border-8 border-amber-300/90 flex flex-col items-center justify-center gap-2 transition-all cursor-pointer select-none animate-pulse"
+                className="buzz-circle w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 rounded-full bg-gradient-to-b from-[#FF2A4B] to-[#C8102E] hover:brightness-110 active:scale-95 active:translate-y-2 text-white font-black shadow-[0_14px_0_#7F0A1D,0_24px_50px_rgba(226,27,60,0.5)] border-8 border-amber-300/90 flex flex-col items-center justify-center gap-2 transition-all cursor-pointer select-none animate-pulse"
               >
                 <Bell className="w-16 h-16 sm:w-20 sm:h-20 fill-amber-200 text-amber-200 drop-shadow-md" />
                 <span className="text-3xl sm:text-4xl tracking-wider drop-shadow-md">BUZZ!</span>
@@ -461,7 +461,7 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
         question.type === 'IMAGE_CHOICE' ||
         question.type === 'POLL') && (
         <div className="flex-1 flex flex-col p-3 gap-3 min-h-0">
-          <div className="flex-1 grid grid-cols-2 gap-3">
+          <div className="pq-grid flex-1 grid grid-cols-2 gap-3">
             {options.map((opt, i) => {
               const style = OPTION_STYLES[i % 4];
               const isSelected = selectedOptionIds.includes(opt.id);
@@ -474,7 +474,7 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
                   disabled={submitted}
                   className={`
                     ${style.bg} ${style.shadow}
-                    rounded-2xl flex flex-col items-center justify-center gap-2 p-3 sm:p-5 relative
+                    pq-option rounded-2xl flex flex-col items-center justify-center gap-2 p-3 sm:p-5 relative
                     font-black text-white border-2 border-white/20
                     transition-all duration-150 active:translate-y-1
                     ${isSelected ? 'ring-4 ring-white scale-[0.97] brightness-110' : ''}
@@ -517,7 +517,7 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
 
       {/* Emoji reactions */}
       {!optionsHidden && (
-        <div className="shrink-0 bg-[#250854]/80 border-t border-purple-800/40">
+        <div className="pq-reactions shrink-0 bg-[#250854]/80 border-t border-purple-800/40">
           <ReactionBar
             onReact={(emoji) => gameEngine.sendReaction(session.pin, participant.id, emoji)}
           />
