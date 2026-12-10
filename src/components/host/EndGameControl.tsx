@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { LogOut, AlertTriangle } from 'lucide-react';
 
 interface EndGameControlProps {
@@ -14,10 +15,16 @@ interface EndGameControlProps {
 }
 
 /**
- * Host "End game" control with an inline confirmation step.
+ * Host "End game" control with a confirmation step.
  *
  * Rendered on every host screen so the host can always leave a running game
  * and return to the dashboard, no matter which stage they are on.
+ *
+ * The confirmation is a portal-rendered fixed modal rather than an absolutely
+ * positioned popover. Host screens put the control inside a header that is a
+ * flex item carrying `z-index`, which creates its own stacking context; a
+ * popover nested inside it got painted underneath the page body (the white
+ * join banner card covered it completely) and could not be clicked.
  */
 export const EndGameControl: React.FC<EndGameControlProps> = ({
   onEndGame,
@@ -27,30 +34,36 @@ export const EndGameControl: React.FC<EndGameControlProps> = ({
   block = false,
 }) => {
   const [confirming, setConfirming] = useState(false);
-  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const keepPlayingRef = useRef<HTMLButtonElement | null>(null);
 
-  // Close the confirmation when clicking elsewhere or pressing Escape.
+  // Escape closes the dialog, and focus lands on the safe choice rather than
+  // the destructive one.
   useEffect(() => {
     if (!confirming) return;
-    const onDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setConfirming(false);
-    };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setConfirming(false);
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setConfirming(false);
+      }
     };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
+    document.addEventListener('keydown', onKey, true);
+    const t = window.setTimeout(() => keepPlayingRef.current?.focus(), 30);
     return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', onKey, true);
+      window.clearTimeout(t);
     };
   }, [confirming]);
 
+  const confirm = () => {
+    setConfirming(false);
+    onEndGame();
+  };
+
   return (
-    <div ref={wrapRef} className={`relative ${block ? 'flex w-full' : 'inline-flex'}`}>
+    <>
       <button
         type="button"
-        onClick={() => setConfirming((v) => !v)}
+        onClick={() => setConfirming(true)}
         title="End the game and return to the dashboard"
         aria-haspopup="dialog"
         aria-expanded={confirming}
@@ -62,42 +75,53 @@ export const EndGameControl: React.FC<EndGameControlProps> = ({
         {variant === 'labeled' && <span>{label}</span>}
       </button>
 
-      {confirming && (
-        <div
-          role="dialog"
-          aria-label="Confirm ending the game"
-          className="absolute right-0 top-full mt-2 z-50 w-60 rounded-2xl bg-slate-900 border border-rose-400/40 shadow-2xl p-3 text-left"
-        >
-          <div className="flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-            <div>
-              <p className="text-xs font-black text-white">End the game for everyone?</p>
-              <p className="text-[11px] font-semibold text-slate-300 mt-0.5">
-                Players are disconnected and you return to the dashboard.
-              </p>
+      {confirming &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm"
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setConfirming(false);
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Confirm ending the game"
+              className="w-full max-w-sm rounded-2xl bg-slate-900 border border-rose-400/40 shadow-2xl p-5 text-left"
+            >
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-500/20">
+                  <AlertTriangle className="h-5 w-5 text-amber-300" />
+                </span>
+                <div>
+                  <p className="text-base font-black text-white">End the game for everyone?</p>
+                  <p className="mt-1 text-xs font-semibold text-slate-300">
+                    All players are disconnected and the game is closed. You return to the
+                    dashboard and cannot resume this game.
+                  </p>
+                </div>
+              </div>
+              <div className="mt-5 flex items-center gap-2">
+                <button
+                  ref={keepPlayingRef}
+                  type="button"
+                  onClick={() => setConfirming(false)}
+                  className="flex-1 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-100 text-sm font-black transition focus:outline-none focus:ring-2 focus:ring-white/40"
+                >
+                  Keep playing
+                </button>
+                <button
+                  type="button"
+                  onClick={confirm}
+                  className="flex-1 px-3 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-sm font-black transition focus:outline-none focus:ring-2 focus:ring-rose-300"
+                >
+                  Yes, end game
+                </button>
+              </div>
             </div>
-          </div>
-          <div className="mt-3 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setConfirming(false);
-                onEndGame();
-              }}
-              className="flex-1 px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-black transition"
-            >
-              End game
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirming(false)}
-              className="flex-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-black transition"
-            >
-              Keep playing
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+          </div>,
+          document.body
+        )}
+    </>
   );
 };

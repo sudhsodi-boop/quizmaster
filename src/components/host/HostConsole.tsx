@@ -99,7 +99,7 @@ export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose, onEn
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      // Let an open confirmation popover handle Escape first.
+      // Let an open confirmation dialog handle Escape first.
       if (document.querySelector('[aria-label="Confirm ending the game"]')) return;
       onClose();
     };
