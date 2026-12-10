@@ -215,7 +215,7 @@ export const JoinScreen: React.FC<JoinScreenProps> = ({
                     type="button"
                     onClick={handleShuffle}
                     disabled={isSpinning}
-                    className="p-1.5 rounded-lg bg-white shadow-xs hover:bg-slate-50 text-purple-700 transition active:scale-95 border border-purple-200"
+                    className="p-1.5 tap-target rounded-lg bg-white shadow-xs hover:bg-slate-50 text-purple-700 transition active:scale-95 border border-purple-200"
                     title="Shuffle character"
                   >
                     <Shuffle className={`w-3.5 h-3.5 ${isSpinning ? 'animate-spin' : ''}`} />
@@ -223,7 +223,7 @@ export const JoinScreen: React.FC<JoinScreenProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsCustomizerOpen(true)}
-                    className="px-2 py-1 rounded-lg bg-white shadow-xs hover:bg-slate-50 text-purple-700 text-[11px] font-black transition active:scale-95 border border-purple-200"
+                    className="px-2 py-1 tap-target rounded-lg bg-white shadow-xs hover:bg-slate-50 text-purple-700 text-[11px] font-black transition active:scale-95 border border-purple-200"
                   >
                     Edit
                   </button>
@@ -265,7 +265,7 @@ export const JoinScreen: React.FC<JoinScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => setStep('pin')}
-                  className="text-xs font-extrabold text-slate-400 hover:text-slate-600 underline"
+                  className="text-xs font-extrabold text-slate-400 hover:text-slate-600 underline inline-flex items-center justify-center px-3 py-2 tap-target"
                 >
                   Change PIN ({pin})
                 </button>
@@ -278,7 +278,7 @@ export const JoinScreen: React.FC<JoinScreenProps> = ({
         <div className="mt-4 text-center">
           <button
             onClick={onGoToDashboard}
-            className="text-xs font-black text-purple-200 hover:text-white underline tracking-wide"
+            className="text-xs font-black text-purple-200 hover:text-white underline tracking-wide inline-flex items-center justify-center px-3 py-2 tap-target"
           >
             Create or host a quiz
           </button>

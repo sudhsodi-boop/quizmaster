@@ -214,7 +214,7 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-[#381174] flex flex-col justify-between overflow-hidden select-none font-sans">
+    <div className="fixed inset-0 bg-[#381174] flex flex-col justify-between overflow-y-auto overscroll-contain select-none font-sans">
       {/* TOP HEADER */}
       <div className="px-4 pt-3 pb-2 shrink-0 bg-[#250854]/90 border-b border-purple-800/40 shadow-md">
         <div className="flex items-center justify-between mb-2">
@@ -288,7 +288,7 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
               </div>
               <button
                 onClick={handleBuzzIn}
-                className="w-56 h-56 sm:w-64 sm:h-64 rounded-full bg-gradient-to-b from-[#FF2A4B] to-[#C8102E] hover:brightness-110 active:scale-95 active:translate-y-2 text-white font-black shadow-[0_14px_0_#7F0A1D,0_24px_50px_rgba(226,27,60,0.5)] border-8 border-amber-300/90 flex flex-col items-center justify-center gap-2 transition-all cursor-pointer select-none animate-pulse"
+                className="w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 rounded-full bg-gradient-to-b from-[#FF2A4B] to-[#C8102E] hover:brightness-110 active:scale-95 active:translate-y-2 text-white font-black shadow-[0_14px_0_#7F0A1D,0_24px_50px_rgba(226,27,60,0.5)] border-8 border-amber-300/90 flex flex-col items-center justify-center gap-2 transition-all cursor-pointer select-none animate-pulse"
               >
                 <Bell className="w-16 h-16 sm:w-20 sm:h-20 fill-amber-200 text-amber-200 drop-shadow-md" />
                 <span className="text-3xl sm:text-4xl tracking-wider drop-shadow-md">BUZZ!</span>

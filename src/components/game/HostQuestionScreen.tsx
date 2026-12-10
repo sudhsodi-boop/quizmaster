@@ -243,7 +243,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
         <div className="px-4 py-1 bg-white/10 rounded-full font-black text-sm tracking-wider text-purple-200 border border-white/20">
           Question {session.currentQuestionIndex + 1} of {session.quiz.questions.length}
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-2 overflow-x-auto scrollbar-none md:flex-wrap md:overflow-visible">
           {session.revealMode && !optionsVisible && (
             <button
               onClick={() => {
@@ -251,7 +251,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
                 const updated = gameEngine.getSession(session.pin);
                 if (updated) setSession(updated);
               }}
-              className="px-4 py-1.5 bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 text-xs font-black rounded-xl transition flex items-center space-x-1.5 shadow-md animate-pulse"
+              className="px-4 py-2 sm:py-1.5 tap-target bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 text-xs font-black rounded-xl transition flex items-center space-x-1.5 shadow-md animate-pulse"
             >
               <Eye className="w-4 h-4" />
               <span>Reveal Options</span>
@@ -260,7 +260,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
           {onOpenConsole && (
             <button
               onClick={onOpenConsole}
-              className="px-3 py-1.5 bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs font-black rounded-xl transition flex items-center space-x-1.5 border border-white/20"
+              className="px-3 py-2 sm:py-1.5 tap-target bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs font-black rounded-xl transition flex items-center space-x-1.5 border border-white/20"
               title="Open private host console"
             >
               <PanelRightOpen className="w-4 h-4" />
@@ -272,7 +272,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
               if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
               else document.exitFullscreen?.().catch(() => {});
             }}
-            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition text-purple-200 hover:text-white"
+            className="p-2 tap-target rounded-xl bg-white/10 hover:bg-white/20 transition text-purple-200 hover:text-white"
             title="Toggle fullscreen"
           >
             <Maximize2 className="w-5 h-5" />
@@ -281,7 +281,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
           <button
             onClick={handleEnd}
             disabled={ended}
-            className="px-4 py-1.5 bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs font-black rounded-xl transition flex items-center space-x-1.5 border border-white/20 shadow-sm"
+            className="px-4 py-2 sm:py-1.5 tap-target bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs font-black rounded-xl transition flex items-center space-x-1.5 border border-white/20 shadow-sm"
             title="Skip to results immediately"
           >
             <FastForward className="w-4 h-4 fill-current" />
@@ -289,7 +289,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
           </button>
           <button
             onClick={onMuteToggle}
-            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition text-purple-200 hover:text-white"
+            className="p-2 tap-target rounded-xl bg-white/10 hover:bg-white/20 transition text-purple-200 hover:text-white"
           >
             {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
           </button>

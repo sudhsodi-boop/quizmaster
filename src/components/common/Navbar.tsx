@@ -43,21 +43,21 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
     <header className="sticky top-0 z-40 bg-white border-b border-slate-200/80 shadow-xs backdrop-blur-md bg-white/95">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
         {/* Brand / Logo */}
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-3 min-w-0">
           <button
             onClick={() => onNavigate('dashboard')}
-            className="flex items-center space-x-2.5 text-left group transition"
+            className="flex items-center space-x-2 sm:space-x-2.5 text-left group transition min-w-0"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform">
-              <Zap className="w-6 h-6 fill-amber-300 text-amber-300" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform shrink-0">
+              <Zap className="w-5 h-5 sm:w-6 sm:h-6 fill-amber-300 text-amber-300" />
             </div>
-            <div>
-              <span className="text-xl font-extrabold tracking-tight text-slate-900 group-hover:text-brand-600 transition-colors">
+            <div className="min-w-0">
+              <span className="block text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 group-hover:text-brand-600 transition-colors truncate">
                 Quiz<span className="text-brand-600">Master</span>
               </span>
-              <div className="flex items-center space-x-1.5 -mt-1">
+              <div className="hidden sm:flex items-center space-x-1.5 -mt-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Live Quiz Engine
                 </span>
@@ -95,12 +95,13 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
 
         {/* Right Side Actions & Auth */}
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-1.5 sm:space-x-3 shrink-0">
           {/* Sound FX Toggle */}
           <button
             onClick={toggleSound}
             title={muted ? 'Unmute Game SFX' : 'Mute Game SFX'}
-            className="p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition"
+            aria-label={muted ? 'Unmute game sound effects' : 'Mute game sound effects'}
+            className="p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition tap-target"
           >
             {muted ? (
               <VolumeX className="w-5 h-5 text-rose-500" />
@@ -201,10 +202,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           ) : (
             <button
               onClick={onOpenLogin}
-              className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition shadow-xs"
+              className="inline-flex items-center space-x-1.5 px-3 sm:px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-xl transition shadow-xs tap-target"
             >
               <LogIn className="w-4 h-4" />
-              <span>Sign In</span>
+              <span className="hidden sm:inline">Sign In</span>
             </button>
           )}
         </div>
@@ -213,14 +214,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile bottom tab bar */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 safe-bottom"
         aria-label="Primary"
       >
         <div className="grid grid-cols-4">
           <button
             onClick={() => onNavigate('dashboard')}
             aria-current={currentView === 'dashboard' ? 'page' : undefined}
-            className={`flex flex-col items-center gap-0.5 py-2 text-[10px] font-bold transition ${
+            className={`flex flex-col items-center justify-center gap-0.5 py-2 min-h-[52px] text-[10px] font-bold transition ${
               currentView === 'dashboard' ? 'text-brand-600' : 'text-slate-500'
             }`}
           >
@@ -230,7 +231,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={() => onNavigate('join')}
             aria-current={currentView === 'join' ? 'page' : undefined}
-            className={`flex flex-col items-center gap-0.5 py-2 text-[10px] font-bold transition ${
+            className={`flex flex-col items-center justify-center gap-0.5 py-2 min-h-[52px] text-[10px] font-bold transition ${
               currentView === 'join' ? 'text-emerald-600' : 'text-slate-500'
             }`}
           >
@@ -239,7 +240,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
           <button
             onClick={onCreateNewQuiz}
-            className="flex flex-col items-center gap-0.5 py-2 text-[10px] font-bold text-slate-500"
+            className="flex flex-col items-center justify-center gap-0.5 py-2 min-h-[52px] text-[10px] font-bold text-slate-500"
           >
             <PlusCircle className="w-5 h-5" />
             Create
@@ -247,14 +248,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={toggleSound}
             aria-pressed={!muted}
-            className="flex flex-col items-center gap-0.5 py-2 text-[10px] font-bold text-slate-500"
+            className="flex flex-col items-center justify-center gap-0.5 py-2 min-h-[52px] text-[10px] font-bold text-slate-500"
           >
             {muted ? <VolumeX className="w-5 h-5 text-rose-500" /> : <Volume2 className="w-5 h-5" />}
             Sound
           </button>
         </div>
       </nav>
-      <div className="md:hidden h-14" aria-hidden="true" />
+      <div className="md:hidden h-[52px] safe-bottom" aria-hidden="true" />
     </>
   );
 };

@@ -130,7 +130,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
           <span className="text-2xl font-black text-white tracking-tight">
             Quiz<span className="text-amber-400">Master</span>
           </span>
-          <span className="text-xs text-purple-300 font-bold px-2 py-0.5 rounded-full bg-white/10 border border-white/10">
+          <span className="text-xs text-purple-300 font-bold px-2 py-0.5 rounded-full bg-white/10 border border-white/10 hidden sm:inline-block">
             Host Screen
           </span>
           <span className="text-xs font-bold text-purple-200 hidden sm:inline-block">
@@ -139,12 +139,12 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
         </div>
 
         {/* Room Controls */}
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-2 overflow-x-auto scrollbar-none md:flex-wrap md:overflow-visible">
           {/* Private host console */}
           {onOpenConsole && (
             <button
               onClick={onOpenConsole}
-              className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-black transition flex items-center space-x-1.5 border border-white/20"
+              className="px-3 py-2 sm:py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-black transition flex items-center space-x-1.5 border border-white/20"
               title="Open private host console"
             >
               <PanelRightOpen className="w-4 h-4" />
@@ -155,7 +155,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
           {/* Projector window */}
           <button
             onClick={() => window.open(`${window.location.origin}/?display=${session.pin}`, '_blank', 'noopener')}
-            className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-black transition flex items-center space-x-1.5 border border-white/20"
+            className="px-3 py-2 sm:py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-black transition flex items-center space-x-1.5 border border-white/20"
             title="Open the read-only projector screen"
           >
             <MonitorPlay className="w-4 h-4" />
@@ -169,7 +169,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
               gameEngine.setRevealMode(session.pin, next);
               setSession((prev) => ({ ...prev, revealMode: next, optionsVisible: !next }));
             }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center space-x-1.5 border ${
+            className={`px-3 py-2 sm:py-1.5 rounded-xl text-xs font-black transition flex items-center space-x-1.5 border ${
               session.revealMode
                 ? 'bg-amber-400 text-slate-900 border-amber-300'
                 : 'bg-white/15 text-white border-white/20 hover:bg-white/25'
@@ -192,7 +192,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
           {/* Lock / Unlock Toggle */}
           <button
             onClick={handleToggleLock}
-            className={`px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center space-x-1.5 border ${
+            className={`px-3 py-2 sm:py-1.5 rounded-xl text-xs font-black transition flex items-center space-x-1.5 border ${
               session.isLocked
                 ? 'bg-amber-400 text-slate-900 border-amber-300 shadow-sm'
                 : 'bg-white/15 text-white border-white/20 hover:bg-white/25'
@@ -213,14 +213,14 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
 
           {/* Max Participants Selector */}
           <div
-            className="flex items-center space-x-1.5 bg-white/10 border border-white/20 rounded-xl px-2.5 py-1.5"
+            className="flex items-center space-x-1.5 bg-white/10 border border-white/20 rounded-xl px-2.5 py-2 sm:py-1.5"
             title="Maximum participants allowed in this game"
           >
             <Users className="w-4 h-4 text-purple-200 shrink-0" />
             <select
               value={maxPlayers}
               onChange={(e) => handleMaxParticipantsChange(Number(e.target.value))}
-              className="bg-transparent text-white text-xs font-black focus:outline-none cursor-pointer"
+              className="bg-transparent text-white text-xs font-black focus:outline-none cursor-pointer min-h-[32px] py-0.5"
             >
               <option value={0} className="text-slate-900">No limit</option>
               {[10, 25, 50, 100, 200, 500].map((n) => (
@@ -234,7 +234,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
           {/* Copy Direct Join Link */}
           <button
             onClick={handleCopyLink}
-            className="px-3 py-1.5 bg-white/15 hover:bg-white/25 text-white border border-white/20 rounded-xl text-xs font-black transition flex items-center space-x-1.5"
+            className="px-3 py-2 sm:py-1.5 bg-white/15 hover:bg-white/25 text-white border border-white/20 rounded-xl text-xs font-black transition flex items-center space-x-1.5"
           >
             {copiedLink ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-purple-300" />}
             <span>{copiedLink ? 'Copied' : 'Copy link'}</span>
@@ -252,9 +252,9 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
       </header>
 
       {/* CENTER PRESENTATION STAGE: Kahoot Giant Banner */}
-      <main className="flex-1 max-w-6xl w-full mx-auto p-6 sm:p-8 flex flex-col justify-between z-10">
+      <main className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-8 flex flex-col justify-between z-10">
         {/* TOP BANNER: Instruction + Big PIN + QR Code */}
-        <div className="bg-white rounded-3xl shadow-[0_15px_35px_rgba(0,0,0,0.3)] p-4 sm:p-6 border-b-6 border-slate-300 flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
+        <div className="bg-white rounded-3xl shadow-[0_15px_35px_rgba(0,0,0,0.3)] p-4 sm:p-6 border-b-6 border-slate-300 flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-6">
           <div className="text-center md:text-left space-y-2 flex-1">
             <span className="text-xs font-black uppercase tracking-widest text-purple-700 bg-purple-100 px-3 py-1 rounded-full border border-purple-200">
               Join at
@@ -266,7 +266,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
               with Game PIN:
             </p>
             <div className="pt-1">
-              <span className="text-5xl sm:text-6xl md:text-7xl font-black tracking-widest text-slate-900 font-mono select-all">
+              <span className="text-4xl sm:text-6xl md:text-7xl font-black tracking-widest text-slate-900 font-mono select-all">
                 {session.pin.slice(0, 3)} {session.pin.slice(3)}
               </span>
             </div>
@@ -297,7 +297,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
         </div>
 
         {/* PARTICIPANTS STAGE */}
-        <div className="my-4 flex-1 flex flex-col min-h-[150px]">
+        <div className="my-3 sm:my-4 flex-1 flex flex-col min-h-[110px] sm:min-h-[150px]">
           <div className="flex items-center justify-between mb-4 px-2">
             <div className="flex items-center space-x-2">
               <Users className="w-5 h-5 text-amber-300" />
@@ -354,7 +354,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
       </main>
 
       {/* BOTTOM FOOTER WITH GIANT START BUTTON */}
-      <footer className="px-4 sm:px-8 py-3 sm:py-4 bg-[#381174]/95 border-t border-purple-800/40 flex flex-wrap items-center justify-between gap-3 z-10 shadow-2xl">
+      <footer className="sticky bottom-0 safe-bottom px-4 sm:px-8 py-2.5 sm:py-4 bg-[#381174]/95 border-t border-purple-800/40 flex flex-wrap items-center justify-between gap-3 z-10 shadow-2xl">
         <div className="flex items-center space-x-2 text-xs font-bold text-purple-200">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
           <span>QuizMaster Engine Active</span>
@@ -363,7 +363,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
         <button
           onClick={onStartGame}
           disabled={participants.length === 0}
-          className={`px-10 py-4 rounded-2xl font-black text-lg transition flex items-center space-x-2.5 shadow-2xl active:scale-95 border-b-4 ${
+          className={`px-8 sm:px-10 py-3 sm:py-4 rounded-2xl font-black text-base sm:text-lg transition flex items-center space-x-2.5 shadow-2xl active:scale-95 border-b-4 ${
             participants.length > 0
               ? 'bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white border-emerald-700 cursor-pointer shadow-emerald-500/30'
               : 'bg-slate-700/60 text-slate-400 border-slate-800 cursor-not-allowed opacity-50'

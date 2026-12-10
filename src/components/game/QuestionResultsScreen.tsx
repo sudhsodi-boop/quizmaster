@@ -109,8 +109,8 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
   return (
     <div className="min-h-screen bg-[#46178F] text-white flex flex-col justify-between font-sans select-none overflow-x-hidden">
       {/* TOP: Question title banner */}
-      <div className="px-6 pt-5 pb-2">
-        <div className="max-w-4xl mx-auto bg-white text-slate-900 rounded-2xl shadow-xl px-8 py-4 border-b-4 border-slate-300 text-center">
+      <div className="px-4 sm:px-6 pt-4 sm:pt-5 pb-2">
+        <div className="max-w-4xl mx-auto bg-white text-slate-900 rounded-2xl shadow-xl px-5 sm:px-8 py-3 sm:py-4 border-b-4 border-slate-300 text-center">
           <p className="text-xs font-black uppercase tracking-wider text-purple-700 mb-1">
             Question {results.questionIndex + 1} Answers
           </p>
@@ -121,7 +121,7 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
       </div>
 
       {/* CENTER: Results Breakdown based on question type */}
-      <div className="flex-1 max-w-5xl mx-auto w-full px-6 flex flex-col justify-center py-4 min-h-[300px]">
+      <div className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 flex flex-col justify-center py-4 min-h-[220px] sm:min-h-[300px]">
         {/* TYPE_ANSWER RESULTS LIST */}
         {question.type === 'TYPE_ANSWER' && results.textAnswers && (
           <div className="max-w-2xl mx-auto w-full space-y-2.5">
@@ -364,8 +364,8 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
       </div>
 
       {/* BOTTOM FOOTER: Stats and Next Button */}
-      <footer className="px-4 sm:px-8 py-4 bg-[#381174]/95 border-t border-purple-800/40 flex flex-wrap items-center justify-between gap-3 shadow-2xl shrink-0">
-        <div className="flex flex-wrap items-center gap-3">
+      <footer className="sticky bottom-0 safe-bottom px-3 sm:px-8 py-3 sm:py-4 bg-[#381174]/95 border-t border-purple-800/40 flex flex-wrap items-center justify-between gap-3 shadow-2xl shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto scrollbar-none md:flex-wrap md:overflow-visible w-full md:w-auto">
           {onOpenConsole && (
             <button
               onClick={onOpenConsole}

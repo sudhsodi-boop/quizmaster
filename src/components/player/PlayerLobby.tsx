@@ -147,7 +147,7 @@ export const PlayerLobby: React.FC<PlayerLobbyProps> = ({
       <footer className="text-center py-2 flex flex-col items-center space-y-2">
         <button
           onClick={onLeaveGame}
-          className="text-xs font-bold text-slate-300 hover:text-white flex items-center justify-center space-x-1 underline cursor-pointer"
+          className="text-xs font-bold text-slate-300 hover:text-white flex items-center justify-center space-x-1 underline cursor-pointer px-3 py-2 tap-target"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>Leave game</span>

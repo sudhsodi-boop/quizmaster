@@ -67,8 +67,8 @@ export const EndGameControl: React.FC<EndGameControlProps> = ({
         title="End the game and return to the dashboard"
         aria-haspopup="dialog"
         aria-expanded={confirming}
-        className={`flex items-center gap-1.5 rounded-xl font-black transition border border-rose-400/40 bg-rose-500/20 text-rose-100 hover:bg-rose-500/30 active:scale-95 ${
-          variant === 'icon' ? 'p-2' : 'px-3 py-1.5 text-xs'
+        className={`flex items-center justify-center gap-1.5 rounded-xl font-black transition border border-rose-400/40 bg-rose-500/20 text-rose-100 hover:bg-rose-500/30 active:scale-95 ${
+          variant === 'icon' ? 'p-2.5' : 'px-3 py-2 text-xs min-h-[38px]'
         } ${block ? 'w-full justify-center' : ''} ${className}`}
       >
         <LogOut className={variant === 'icon' ? 'w-5 h-5' : 'w-4 h-4'} />

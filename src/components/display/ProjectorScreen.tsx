@@ -245,16 +245,16 @@ export const ProjectorScreen: React.FC<ProjectorScreenProps> = ({ pin }) => {
           <div className="flex-1 flex flex-col items-center justify-center gap-6">
             <div className="text-center">
               <p className="text-sm font-black uppercase tracking-[0.3em] text-purple-300 mb-2">Join at</p>
-              <h1 className="text-4xl md:text-5xl font-black">{typeof window !== 'undefined' ? window.location.host : 'QuizMaster'}</h1>
-              <p className="text-lg font-bold text-purple-200 mt-2">with Game PIN</p>
-              <div className="text-7xl md:text-9xl font-black font-mono tracking-widest mt-2">
+              <h1 className="text-2xl sm:text-4xl md:text-5xl font-black break-all px-2">{typeof window !== 'undefined' ? window.location.host : 'QuizMaster'}</h1>
+              <p className="text-base sm:text-lg font-bold text-purple-200 mt-2">with Game PIN</p>
+              <div className="text-5xl sm:text-7xl md:text-9xl font-black font-mono tracking-wider sm:tracking-widest mt-2">
                 {session.pin.slice(0, 3)} {session.pin.slice(3)}
               </div>
             </div>
             <div className="flex flex-col md:flex-row items-center justify-center gap-6">
               {qrCodeUrl && (
                 <div className="bg-white p-3 rounded-2xl shadow-2xl">
-                  <img src={qrCodeUrl} alt="Scan to join" className="w-44 h-44 md:w-52 md:h-52" />
+                  <img src={qrCodeUrl} alt="Scan to join" className="w-32 h-32 sm:w-44 sm:h-44 md:w-52 md:h-52" />
                 </div>
               )}
               <div className="flex flex-col items-center gap-3">

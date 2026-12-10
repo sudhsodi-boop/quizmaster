@@ -57,7 +57,7 @@ export const PodiumScreen: React.FC<PodiumScreenProps> = ({
   const runners = allPlayers.slice(3, 5); // 4th and 5th places
 
   return (
-    <div className="min-h-screen bg-[#46178F] text-white flex flex-col justify-between py-8 px-6 font-sans select-none overflow-hidden relative">
+    <div className="min-h-screen bg-[#46178F] text-white flex flex-col justify-between py-6 sm:py-8 px-4 sm:px-6 font-sans select-none overflow-x-hidden overflow-y-auto relative">
       {/* Background glow bursts */}
       <div className="absolute inset-0 pointer-events-none opacity-20">
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-amber-400 rounded-full blur-[100px]" />
@@ -159,7 +159,7 @@ export const PodiumScreen: React.FC<PodiumScreenProps> = ({
 
       {/* RUNNERS UP (4th & 5th place) */}
       {runners.length > 0 && (
-        <div className="flex items-center justify-center space-x-6 text-xs font-bold text-purple-200 py-2 z-10">
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-bold text-purple-200 py-2 z-10">
           <span className="uppercase tracking-widest text-[10px] text-purple-400">Runners Up:</span>
           {runners.map((r) => (
             <span key={r.playerId} className="bg-black/20 px-3 py-1 rounded-full border border-white/10">
@@ -170,11 +170,11 @@ export const PodiumScreen: React.FC<PodiumScreenProps> = ({
       )}
 
       {/* FINISH BUTTONS */}
-      <footer className="pt-4 flex items-center justify-center gap-3 z-10">
+      <footer className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3 z-10">
         {onViewReport && (
           <button
             onClick={onViewReport}
-            className="px-6 py-3.5 bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-black text-base rounded-2xl shadow-2xl transition flex items-center space-x-2 border-b-4 border-purple-800 cursor-pointer"
+            className="w-full sm:w-auto px-6 py-3.5 bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-black text-base rounded-2xl shadow-2xl transition flex items-center justify-center space-x-2 border-b-4 border-purple-800 cursor-pointer"
           >
             <Trophy className="w-5 h-5" />
             <span>View Full Report</span>
@@ -182,7 +182,7 @@ export const PodiumScreen: React.FC<PodiumScreenProps> = ({
         )}
         <button
           onClick={onFinish}
-          className="px-8 py-3.5 bg-white hover:bg-slate-100 active:scale-95 text-[#46178F] font-black text-base rounded-2xl shadow-2xl transition flex items-center space-x-2 border-b-4 border-slate-300 cursor-pointer"
+          className="w-full sm:w-auto px-8 py-3.5 bg-white hover:bg-slate-100 active:scale-95 text-[#46178F] font-black text-base rounded-2xl shadow-2xl transition flex items-center justify-center space-x-2 border-b-4 border-slate-300 cursor-pointer"
         >
           <span>Return to Dashboard</span>
           <ArrowRight className="w-5 h-5 stroke-[3]" />
