@@ -4,6 +4,7 @@ import { gameEngine } from '../../services/gameEngine';
 import { sfx } from '../../services/audio';
 import { FullBodyKahootCharacter } from '../common/FullBodyKahootCharacter';
 import { ReactionOverlay } from '../common/Reactions';
+import { EndGameControl } from '../host/EndGameControl';
 import { Volume2, VolumeX, FastForward, CheckCircle2, XCircle, RotateCcw, Bell, Music, Eye, Maximize2, PanelRightOpen } from 'lucide-react';
 
 interface HostQuestionScreenProps {
@@ -12,6 +13,7 @@ interface HostQuestionScreenProps {
   onMuteToggle?: () => void;
   isMuted?: boolean;
   onOpenConsole?: () => void;
+  onEndGame?: () => void;
 }
 
 const SHAPES = [
@@ -67,6 +69,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
   onMuteToggle,
   isMuted,
   onOpenConsole,
+  onEndGame,
 }) => {
   const [session, setSession] = useState<GameSession>(initialSession);
   const [remaining, setRemaining] = useState<number>(0);
@@ -290,6 +293,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
           >
             {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
           </button>
+          {onEndGame && <EndGameControl onEndGame={onEndGame} />}
         </div>
       </header>
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { LeaderboardEntry, GameSession } from '../../types/game';
 import { FullBodyKahootCharacter } from '../common/FullBodyKahootCharacter';
 import { ChevronRight, Flame, Rocket, Award, SlidersHorizontal, Plus, Minus, PanelRightOpen, MonitorPlay, Eye, EyeOff } from 'lucide-react';
+import { EndGameControl } from '../host/EndGameControl';
 
 interface LeaderboardScreenProps {
   leaderboard: LeaderboardEntry[];
@@ -13,6 +14,7 @@ interface LeaderboardScreenProps {
   leaderboardVisible?: boolean;
   onToggleLeaderboard?: () => void;
   roundSummary?: GameSession['lastRoundSummary'];
+  onEndGame?: () => void;
 }
 
 export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
@@ -25,6 +27,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
   leaderboardVisible,
   onToggleLeaderboard,
   roundSummary,
+  onEndGame,
 }) => {
   const [visible, setVisible] = useState<boolean[]>([]);
   const [showHostControls, setShowHostControls] = useState(false);
@@ -240,6 +243,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
               {leaderboardVisible !== false ? 'Shown' : 'Hidden'}
             </button>
           )}
+          {onEndGame && <EndGameControl onEndGame={onEndGame} />}
         </div>
 
         <button

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { GameSession } from '../../types/game';
 import { gameEngine } from '../../services/gameEngine';
 import { preloadImages, getCacheStats } from '../../services/imageCache';
+import { EndGameControl } from './EndGameControl';
 import {
   X,
   Eye,
@@ -24,14 +25,16 @@ import {
   ListOrdered,
   Image as ImageIcon,
   UserX,
+  LogOut,
 } from 'lucide-react';
 
 interface HostConsoleProps {
   session: GameSession;
   onClose: () => void;
+  onEndGame?: () => void;
 }
 
-export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose }) => {
+export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose, onEndGame }) => {
   const [copied, setCopied] = useState(false);
   const [volume, setVolume] = useState(session.musicState?.volume ?? 0.5);
   const [imageStatus, setImageStatus] = useState<Record<string, 'pending' | 'loaded' | 'error'>>({});
@@ -89,6 +92,18 @@ export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose }) =>
   };
 
   const musicPlaying = !!session.musicState?.playing;
+
+  // Close the console with Escape.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      // Let an open confirmation popover handle Escape first.
+      if (document.querySelector('[aria-label="Confirm ending the game"]')) return;
+      onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   return (
     <div className="fixed inset-0 z-[60] flex justify-end">
@@ -349,6 +364,18 @@ export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose }) =>
               <Download className="w-4 h-4" /> Save live game copy (.json)
             </button>
           </section>
+
+          {/* Leave the game */}
+          {onEndGame && (
+            <section className="pt-1 border-t border-white/10">
+              <EndGameControl
+                onEndGame={onEndGame}
+                block
+                className="!bg-rose-500/20 hover:!bg-rose-500/30 !border-rose-400/40 !text-rose-100"
+                label="End game & return to dashboard"
+              />
+            </section>
+          )}
         </div>
       </aside>
     </div>

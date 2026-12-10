@@ -342,6 +342,20 @@ const AppContent: React.FC = () => {
     setCurrentView('dashboard');
   };
 
+  // Host aborts a running game from any stage and returns to the dashboard.
+  const handleEndGame = () => {
+    if (activeHostSession) {
+      gameEngine.endGame(activeHostSession.pin);
+      gameEngine.clearHostSession();
+    }
+    setActiveHostSession(null);
+    setIsHostConsoleOpen(false);
+    setLastResults(null);
+    setCurrentLeaderboard([]);
+    setPodiumData([]);
+    setCurrentView('dashboard');
+  };
+
   const handleHostViewReport = () => {
     if (!activeHostSession) return;
     const report = gameEngine.getSessionReport(activeHostSession.pin);
@@ -459,11 +473,7 @@ const AppContent: React.FC = () => {
             session={activeHostSession}
             onStartGame={handleHostStartGame}
             onOpenConsole={() => setIsHostConsoleOpen(true)}
-            onCancelGame={() => {
-              setActiveHostSession(null);
-              setIsHostConsoleOpen(false);
-              setCurrentView('dashboard');
-            }}
+            onCancelGame={handleEndGame}
           />
         )}
 
@@ -485,6 +495,7 @@ const AppContent: React.FC = () => {
             session={activeHostSession}
             onQuestionEnd={handleHostQuestionEnd}
             onOpenConsole={() => setIsHostConsoleOpen(true)}
+            onEndGame={handleEndGame}
           />
         )}
 
@@ -496,6 +507,7 @@ const AppContent: React.FC = () => {
             onNext={handleHostResultsNext}
             onSkipLeaderboard={handleHostLeaderboardNext}
             onOpenConsole={() => setIsHostConsoleOpen(true)}
+            onEndGame={handleEndGame}
           />
         )}
 
@@ -508,6 +520,7 @@ const AppContent: React.FC = () => {
             sessionPin={activeHostSession.pin}
             leaderboardVisible={activeHostSession.leaderboardVisible !== false}
             roundSummary={activeHostSession.lastRoundSummary}
+            onEndGame={handleEndGame}
             onToggleLeaderboard={() =>
               gameEngine.setLeaderboardVisible(activeHostSession.pin, !(activeHostSession.leaderboardVisible !== false))
             }
@@ -619,7 +632,7 @@ const AppContent: React.FC = () => {
 
       {/* Private host console */}
       {isHostConsoleOpen && activeHostSession && (
-        <HostConsole session={activeHostSession} onClose={() => setIsHostConsoleOpen(false)} />
+        <HostConsole session={activeHostSession} onClose={() => setIsHostConsoleOpen(false)} onEndGame={handleEndGame} />
       )}
     </div>
   );

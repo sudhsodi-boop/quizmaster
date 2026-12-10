@@ -4,6 +4,7 @@ import { Question } from '../../types/quiz';
 import { ChevronRight, CheckCircle2, HelpCircle, Bell, Music, XCircle, PanelRightOpen, MonitorPlay, Eye, EyeOff } from 'lucide-react';
 import { FullBodyKahootCharacter } from '../common/FullBodyKahootCharacter';
 import { gameEngine } from '../../services/gameEngine';
+import { EndGameControl } from '../host/EndGameControl';
 
 interface QuestionResultsScreenProps {
   session: GameSession;
@@ -12,6 +13,7 @@ interface QuestionResultsScreenProps {
   onNext: () => void;
   onSkipLeaderboard?: () => void;
   onOpenConsole?: () => void;
+  onEndGame?: () => void;
 }
 
 const OPTION_THEMES = [
@@ -78,6 +80,7 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
   onNext,
   onSkipLeaderboard,
   onOpenConsole,
+  onEndGame,
 }) => {
   const [animatedHeights, setAnimatedHeights] = useState<number[]>([]);
 
@@ -391,6 +394,7 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
             {session.leaderboardVisible !== false ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
             {session.leaderboardVisible !== false ? 'Leaderboard shown' : 'Show leaderboard'}
           </button>
+          {onEndGame && <EndGameControl onEndGame={onEndGame} />}
           <div className="px-4 py-2 bg-white/10 rounded-xl border border-white/20 text-xs font-bold text-purple-200">
             {results.isBuzz ? (
               <span>

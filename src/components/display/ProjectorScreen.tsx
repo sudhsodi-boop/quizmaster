@@ -2,9 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { GameSession } from '../../types/game';
 import { gameEngine } from '../../services/gameEngine';
 import { FullBodyKahootCharacter } from '../common/FullBodyKahootCharacter';
-import { Maximize2, Minimize2, Wifi, WifiOff, Lock, Music } from 'lucide-react';
+import { Maximize2, Minimize2, Wifi, WifiOff, Lock, Music, Copy, Check } from 'lucide-react';
 import { ReactionOverlay } from '../common/Reactions';
-import QRCode from 'qrcode';
 
 interface ProjectorScreenProps {
   pin: string;
@@ -54,7 +53,7 @@ export const ProjectorScreen: React.FC<ProjectorScreenProps> = ({ pin }) => {
   const [connected, setConnected] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [remaining, setRemaining] = useState(0);
-  const [qrCodeUrl, setQrCodeUrl] = useState('');
+  const [copiedJoin, setCopiedJoin] = useState(false);
   const [showRoundBanner, setShowRoundBanner] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const lastRoundRef = useRef<string | null>(null);
@@ -96,12 +95,12 @@ export const ProjectorScreen: React.FC<ProjectorScreenProps> = ({ pin }) => {
     [pin]
   );
 
-  useEffect(() => {
+  const handleCopyJoinLink = () => {
     if (!joinUrl) return;
-    QRCode.toDataURL(joinUrl, { width: 320, margin: 1, color: { dark: '#250854', light: '#ffffff' } })
-      .then(setQrCodeUrl)
-      .catch(() => {});
-  }, [joinUrl]);
+    navigator.clipboard.writeText(joinUrl).catch(() => {});
+    setCopiedJoin(true);
+    setTimeout(() => setCopiedJoin(false), 2000);
+  };
 
   // Countdown driven by the session clock
   const question = session?.quiz.questions[session.currentQuestionIndex];
@@ -242,17 +241,25 @@ export const ProjectorScreen: React.FC<ProjectorScreenProps> = ({ pin }) => {
                 {session.pin.slice(0, 3)} {session.pin.slice(3)}
               </div>
             </div>
-            <div className="flex items-center gap-8">
-              {qrCodeUrl && (
-                <div className="bg-white p-4 rounded-2xl shadow-2xl">
-                  <img src={qrCodeUrl} alt="Scan to join" className="w-48 h-48" />
-                </div>
-              )}
-              <div className="text-left">
+            <div className="flex flex-col items-center gap-4">
+              <div className="flex items-center gap-4 bg-white/10 border border-white/20 rounded-2xl px-4 py-3">
+                <span className="text-xs font-black uppercase tracking-widest text-purple-200">Join link</span>
+                <span className="text-sm md:text-base font-bold text-white/90 max-w-[420px] truncate">{joinUrl}</span>
+                <button
+                  onClick={handleCopyJoinLink}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition flex items-center gap-1.5 ${
+                    copiedJoin ? 'bg-emerald-500 text-white' : 'bg-white text-slate-900 hover:bg-slate-100'
+                  }`}
+                >
+                  {copiedJoin ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                  {copiedJoin ? 'Copied' : 'Copy link'}
+                </button>
+              </div>
+              <div className="text-center">
                 <div className="text-5xl font-black text-amber-300">{participants.length}</div>
                 <div className="text-sm font-black uppercase tracking-widest text-purple-200">players ready</div>
                 {session.isLocked && (
-                  <div className="mt-3 flex items-center gap-2 text-amber-300 text-sm font-black">
+                  <div className="mt-3 flex items-center justify-center gap-2 text-amber-300 text-sm font-black">
                     <Lock className="w-4 h-4" /> Room locked
                   </div>
                 )}

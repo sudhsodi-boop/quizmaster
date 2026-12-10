@@ -16,7 +16,6 @@ import { unbundleQuiz } from '../../utils/quizBundle';
 import { downloadBackup, restoreBackupFile } from '../../services/backupService';
 import { uploadQuizMedia } from '../../services/mediaService';
 import { pushToast } from '../../services/toast';
-import QRCode from 'qrcode';
 import { 
   PlusCircle, 
   Search, 
@@ -174,7 +173,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     id: string;
     title: string;
     url: string;
-    qr: string;
     expiresAt?: number | null;
   } | null>(null);
   const [assignQuizTarget, setAssignQuizTarget] = useState<Quiz | null>(null);
@@ -319,13 +317,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     const expiresAt = computeExpiresAt();
     const ch = gameEngine.createChallenge(assignQuizTarget, expiresAt, { ...assignSettings, attemptLimit: Number(assignSettings.attemptLimit) || 0 });
     const url = `${window.location.origin}/?challenge=${ch.id}`;
-    let qr = '';
-    try {
-      qr = await QRCode.toDataURL(url, { width: 200, margin: 1 });
-    } catch {
-      // Ignored
-    }
-    setAssignedLink({ id: ch.id, title: assignQuizTarget.title, url, qr, expiresAt });
+    setAssignedLink({ id: ch.id, title: assignQuizTarget.title, url, expiresAt });
     setAssignQuizTarget(null);
     setCopiedChallenge(false);
   };
@@ -864,13 +856,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <p className="text-xs font-bold text-slate-500 mt-1">No expiration limit (Never expires)</p>
               )}
               <p className="text-xs text-slate-500 mt-1">
-                Share this link or QR code. Participants can play anytime on their own schedule before expiration!
+                Share this link. Participants can play anytime on their own schedule before expiration!
               </p>
             </div>
-
-            {assignedLink.qr && (
-              <img src={assignedLink.qr} alt="Challenge QR" className="w-40 h-40 mx-auto rounded-xl border border-slate-200 p-2" />
-            )}
 
             <div className="flex items-center space-x-2 bg-slate-100 p-2 rounded-xl border border-slate-200">
               <input
