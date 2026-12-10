@@ -812,7 +812,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0 flex-wrap justify-end">
+        <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0 flex-wrap justify-end max-w-full">
           {/* Undo / Redo */}
           <div className="flex items-center bg-slate-100 rounded-xl p-0.5 border border-slate-200">
             <button
@@ -1548,7 +1548,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                         placeholder="Image URL (https://...)"
                         value={activeQuestion.imageUrl || ''}
                         onChange={(e) => updateActiveQuestion({ imageUrl: e.target.value })}
-                        className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                        className="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
                       />
                       <button
                         type="button"
@@ -1597,7 +1597,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                         placeholder="Audio URL (MP3/WAV/OGG)"
                         value={activeQuestion.audioUrl || ''}
                         onChange={(e) => updateActiveQuestion({ audioUrl: e.target.value })}
-                        className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                        className="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
                       />
                       <button
                         type="button"
