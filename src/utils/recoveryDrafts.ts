@@ -7,7 +7,78 @@ export interface RecoveryDraft {
   title: string;
   questionCount: number;
   savedAt: string;
+  version?: number;
   quiz: Quiz;
+}
+
+export interface ServerDraftSummary {
+  id: string;
+  title: string;
+  questionCount: number;
+  savedAt: string;
+  version: number;
+}
+
+export type DraftPushResult =
+  | { ok: true; draft: ServerDraftSummary }
+  | { ok: false; conflict: ServerDraftSummary; quiz?: Quiz }
+  | { ok: false; error: string };
+
+/** Push the quiz to the server-side draft store (best effort). */
+export async function pushDraftToServer(quiz: Quiz, version: number | null): Promise<DraftPushResult> {
+  try {
+    const res = await fetch(`/api/drafts/${encodeURIComponent(quiz.id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ quiz, version: version ?? undefined }),
+    });
+    if (res.status === 409) {
+      const body = await res.json().catch(() => ({}));
+      const d = body?.draft;
+      return {
+        ok: false,
+        conflict: d
+          ? { id: d.id, title: d.title, questionCount: d.questionCount, savedAt: d.savedAt, version: d.version }
+          : { id: quiz.id, title: quiz.title, questionCount: quiz.questions.length, savedAt: new Date().toISOString(), version: -1 },
+        quiz: d?.quiz,
+      };
+    }
+    if (!res.ok) return { ok: false, error: `Server returned ${res.status}` };
+    const body = await res.json();
+    return { ok: true, draft: body.draft as ServerDraftSummary };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'Network error' };
+  }
+}
+
+export async function fetchServerDrafts(): Promise<ServerDraftSummary[]> {
+  try {
+    const res = await fetch('/api/drafts');
+    if (!res.ok) return [];
+    const body = await res.json();
+    return Array.isArray(body?.drafts) ? body.drafts : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchServerDraft(id: string): Promise<RecoveryDraft | null> {
+  try {
+    const res = await fetch(`/api/drafts/${encodeURIComponent(id)}`);
+    if (!res.ok) return null;
+    const body = await res.json();
+    return (body?.draft as RecoveryDraft) || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteServerDraft(id: string): Promise<void> {
+  try {
+    await fetch(`/api/drafts/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  } catch {
+    // Ignore network errors
+  }
 }
 
 export function listRecoveryDrafts(): RecoveryDraft[] {
@@ -50,6 +121,15 @@ export function removeRecoveryDraft(quizId: string): void {
 export function clearAllRecoveryDrafts(): void {
   try {
     localStorage.removeItem(DRAFT_STORAGE_KEY);
+  } catch {
+    // Ignore
+  }
+}
+
+/** Replace the whole local draft list (used by backup restore). */
+export function replaceRecoveryDrafts(drafts: RecoveryDraft[]): void {
+  try {
+    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(drafts));
   } catch {
     // Ignore
   }

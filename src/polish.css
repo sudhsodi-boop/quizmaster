@@ -1,0 +1,86 @@
+
+/* ------------------------------------------------------------------
+   Accessibility: honour the operating-system reduced-motion setting
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Large-screen text fitting for the host stage and projector
+   ------------------------------------------------------------------ */
+.qm-question-text {
+  font-size: clamp(1.5rem, 3.1vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.qm-answer-text {
+  font-size: clamp(1rem, 1.75vw, 2.125rem);
+  line-height: 1.15;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.qm-question-text-sm {
+  font-size: clamp(1.15rem, 2.2vw, 2.25rem);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------
+   Floating player reactions
+   ------------------------------------------------------------------ */
+@keyframes qm-float-up {
+  0% {
+    transform: translateY(0) scale(0.7);
+    opacity: 0;
+  }
+  15% {
+    transform: translateY(-14px) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-180px) scale(1);
+    opacity: 0;
+  }
+}
+
+.qm-reaction-float {
+  animation: qm-float-up 2.6s ease-out forwards;
+}
+
+@keyframes qm-points-pop {
+  0% {
+    transform: translateY(6px) scale(0.85);
+    opacity: 0;
+  }
+  30% {
+    transform: translateY(-4px) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-18px) scale(1);
+    opacity: 0;
+  }
+}
+
+.qm-points-pop {
+  animation: qm-points-pop 1.4s ease-out forwards;
+}
+
+/* ------------------------------------------------------------------
+   Font stack with Gujarati coverage (falls back to installed fonts)
+   ------------------------------------------------------------------ */
+.qm-i18n {
+  font-family: 'Noto Sans Gujarati', 'Shruti', 'Nirmala UI', 'Segoe UI', system-ui, sans-serif;
+}

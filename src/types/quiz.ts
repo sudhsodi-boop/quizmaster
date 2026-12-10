@@ -44,6 +44,18 @@ export interface Question {
   sliderConfig?: SliderConfig;  // For SLIDER
   explanation?: string;
   hostNotes?: string;
+  /** Percentage of the question's points deducted when a buzzer answers wrong (0 | 25 | 50 | 100). */
+  buzzPenalty?: number;
+  /** When true, MULTI_SELECT awards partial credit instead of all-or-nothing. */
+  partialCredit?: boolean;
+}
+
+export interface PublicationSettings {
+  timerEnabled?: boolean;
+  randomizeAnswers?: boolean;
+  randomizeQuestions?: boolean;
+  attemptLimit?: number;
+  showSolutionsWhileOpen?: boolean;
 }
 
 export interface Quiz {
@@ -53,6 +65,8 @@ export interface Quiz {
   category: string;
   coverImage: string;
   backgroundMusicUrl?: string;
+  /** Optional ordered list of round names used for announcements and grouping. */
+  rounds?: string[];
   questions: Question[];
   isPublic: boolean;
   authorId?: string;

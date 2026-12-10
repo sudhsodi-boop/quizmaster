@@ -1,13 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { LeaderboardEntry } from '../../types/game';
+import { LeaderboardEntry, GameSession } from '../../types/game';
 import { FullBodyKahootCharacter } from '../common/FullBodyKahootCharacter';
-import { ChevronRight, Flame, Rocket, Award, SlidersHorizontal, Plus, Minus } from 'lucide-react';
+import { ChevronRight, Flame, Rocket, Award, SlidersHorizontal, Plus, Minus, PanelRightOpen, MonitorPlay, Eye, EyeOff } from 'lucide-react';
 
 interface LeaderboardScreenProps {
   leaderboard: LeaderboardEntry[];
   onNext: () => void;
   isLastQuestion: boolean;
   onAdjustScore?: (playerId: string, delta: number) => void;
+  onOpenConsole?: () => void;
+  sessionPin?: string;
+  leaderboardVisible?: boolean;
+  onToggleLeaderboard?: () => void;
+  roundSummary?: GameSession['lastRoundSummary'];
 }
 
 export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
@@ -15,9 +20,15 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
   onNext,
   isLastQuestion,
   onAdjustScore,
+  onOpenConsole,
+  sessionPin,
+  leaderboardVisible,
+  onToggleLeaderboard,
+  roundSummary,
 }) => {
   const [visible, setVisible] = useState<boolean[]>([]);
   const [showHostControls, setShowHostControls] = useState(false);
+  const [showRoundPanel, setShowRoundPanel] = useState(true);
 
   useEffect(() => {
     setVisible([]);
@@ -50,6 +61,38 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
           Leaderboard
         </h2>
       </div>
+
+      {/* ROUND SUMMARY */}
+      {roundSummary && (
+        <div className="px-6 max-w-3xl mx-auto w-full -mt-1 mb-1">
+          <div className="rounded-2xl bg-[#381174]/85 border border-amber-400/40 p-3 shadow-lg">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[11px] font-black uppercase tracking-widest text-amber-300">
+                {roundSummary.round} complete — round points
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowRoundPanel((v) => !v)}
+                className="text-[10px] font-black uppercase tracking-widest text-purple-200 hover:text-white cursor-pointer"
+              >
+                {showRoundPanel ? 'Hide' : 'Show'}
+              </button>
+            </div>
+            {showRoundPanel && (
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                {roundSummary.entries.slice(0, 3).map((e) => (
+                  <div key={e.playerId} className="rounded-xl bg-white/10 px-2 py-1.5 text-center min-w-0">
+                    <div className="text-[10px] font-black text-purple-200 truncate">{e.nickname}</div>
+                    <div className="text-sm font-black text-amber-300 font-mono">
+                      +{e.roundPoints.toLocaleString()}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* STAGGERED LEADERBOARD ROWS */}
       <div className="flex-1 flex flex-col justify-center gap-4 px-6 max-w-3xl mx-auto w-full py-4 overflow-visible">
@@ -163,6 +206,41 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
         ) : (
           <div />
         )}
+
+        <div className="flex items-center space-x-2">
+          {onOpenConsole && (
+            <button
+              onClick={onOpenConsole}
+              className="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-purple-200 hover:text-white text-xs font-black transition flex items-center gap-1.5 border border-white/20"
+              title="Open private host console"
+            >
+              <PanelRightOpen className="w-4 h-4" /> Console
+            </button>
+          )}
+          {sessionPin && (
+            <button
+              onClick={() => window.open(`${window.location.origin}/?display=${sessionPin}`, '_blank', 'noopener')}
+              className="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-purple-200 hover:text-white text-xs font-black transition flex items-center gap-1.5 border border-white/20"
+              title="Open the read-only projector screen"
+            >
+              <MonitorPlay className="w-4 h-4" /> Projector
+            </button>
+          )}
+          {onToggleLeaderboard && (
+            <button
+              onClick={onToggleLeaderboard}
+              className={`px-3 py-2.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 border ${
+                leaderboardVisible !== false
+                  ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200'
+                  : 'bg-white/10 hover:bg-white/20 text-purple-200 border-white/20'
+              }`}
+              title="Broadcast the leaderboard on the projector"
+            >
+              {leaderboardVisible !== false ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+              {leaderboardVisible !== false ? 'Shown' : 'Hidden'}
+            </button>
+          )}
+        </div>
 
         <button
           onClick={onNext}

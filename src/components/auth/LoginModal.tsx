@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Modal } from '../common/Modal';
 import { useAuth } from '../../context/AuthContext';
-import { Zap, Shield, Laptop, Smartphone, Mail, Lock, User, AlertCircle } from 'lucide-react';
+import { accountService } from '../../services/accountService';
+import { Zap, Shield, Laptop, Smartphone, Mail, Lock, User, AlertCircle, KeyRound } from 'lucide-react';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -10,10 +11,14 @@ interface LoginModalProps {
 
 export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
   const { loginAsDemo, loginWithEmail, registerWithEmail, isFirebaseActive } = useAuth();
-  const [tab, setTab] = useState<'demo' | 'login' | 'register'>('demo');
+  const inviteToken = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('invite') || undefined
+    : undefined;
+  const [tab, setTab] = useState<'demo' | 'login' | 'register' | 'recover'>(inviteToken ? 'register' : 'demo');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [recoveryCode, setRecoveryCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,8 +40,16 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
         } else {
           setError(res.error || 'Failed to sign in');
         }
+      } else if (tab === 'recover') {
+        const res = await accountService.recover(email, recoveryCode, password);
+        if (res.success) {
+          onClose();
+          window.location.reload();
+        } else {
+          setError(res.error || 'Recovery failed');
+        }
       } else {
-        const res = await registerWithEmail(email, password, name);
+        const res = await registerWithEmail(email, password, name, inviteToken);
         if (res.success) {
           onClose();
         } else {
@@ -91,7 +104,22 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
         >
           Register
         </button>
+        <button
+          onClick={() => { setTab('recover'); setError(null); }}
+          className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
+            tab === 'recover' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          Recover
+        </button>
       </div>
+
+      {inviteToken && (
+        <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs font-bold flex items-center space-x-2">
+          <KeyRound className="w-4 h-4 shrink-0 text-emerald-600" />
+          <span>You have an invitation. Create your account below.</span>
+        </div>
+      )}
 
       {error && (
         <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center space-x-2">
@@ -208,6 +236,55 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
             className="w-full py-2.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-sm rounded-xl transition shadow-md shadow-brand-500/20 active:scale-95"
           >
             {loading ? 'Processing...' : tab === 'login' ? 'Sign In to Dashboard' : 'Create My Account'}
+          </button>
+        </form>
+      )}
+
+      {tab === 'recover' && (
+        <form onSubmit={handleEmailSubmit} className="space-y-4">
+          <p className="text-xs text-slate-500">
+            Enter your email, the one-time recovery code from Account & workspace, and a new password.
+          </p>
+          <div className="relative">
+            <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+            <input
+              type="email"
+              required
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition"
+            />
+          </div>
+          <div className="relative">
+            <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+            <input
+              type="text"
+              required
+              placeholder="Recovery code (XXXX-XXXX-XXXX-XXXX)"
+              value={recoveryCode}
+              onChange={(e) => setRecoveryCode(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition"
+            />
+          </div>
+          <div className="relative">
+            <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+            <input
+              type="password"
+              required
+              minLength={8}
+              placeholder="New password (8+ characters)"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-2.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-sm rounded-xl transition shadow-md shadow-brand-500/20 active:scale-95"
+          >
+            {loading ? 'Processing...' : 'Reset Password'}
           </button>
         </form>
       )}

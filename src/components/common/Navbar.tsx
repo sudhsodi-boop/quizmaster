@@ -11,13 +11,15 @@ import {
   LogOut, 
   User as UserIcon,
   Sparkles,
-  Play
+  Play,
+  Shield
 } from 'lucide-react';
 
 interface NavbarProps {
   currentView: 'dashboard' | 'editor' | 'preview' | 'join';
   onNavigate: (view: 'dashboard' | 'editor' | 'preview' | 'join') => void;
   onOpenLogin: () => void;
+  onOpenAccount?: () => void;
   onCreateNewQuiz: () => void;
 }
 
@@ -25,6 +27,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   currentView,
   onNavigate,
   onOpenLogin,
+  onOpenAccount,
   onCreateNewQuiz,
 }) => {
   const { user, isAuthenticated, logout, isFirebaseActive, loginAsDemo } = useAuth();
@@ -38,6 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
+    <>
     <header className="sticky top-0 z-40 bg-white border-b border-slate-200/80 shadow-xs backdrop-blur-md bg-white/95">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand / Logo */}
@@ -174,6 +178,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </div>
 
                   <div className="border-t border-slate-100 p-1 mt-1">
+                    {onOpenAccount && (
+                      <button
+                        onClick={() => { onOpenAccount(); setShowUserDropdown(false); }}
+                        className="w-full text-left px-3 py-2 text-xs text-slate-700 hover:bg-slate-100 rounded-lg font-semibold flex items-center space-x-2"
+                      >
+                        <Shield className="w-4 h-4 text-slate-500" />
+                        <span>Account & workspace</span>
+                      </button>
+                    )}
                     <button
                       onClick={() => { logout(); setShowUserDropdown(false); }}
                       className="w-full text-left px-3 py-2 text-xs text-rose-600 hover:bg-rose-50 rounded-lg font-semibold flex items-center space-x-2"
@@ -197,5 +210,51 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
     </header>
+
+      {/* Mobile bottom tab bar */}
+      <nav
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200"
+        aria-label="Primary"
+      >
+        <div className="grid grid-cols-4">
+          <button
+            onClick={() => onNavigate('dashboard')}
+            aria-current={currentView === 'dashboard' ? 'page' : undefined}
+            className={`flex flex-col items-center gap-0.5 py-2 text-[10px] font-bold transition ${
+              currentView === 'dashboard' ? 'text-brand-600' : 'text-slate-500'
+            }`}
+          >
+            <LayoutDashboard className="w-5 h-5" />
+            Dashboard
+          </button>
+          <button
+            onClick={() => onNavigate('join')}
+            aria-current={currentView === 'join' ? 'page' : undefined}
+            className={`flex flex-col items-center gap-0.5 py-2 text-[10px] font-bold transition ${
+              currentView === 'join' ? 'text-emerald-600' : 'text-slate-500'
+            }`}
+          >
+            <Play className="w-5 h-5" />
+            Join
+          </button>
+          <button
+            onClick={onCreateNewQuiz}
+            className="flex flex-col items-center gap-0.5 py-2 text-[10px] font-bold text-slate-500"
+          >
+            <PlusCircle className="w-5 h-5" />
+            Create
+          </button>
+          <button
+            onClick={toggleSound}
+            aria-pressed={!muted}
+            className="flex flex-col items-center gap-0.5 py-2 text-[10px] font-bold text-slate-500"
+          >
+            {muted ? <VolumeX className="w-5 h-5 text-rose-500" /> : <Volume2 className="w-5 h-5" />}
+            Sound
+          </button>
+        </div>
+      </nav>
+      <div className="md:hidden h-14" aria-hidden="true" />
+    </>
   );
 };

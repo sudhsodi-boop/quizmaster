@@ -3,13 +3,15 @@ import { GameSession, QuestionResults } from '../../types/game';
 import { gameEngine } from '../../services/gameEngine';
 import { sfx } from '../../services/audio';
 import { FullBodyKahootCharacter } from '../common/FullBodyKahootCharacter';
-import { Volume2, VolumeX, FastForward, CheckCircle2, XCircle, RotateCcw, Bell, Music } from 'lucide-react';
+import { ReactionOverlay } from '../common/Reactions';
+import { Volume2, VolumeX, FastForward, CheckCircle2, XCircle, RotateCcw, Bell, Music, Eye, Maximize2, PanelRightOpen } from 'lucide-react';
 
 interface HostQuestionScreenProps {
   session: GameSession;
   onQuestionEnd: (results: QuestionResults) => void;
   onMuteToggle?: () => void;
   isMuted?: boolean;
+  onOpenConsole?: () => void;
 }
 
 const SHAPES = [
@@ -64,6 +66,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
   onQuestionEnd,
   onMuteToggle,
   isMuted,
+  onOpenConsole,
 }) => {
   const [session, setSession] = useState<GameSession>(initialSession);
   const [remaining, setRemaining] = useState<number>(0);
@@ -76,6 +79,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
 
   const question = session.quiz.questions[session.currentQuestionIndex];
   const duration = session.currentQuestionDuration || question?.timeLimit || 20;
+  const optionsVisible = session.optionsVisible !== false;
   const totalPlayers = Object.keys(session.participants).length;
   const answeredCount =
     question?.type === 'BUZZ'
@@ -103,6 +107,10 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
     lastTickRef.current = -1;
 
     const tick = () => {
+      if (session.optionsVisible === false) {
+        setRemaining(duration);
+        return;
+      }
       const startTime = session.questionStartTime || Date.now();
       const elapsed = (Date.now() - startTime) / 1000;
       const rem = Math.max(duration - elapsed, 0);
@@ -120,8 +128,12 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
       }
     };
 
-    tick();
-    intervalRef.current = setInterval(tick, 100);
+    if (session.optionsVisible === false) {
+      setRemaining(duration);
+    } else {
+      tick();
+      intervalRef.current = setInterval(tick, 100);
+    }
     const customAudioSrc = question?.audioUrl || (question?.type !== 'BUZZ' ? session.quiz.backgroundMusicUrl : undefined);
     if (customAudioSrc && !isMuted) {
       sfx.stopMusic();
@@ -144,7 +156,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
       }
       sfx.stopMusic();
     };
-  }, [session.questionStartTime, duration, handleEnd, question?.type, question?.audioUrl, session.quiz.backgroundMusicUrl, isMuted]);
+  }, [session.questionStartTime, duration, handleEnd, question?.type, question?.audioUrl, session.quiz.backgroundMusicUrl, isMuted, session.optionsVisible]);
 
   // Subscribe to real-time updates and auto-advance if all answered
   useEffect(() => {
@@ -229,6 +241,39 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
           Question {session.currentQuestionIndex + 1} of {session.quiz.questions.length}
         </div>
         <div className="flex items-center space-x-2">
+          {session.revealMode && !optionsVisible && (
+            <button
+              onClick={() => {
+                gameEngine.revealOptions(session.pin);
+                const updated = gameEngine.getSession(session.pin);
+                if (updated) setSession(updated);
+              }}
+              className="px-4 py-1.5 bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 text-xs font-black rounded-xl transition flex items-center space-x-1.5 shadow-md animate-pulse"
+            >
+              <Eye className="w-4 h-4" />
+              <span>Reveal Options</span>
+            </button>
+          )}
+          {onOpenConsole && (
+            <button
+              onClick={onOpenConsole}
+              className="px-3 py-1.5 bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs font-black rounded-xl transition flex items-center space-x-1.5 border border-white/20"
+              title="Open private host console"
+            >
+              <PanelRightOpen className="w-4 h-4" />
+              <span className="hidden sm:inline">Console</span>
+            </button>
+          )}
+          <button
+            onClick={() => {
+              if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+              else document.exitFullscreen?.().catch(() => {});
+            }}
+            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition text-purple-200 hover:text-white"
+            title="Toggle fullscreen"
+          >
+            <Maximize2 className="w-5 h-5" />
+          </button>
           {/* Skip / End Question Early button */}
           <button
             onClick={handleEnd}
@@ -251,7 +296,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
       {/* QUESTION PROMPT CARD (Signature Kahoot White Banner) */}
       <div className="px-6 pt-5 pb-2 z-10 space-y-2">
         <div className="max-w-5xl mx-auto bg-white text-slate-900 rounded-2xl shadow-2xl px-8 py-5 border-b-4 border-slate-300 text-center">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight leading-snug">
+          <h2 className="qm-question-text-sm font-black tracking-tight">
             {question.title}
           </h2>
         </div>
@@ -434,6 +479,25 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
         })()
       ) : (
         <div className="px-6 pb-6 pt-2 max-w-6xl mx-auto w-full z-10">
+          {!optionsVisible ? (
+            <div className="min-h-[220px] flex flex-col items-center justify-center gap-3 bg-white/5 border-2 border-dashed border-white/25 rounded-3xl">
+              <Eye className="w-10 h-10 text-amber-300 animate-pulse" />
+              <p className="text-lg font-black text-white">Answer options are hidden</p>
+              <p className="text-xs font-bold text-purple-300">
+                Click <span className="text-amber-300">Reveal Options</span> to show them and start the clock.
+              </p>
+              <button
+                onClick={() => {
+                  gameEngine.revealOptions(session.pin);
+                  const updated = gameEngine.getSession(session.pin);
+                  if (updated) setSession(updated);
+                }}
+                className="mt-1 px-6 py-3 bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black rounded-2xl shadow-xl transition flex items-center gap-2"
+              >
+                <Eye className="w-5 h-5" /> Reveal Options
+              </button>
+            </div>
+          ) : (
           <div className="grid grid-cols-2 gap-3 md:gap-4 min-h-[220px]">
             {optionCards.map(({ opt, shape, isCorrect, dimmed }) => (
               <div
@@ -447,7 +511,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
                 `}
               >
                 {shape.icon}
-                <span className="flex-1 leading-tight drop-shadow-sm font-extrabold line-clamp-2">
+                <span className="qm-answer-text flex-1 drop-shadow-sm font-extrabold line-clamp-2">
                   {opt.text}
                 </span>
                 {results && isCorrect && (
@@ -458,8 +522,11 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
               </div>
             ))}
           </div>
+          )}
         </div>
       )}
+
+      <ReactionOverlay reactions={session.reactions} />
     </div>
   );
 };

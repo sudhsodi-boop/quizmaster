@@ -6,6 +6,9 @@ import {
   removeRecoveryDraft,
   resizeImageFile,
   readAudioFile,
+  pushDraftToServer,
+  fetchServerDraft,
+  ServerDraftSummary,
 } from '../../utils/recoveryDrafts';
 import {
   ArrowLeft,
@@ -33,6 +36,8 @@ import {
   Volume2,
   Lock,
   CopyPlus,
+  GripVertical,
+  Percent,
 } from 'lucide-react';
 
 interface QuizEditorProps {
@@ -75,6 +80,11 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
   const [validationError, setValidationError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
+  // Server-side draft sync (versioned so two tabs cannot silently overwrite)
+  const serverVersionRef = useRef<number | null>(null);
+  const [draftSync, setDraftSync] = useState<'idle' | 'saving' | 'saved' | 'offline' | 'conflict'>('idle');
+  const [draftConflict, setDraftConflict] = useState<{ summary: ServerDraftSummary; quiz?: Quiz } | null>(null);
+
   // Studio panels & modals
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [showQuizSettings, setShowQuizSettings] = useState(false);
@@ -84,6 +94,19 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
   const [moveTargetRound, setMoveTargetRound] = useState<string>('Round 1');
   const [newRoundNameInput, setNewRoundNameInput] = useState<string>('');
   const [showUnsavedPrompt, setShowUnsavedPrompt] = useState(false);
+
+  // Pointer drag-and-drop reordering state
+  const [drag, setDrag] = useState<{
+    id: string;
+    fromIndex: number;
+    x: number;
+    y: number;
+    overIndex: number | null;
+    overRound: string | null;
+    moved: boolean;
+  } | null>(null);
+  const dragRef = useRef<typeof drag>(null);
+  const suppressClickRef = useRef(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const questionAudioInputRef = useRef<HTMLInputElement>(null);
@@ -153,6 +176,66 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
     }, 800);
     return () => clearTimeout(timer);
   }, [quiz, isDirty]);
+
+  // Learn the current server draft version once, so the first push does not conflict.
+  useEffect(() => {
+    let cancelled = false;
+    fetchServerDraft(quiz.id).then((d) => {
+      if (!cancelled && d && typeof d.version === 'number') {
+        serverVersionRef.current = d.version;
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quiz.id]);
+
+  // Also mirror the draft to the server (versioned, conflict-aware).
+  useEffect(() => {
+    if (!isDirty) return;
+    const timer = setTimeout(() => {
+      setDraftSync('saving');
+      pushDraftToServer(quiz, serverVersionRef.current).then((res) => {
+        if (res.ok) {
+          serverVersionRef.current = res.draft.version;
+          setDraftSync('saved');
+        } else if ('conflict' in res) {
+          setDraftSync('conflict');
+          setDraftConflict({ summary: res.conflict, quiz: res.quiz });
+        } else {
+          setDraftSync('offline');
+        }
+      });
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [quiz, isDirty]);
+
+  const handleKeepMyDraft = () => {
+    if (!draftConflict) return;
+    const version = draftConflict.summary.version;
+    setDraftConflict(null);
+    setDraftSync('saving');
+    pushDraftToServer(quiz, version).then((res) => {
+      if (res.ok) {
+        serverVersionRef.current = res.draft.version;
+        setDraftSync('saved');
+      } else {
+        setDraftSync('offline');
+      }
+    });
+  };
+
+  const handleLoadOtherDraft = () => {
+    if (!draftConflict?.quiz) return;
+    const other = JSON.parse(JSON.stringify(draftConflict.quiz)) as Quiz;
+    setQuiz(other);
+    setLastSavedJson(JSON.stringify(other));
+    serverVersionRef.current = draftConflict.summary.version;
+    setDraftConflict(null);
+    setDraftSync('saved');
+    setActiveQuestionIndex(0);
+  };
 
   const activeQuestion: Question | undefined = quiz.questions[activeQuestionIndex];
   const activeRoundName = activeQuestion?.round?.trim() || 'Round 1';
@@ -389,6 +472,96 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
     setActiveQuestionIndex(toIndex);
   };
 
+  // Commit a pointer drag: move a question to an insertion point (and optionally a new round)
+  const handleDragReorder = (fromIndex: number, insertAt: number, targetRound?: string | null) => {
+    let newIndex = fromIndex;
+    commitQuizChange((prev) => {
+      const questions = [...prev.questions];
+      const moved = questions[fromIndex];
+      if (!moved) return prev;
+      questions.splice(fromIndex, 1);
+      let idx = insertAt;
+      if (idx > fromIndex) idx -= 1;
+      idx = Math.max(0, Math.min(questions.length, idx));
+      const updated = targetRound ? { ...moved, round: targetRound } : moved;
+      questions.splice(idx, 0, updated);
+      newIndex = idx;
+      return { ...prev, questions };
+    });
+    setActiveQuestionIndex(newIndex);
+  };
+
+  // Pointer move/up listeners while a question is being dragged
+  useEffect(() => {
+    if (!drag) return;
+
+    const findTarget = (clientX: number, clientY: number) => {
+      const el = document.elementFromPoint(clientX, clientY) as HTMLElement | null;
+      const qEl = el?.closest('[data-q-index]') as HTMLElement | null;
+      const roundEl = el?.closest('[data-round-drop]') as HTMLElement | null;
+      if (qEl) {
+        const rect = qEl.getBoundingClientRect();
+        const idxAttr = Number(qEl.dataset.qIndex);
+        const after = clientY > rect.top + rect.height / 2;
+        return {
+          overIndex: after ? idxAttr + 1 : idxAttr,
+          overRound: qEl.dataset.qRound || null,
+        };
+      }
+      if (roundEl) {
+        return { overIndex: null, overRound: roundEl.dataset.roundDrop || null };
+      }
+      return { overIndex: drag.overIndex, overRound: drag.overRound };
+    };
+
+    const onMove = (e: PointerEvent) => {
+      const prev = dragRef.current;
+      if (!prev) return;
+      const target = findTarget(e.clientX, e.clientY);
+      const moved = prev.moved || Math.abs(e.clientY - prev.y) > 4 || Math.abs(e.clientX - prev.x) > 4;
+      const next = { ...prev, x: e.clientX, y: e.clientY, moved, ...target };
+      dragRef.current = next;
+      setDrag(next);
+    };
+
+    const onUp = () => {
+      const d = dragRef.current;
+      dragRef.current = null;
+      setDrag(null);
+      if (!d) return;
+      if (!d.moved) return;
+      suppressClickRef.current = true;
+      setTimeout(() => { suppressClickRef.current = false; }, 0);
+
+      const currentRound = quiz.questions[d.fromIndex]?.round?.trim() || 'Round 1';
+
+      // Dropped on a round header -> move to the end of that round
+      if (d.overIndex == null && d.overRound) {
+        if (d.overRound === currentRound) return;
+        let lastOfRound = -1;
+        quiz.questions.forEach((q, i) => {
+          if ((q.round?.trim() || 'Round 1') === d.overRound) lastOfRound = i;
+        });
+        handleDragReorder(d.fromIndex, lastOfRound >= 0 ? lastOfRound + 1 : quiz.questions.length, d.overRound);
+        return;
+      }
+
+      if (d.overIndex != null) {
+        const changedRound = d.overRound && d.overRound !== currentRound;
+        handleDragReorder(d.fromIndex, d.overIndex, changedRound ? d.overRound : null);
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+  }, [drag?.id, quiz.questions]);
+
   // Update option
   const handleUpdateOption = (optIndex: number, text: string) => {
     if (!activeQuestion) return;
@@ -599,6 +772,28 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                   Unsaved
                 </span>
               )}
+              {draftSync !== 'idle' && (
+                <span
+                  className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    draftSync === 'saved'
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : draftSync === 'saving'
+                      ? 'bg-sky-100 text-sky-700'
+                      : draftSync === 'conflict'
+                      ? 'bg-rose-100 text-rose-700'
+                      : 'bg-slate-100 text-slate-500'
+                  }`}
+                  title="Server-side recovery draft status"
+                >
+                  {draftSync === 'saved'
+                    ? 'Server saved'
+                    : draftSync === 'saving'
+                    ? 'Saving…'
+                    : draftSync === 'conflict'
+                    ? 'Conflict'
+                    : 'Offline'}
+                </span>
+              )}
             </div>
             <div className="flex items-center space-x-2 text-xs text-slate-500 mt-0.5">
               <input
@@ -711,6 +906,41 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
           </button>
         </div>
       </header>
+
+      {draftConflict && (
+        <div className="bg-rose-50 border-b border-rose-200 px-6 py-3">
+          <div className="max-w-5xl mx-auto flex flex-wrap items-center gap-3">
+            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+            <p className="text-xs font-bold text-rose-800 flex-1 min-w-[220px]">
+              This quiz was also changed in another tab ({new Date(draftConflict.summary.savedAt).toLocaleString()}).
+              Choose which version to keep.
+            </p>
+            <button
+              type="button"
+              onClick={handleKeepMyDraft}
+              className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition"
+            >
+              Keep this tab
+            </button>
+            <button
+              type="button"
+              onClick={handleLoadOtherDraft}
+              disabled={!draftConflict.quiz}
+              className="px-3 py-1.5 rounded-lg bg-white border border-rose-300 hover:bg-rose-100 text-rose-700 text-xs font-bold transition disabled:opacity-40"
+            >
+              Load other version
+            </button>
+            <button
+              type="button"
+              onClick={() => setDraftConflict(null)}
+              className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-100 transition"
+              aria-label="Dismiss conflict"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Collapsible Quiz Global Settings Drawer */}
       {showQuizSettings && (
@@ -919,14 +1149,30 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
               return (
                 <React.Fragment key={q.id}>
                   {showRoundDivider && (
-                    <div className="pt-1 pb-0.5 px-1 flex items-center justify-between">
+                    <div
+                      data-round-drop={qRound}
+                      className={`pt-1 pb-0.5 px-1 flex items-center justify-between rounded-lg transition ${
+                        drag?.moved && drag.overRound === qRound && drag.overIndex == null
+                          ? 'bg-purple-100 ring-1 ring-purple-400'
+                          : ''
+                      }`}
+                    >
                       <span className="text-[10px] font-black uppercase tracking-wider text-purple-700">
                         {qRound}
                       </span>
+                      {drag?.moved && drag.overRound === qRound && drag.overIndex == null && (
+                        <span className="text-[9px] font-black text-purple-600">Drop to move here</span>
+                      )}
                     </div>
                   )}
+                  {drag?.moved && drag.overIndex === idx && (
+                    <div className="h-1 rounded-full bg-purple-500 shadow-[0_0_0_2px_rgba(168,85,247,0.25)]" />
+                  )}
                   <div
+                    data-q-index={idx}
+                    data-q-round={qRound}
                     onClick={() => {
+                      if (suppressClickRef.current) return;
                       if (organizeRounds) {
                         setSelectedQuestionIds((ids) =>
                           ids.includes(q.id) ? ids.filter((id) => id !== q.id) : [...ids, q.id]
@@ -952,6 +1198,31 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                             onChange={() => {}}
                             className="rounded text-purple-600"
                           />
+                        )}
+                        {!organizeRounds && (
+                          <button
+                            type="button"
+                            onPointerDown={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              const start = {
+                                id: q.id,
+                                fromIndex: idx,
+                                x: e.clientX,
+                                y: e.clientY,
+                                overIndex: idx,
+                                overRound: qRound,
+                                moved: false,
+                              };
+                              dragRef.current = start;
+                              setDrag(start);
+                            }}
+                            onClick={(e) => e.stopPropagation()}
+                            className="cursor-grab active:cursor-grabbing text-slate-300 hover:text-purple-600 touch-none -ml-1"
+                            title="Hold and drag to reorder"
+                          >
+                            <GripVertical className="w-3.5 h-3.5" />
+                          </button>
                         )}
                         <span className="text-xs font-extrabold text-slate-400">
                           #{idx + 1}
@@ -1009,6 +1280,9 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                 </React.Fragment>
               );
             })}
+            {drag?.moved && drag.overIndex === quiz.questions.length && (
+              <div className="h-1 rounded-full bg-purple-500 shadow-[0_0_0_2px_rgba(168,85,247,0.25)]" />
+            )}
           </div>
 
           {/* Quick Add Buttons Footer */}
@@ -1038,6 +1312,29 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
         {/* Right Pane: Active Question Editor */}
         {activeQuestion ? (
           <main className="flex-1 overflow-y-auto p-6 max-w-4xl mx-auto space-y-5">
+            {/* Question thumbnail navigator */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+              {quiz.questions.map((q, i) => (
+                <button
+                  key={q.id}
+                  type="button"
+                  onClick={() => setActiveQuestionIndex(i)}
+                  title={q.title || `Question ${i + 1}`}
+                  className={`shrink-0 w-14 rounded-xl border-2 px-1.5 py-1.5 text-left transition ${
+                    i === activeQuestionIndex
+                      ? 'border-purple-500 bg-purple-50'
+                      : 'border-slate-200 bg-white hover:border-purple-300'
+                  }`}
+                >
+                  <div className="text-[10px] font-black text-slate-400">#{i + 1}</div>
+                  <div className="text-[9px] font-bold text-slate-600 truncate">{q.type.replace('_', ' ')}</div>
+                  <div className="mt-0.5 h-1 rounded-full bg-slate-200 overflow-hidden">
+                    <div className="h-full bg-purple-400" style={{ width: `${Math.min(100, (q.title.length / 40) * 100)}%` }} />
+                  </div>
+                </button>
+              ))}
+            </div>
+
             {/* Active Round Header Bar */}
             <div className="bg-purple-50/90 border border-purple-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center space-x-2">
@@ -1358,6 +1655,28 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                     className="w-full px-4 py-2.5 bg-white rounded-xl border border-purple-200 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500/30"
                   />
                 </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Wrong-answer penalty (applied when a buzzer answers incorrectly)
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {[0, 25, 50, 100].map((pct) => (
+                      <button
+                        key={pct}
+                        type="button"
+                        onClick={() => updateActiveQuestion({ buzzPenalty: pct })}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-black border transition ${
+                          (activeQuestion.buzzPenalty ?? 0) === pct
+                            ? 'bg-purple-700 text-white border-purple-700'
+                            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                        }`}
+                      >
+                        {pct === 0 ? 'No penalty' : `-${pct}%`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             ) : (
               <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4">
@@ -1402,6 +1721,22 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                     )}
                   </div>
                 </div>
+
+                {/* Partial credit for multi-select */}
+                {activeQuestion.type === 'MULTI_SELECT' && (
+                  <label className="flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={!!activeQuestion.partialCredit}
+                      onChange={(e) => updateActiveQuestion({ partialCredit: e.target.checked })}
+                      className="rounded text-purple-600"
+                    />
+                    <span className="flex items-center gap-1.5">
+                      <Percent className="w-3.5 h-3.5 text-purple-600" />
+                      Award partial credit for partially correct selections
+                    </span>
+                  </label>
+                )}
 
                 {/* Collapsible Answer key & bulk editing panel */}
                 {showBulkEdit && activeQuestion.type !== 'TRUE_FALSE' && (
@@ -1592,6 +1927,23 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
               >
                 Keep Editing
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Drag ghost following the pointer */}
+      {drag?.moved && quiz.questions[drag.fromIndex] && (
+        <div
+          className="fixed z-[100] pointer-events-none"
+          style={{ left: drag.x + 14, top: drag.y + 10 }}
+        >
+          <div className="bg-white border-2 border-purple-500 rounded-xl shadow-2xl px-3 py-2 max-w-[230px] rotate-2">
+            <div className="text-[10px] font-black text-purple-600 uppercase tracking-wider">
+              #{drag.fromIndex + 1} · {quiz.questions[drag.fromIndex].type.replace('_', ' ')}
+            </div>
+            <div className="text-xs font-bold text-slate-800 line-clamp-2">
+              {quiz.questions[drag.fromIndex].title || 'Untitled question'}
             </div>
           </div>
         </div>

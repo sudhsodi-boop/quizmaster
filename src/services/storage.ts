@@ -83,6 +83,11 @@ export const storageService = {
     return SEED_QUIZZES;
   },
 
+  /** Replace the entire quiz library (used by backup restore). */
+  replaceAllQuizzes(quizzes: Quiz[]): void {
+    localStorage.setItem(QUIZZES_STORAGE_KEY, JSON.stringify(quizzes));
+  },
+
   // --- Auth / User Session ---
   getCurrentUser(): User | null {
     try {

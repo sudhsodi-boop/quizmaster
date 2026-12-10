@@ -8,6 +8,7 @@ interface QuestionIntroScreenProps {
   questionTitle: string;
   isHost: boolean;
   avatarKeys?: string[];
+  roundAnnouncement?: string | null;
   onIntroComplete: () => void;
 }
 
@@ -17,6 +18,7 @@ export const QuestionIntroScreen: React.FC<QuestionIntroScreenProps> = ({
   questionTitle,
   isHost,
   avatarKeys = [],
+  roundAnnouncement,
   onIntroComplete,
 }) => {
   const [count, setCount] = useState(3);
@@ -79,6 +81,13 @@ export const QuestionIntroScreen: React.FC<QuestionIntroScreenProps> = ({
       <div className="z-10 px-5 py-1.5 rounded-full bg-[#381174] border border-purple-400/30 text-amber-300 text-xs sm:text-sm font-black uppercase tracking-widest mb-4 shadow-md">
         Question {questionIndex + 1} of {totalQuestions}
       </div>
+
+      {/* Round announcement */}
+      {roundAnnouncement && (
+        <div className="z-10 mb-3 px-6 py-2 rounded-2xl bg-amber-400 text-[#381174] font-black text-sm sm:text-lg uppercase tracking-widest shadow-xl border-b-4 border-amber-600 animate-pulse">
+          {roundAnnouncement}
+        </div>
+      )}
 
       {/* Spirit of the Quiz Character Lineup */}
       {showcaseAvatars.length > 0 && (

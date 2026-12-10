@@ -27,6 +27,17 @@ export function sanitizeNickname(name: string): { valid: boolean; sanitized: str
   return { valid: true, sanitized: trimmed };
 }
 
+// Helper: Normalize typed answers (Unicode NFKC, trim, collapse whitespace, lowercase)
+export function normalizeAnswer(value: unknown): string {
+  return String(value ?? '')
+    .normalize('NFKC')
+    .replace(/[\u2018\u2019\u02BC]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
 // Helper: Generate unique 6-digit numeric PIN
 export function generateGamePIN(): string {
   let pin = '';
@@ -81,7 +92,20 @@ export const gameEngine = {
       createdAt: Date.now(),
       currentQuestionIndex: 0,
       participants: {},
+      hostToken: 'host_' + Math.random().toString(36).slice(2) + Date.now().toString(36),
+      displayToken: 'disp_' + Math.random().toString(36).slice(2) + Date.now().toString(36),
+      revealMode: false,
+      optionsVisible: true,
+      leaderboardVisible: false,
+      buzzOpen: true,
     };
+
+    // Remember host ownership so a refresh can reclaim the session
+    try {
+      localStorage.setItem('qm_host_session', JSON.stringify({ pin, hostToken: session.hostToken }));
+    } catch {
+      // Ignored
+    }
 
     // Save to local storage
     localStorage.setItem(SESSIONS_STORAGE_KEY_PREFIX + pin, JSON.stringify(session));
@@ -397,10 +421,23 @@ export const gameEngine = {
     const startTimestamp = Date.now();
     session.status = 'QUESTION_ACTIVE';
     session.currentQuestionIndex = questionIndex;
-    session.questionStartTime = startTimestamp;
+    session.questionStartTime = session.revealMode ? 0 : startTimestamp;
     session.currentQuestionDuration = question.timeLimit;
     session.questionResults = undefined;
     session.playerFeedback = {};
+    session.optionsVisible = !session.revealMode;
+    session.optionsRevealedAt = session.revealMode ? undefined : startTimestamp;
+    session.leaderboardVisible = false;
+    session.buzzOpen = true;
+
+    // Detect a new round and announce it on the projector
+    const newRound = question.round || null;
+    if (newRound && newRound !== session.lastRound) {
+      session.roundAnnouncement = newRound;
+      session.lastRound = newRound;
+    } else {
+      session.roundAnnouncement = null;
+    }
 
     // Initialize answer tracking for this question
     if (!session.questionAnswers) {
@@ -418,6 +455,173 @@ export const gameEngine = {
     return true;
   },
 
+  // Enable/disable two-step reveal (options hidden until the host reveals them)
+  setRevealMode(pin: string, enabled: boolean): void {
+    const session = this.getSession(pin);
+    if (!session) return;
+    session.revealMode = enabled;
+    session.optionsVisible = !enabled;
+    this.saveSession(session);
+  },
+
+  // Host reveals the answer options (two-step reveal mode)
+  revealOptions(pin: string): boolean {
+    const session = this.getSession(pin);
+    if (!session) return false;
+    const revealedAt = Date.now();
+    session.optionsVisible = true;
+    session.optionsRevealedAt = revealedAt;
+    session.questionStartTime = revealedAt;
+    this.saveSession(session, {
+      type: 'OPTIONS_REVEALED',
+      questionIndex: session.currentQuestionIndex,
+      revealedAt,
+    });
+    this.broadcast(pin, {
+      type: 'OPTIONS_REVEALED',
+      questionIndex: session.currentQuestionIndex,
+      revealedAt,
+    });
+    return true;
+  },
+
+  // Host broadcasts (or hides) the leaderboard on the projector
+  setLeaderboardVisible(pin: string, visible: boolean): void {
+    const session = this.getSession(pin);
+    if (!session) return;
+    session.leaderboardVisible = visible;
+    this.saveSession(session);
+    this.broadcast(pin, { type: 'LEADERBOARD_VISIBILITY', visible });
+  },
+
+  // Host controls projector background music
+  setMusicState(pin: string, playing: boolean, volume: number, trackUrl?: string): void {
+    const session = this.getSession(pin);
+    if (!session) return;
+    session.musicState = {
+      playing,
+      volume: Math.max(0, Math.min(1, volume)),
+      trackUrl: trackUrl ?? session.quiz.backgroundMusicUrl,
+      updatedAt: Date.now(),
+    };
+    this.saveSession(session);
+    this.broadcast(pin, { type: 'MUSIC_STATE', playing, volume, trackUrl: session.musicState.trackUrl });
+  },
+
+  // Host announces a round name on the projector
+  announceRound(pin: string, round: string): void {
+    const session = this.getSession(pin);
+    if (!session) return;
+    session.roundAnnouncement = round;
+    session.lastRound = round;
+    this.saveSession(session);
+    this.broadcast(pin, { type: 'ROUND_ANNOUNCED', round });
+  },
+
+  // Host closes the buzz queue so no further buzzes are accepted
+  stopBuzzing(pin: string, questionIndex: number): void {
+    const session = this.getSession(pin);
+    if (!session) return;
+    session.buzzOpen = false;
+    this.saveSession(session);
+    this.broadcast(pin, { type: 'BUZZ_CLOSED', questionIndex });
+  },
+
+  // Host ends a buzz round with no winner
+  revealNoWinner(pin: string, questionIndex: number): void {
+    const session = this.getSession(pin);
+    if (!session) return;
+    session.buzzOpen = false;
+    this.saveSession(session);
+    this.broadcast(pin, { type: 'BUZZ_NO_WINNER', questionIndex });
+  },
+
+  // Player sends an ephemeral emoji reaction (shown on the projector)
+  sendReaction(pin: string, playerId: string, emoji: string): void {
+    const session = this.getSession(pin);
+    if (!session) return;
+    const participant = session.participants[playerId];
+    if (!participant) return;
+    const reaction = {
+      id: `rx_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      playerId,
+      nickname: participant.nickname,
+      emoji: String(emoji).slice(0, 4),
+      at: Date.now(),
+    };
+    const list = session.reactions || [];
+    const cutoff = Date.now() - 15000;
+    session.reactions = [...list.filter((r) => r.at > cutoff), reaction].slice(-60);
+    this.saveSession(session);
+    this.broadcast(pin, { type: 'REACTION', reaction });
+  },
+
+  // Export the live game as a portable JSON snapshot
+  exportSession(pin: string): string | null {
+    const session = this.getSession(pin);
+    if (!session) return null;
+    return JSON.stringify(
+      {
+        format: 'quizmaster-live-v1',
+        exportedAt: new Date().toISOString(),
+        session,
+      },
+      null,
+      2
+    );
+  },
+
+  // Import a previously exported live game snapshot
+  importSession(raw: string): GameSession | null {
+    try {
+      const parsed = JSON.parse(raw);
+      const session: GameSession | undefined = parsed?.session ?? parsed;
+      if (!session?.pin || !session?.quiz) return null;
+      localStorage.setItem(SESSIONS_STORAGE_KEY_PREFIX + session.pin, JSON.stringify(session));
+      addActivePIN(session.pin);
+      if (typeof window !== 'undefined') {
+        fetch('/api/sessions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(session),
+        }).catch(() => {});
+      }
+      this.broadcast(session.pin, { type: 'SESSION_UPDATE', session });
+      return session;
+    } catch {
+      return null;
+    }
+  },
+
+  // Reclaim a host session after a page refresh
+  async reclaimHostSession(): Promise<GameSession | null> {
+    try {
+      const raw = localStorage.getItem('qm_host_session');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as { pin: string; hostToken: string };
+      if (!parsed?.pin) return null;
+      const session = await this.fetchSession(parsed.pin);
+      if (!session || session.status === 'ENDED') {
+        localStorage.removeItem('qm_host_session');
+        return null;
+      }
+      if (session.hostToken && parsed.hostToken && session.hostToken !== parsed.hostToken) {
+        return null;
+      }
+      return session;
+    } catch {
+      return null;
+    }
+  },
+
+  clearHostSession(): void {
+    try {
+      localStorage.removeItem('qm_host_session');
+    } catch {
+      // Ignored
+    }
+  },
+
   // Player hits the buzzer on a Music/Instrumental BUZZ question
   buzzIn(
     pin: string,
@@ -431,6 +635,10 @@ export const gameEngine = {
 
     const participant = session.participants[playerId];
     if (!participant) return { success: false, error: 'Player not found.' };
+
+    if (session.buzzOpen === false) {
+      return { success: false, error: 'Buzzing is closed for this round.' };
+    }
 
     if (!session.buzzQueue) session.buzzQueue = {};
     if (!session.buzzQueue[questionIndex]) session.buzzQueue[questionIndex] = [];
@@ -500,6 +708,13 @@ export const gameEngine = {
       participant.score += pointsAwarded;
       participant.streak = (participant.streak || 0) + 1;
     } else {
+      // Apply the configured buzz penalty for an incorrect verbal answer
+      const penaltyPct = Math.max(0, Math.min(100, Number(question.buzzPenalty) || 0));
+      if (penaltyPct > 0) {
+        const base = question.points > 0 ? question.points : 1000;
+        const penalty = Math.round((base * penaltyPct) / 100);
+        participant.score = Math.max(0, participant.score - penalty);
+      }
       participant.streak = 0;
     }
 
@@ -590,18 +805,19 @@ export const gameEngine = {
     let isCorrect = false;
     let isPoll = false;
     let pointsMultiplier = 1;
+    let partialCreditFraction = 0;
 
     if (question.type === 'POLL') {
       isPoll = true;
       isCorrect = true;
       pointsMultiplier = 0;
     } else if (question.type === 'TYPE_ANSWER') {
-      const submittedText = String(rawAnswer ?? optionIds[0] ?? '').trim().toLowerCase();
+      const submittedText = normalizeAnswer(rawAnswer ?? optionIds[0] ?? '');
       const accepted = (question.acceptableAnswers && question.acceptableAnswers.length > 0
         ? question.acceptableAnswers
         : question.options.filter((o) => o.isCorrect).map((o) => o.text)
       )
-        .map((a) => a.trim().toLowerCase())
+        .map((a) => normalizeAnswer(a))
         .filter(Boolean);
       isCorrect = submittedText.length > 0 && accepted.includes(submittedText);
     } else if (question.type === 'PUZZLE') {
@@ -624,26 +840,37 @@ export const gameEngine = {
         }
       }
     } else if (question.type === 'MULTI_SELECT') {
+      const hits = optionIds.filter((id) => correctOptionIds.includes(id)).length;
+      const wrong = optionIds.filter((id) => !correctOptionIds.includes(id)).length;
       isCorrect =
         correctOptionIds.length > 0 &&
-        correctOptionIds.length === optionIds.length &&
-        correctOptionIds.every((id) => optionIds.includes(id)) &&
-        optionIds.every((id) => correctOptionIds.includes(id));
+        hits === correctOptionIds.length &&
+        wrong === 0;
+      if (question.partialCredit && correctOptionIds.length > 0) {
+        const incorrectOptions = Math.max(1, question.options.length - correctOptionIds.length);
+        partialCreditFraction = Math.max(
+          0,
+          hits / correctOptionIds.length - wrong / incorrectOptions
+        );
+      }
     } else {
       isCorrect = optionIds.length === 1 && correctOptionIds.includes(optionIds[0]);
     }
 
-    // Scoring formula: points = round((1 - T / (2 * T_lim)) * P_max * multiplier)
+    // Scoring formula: points = round((1 - T / (2 * T_lim)) * P_max * credit)
+    const credit = isCorrect ? pointsMultiplier : partialCreditFraction;
     let pointsAwarded = 0;
-    if (!isPoll && isCorrect && question.points > 0) {
-      pointsAwarded = Math.round((1 - tResponse / (2 * timeLimitMs)) * question.points * pointsMultiplier);
-      pointsAwarded = Math.max(pointsAwarded, Math.round(question.points * 0.1)); // Floor: 10% of max
+    if (!isPoll && question.points > 0 && credit > 0) {
+      pointsAwarded = Math.round((1 - tResponse / (2 * timeLimitMs)) * question.points * credit);
+      pointsAwarded = Math.max(pointsAwarded, Math.round(question.points * 0.1 * credit));
     }
 
     // Update participant score and streak
     if (!isPoll) {
-      if (isCorrect) {
+      if (pointsAwarded > 0) {
         participant.score += pointsAwarded;
+      }
+      if (isCorrect) {
         participant.streak = (participant.streak || 0) + 1;
       } else {
         participant.streak = 0;
@@ -842,6 +1069,37 @@ export const gameEngine = {
 
     // Update leaderboard
     const leaderboard = this._computeLeaderboard(session);
+
+    // Capture a cumulative round summary when this was the last question of a round
+    const currentRound = question.round || null;
+    const nextQuestion = session.quiz.questions[questionIndex + 1];
+    const nextRound = nextQuestion ? nextQuestion.round || null : null;
+    const isRoundEnd = !!currentRound && currentRound !== nextRound;
+    if (isRoundEnd) {
+      if (!session.roundScores) session.roundScores = {};
+      const rounds = session.quiz.rounds || [];
+      const roundIdx = rounds.indexOf(currentRound);
+      const prevRoundName = roundIdx > 0 ? rounds[roundIdx - 1] : undefined;
+      const prevSnapshot = prevRoundName ? session.roundScores[prevRoundName] : undefined;
+      const snapshot: Record<string, number> = {};
+      const entries = Object.values(session.participants)
+        .map((p) => {
+          snapshot[p.id] = p.score;
+          const prev = prevSnapshot?.[p.id] ?? 0;
+          return {
+            playerId: p.id,
+            nickname: p.nickname,
+            avatar: p.avatar,
+            roundPoints: Math.max(0, p.score - prev),
+            totalScore: p.score,
+          };
+        })
+        .sort((a, b) => b.roundPoints - a.roundPoints || b.totalScore - a.totalScore);
+      session.roundScores[currentRound] = snapshot;
+      session.lastRoundSummary = { round: currentRound, entries };
+    } else {
+      session.lastRoundSummary = undefined;
+    }
 
     // Store previous leaderboard for rankDelta
     session.previousLeaderboard = session.leaderboard;
@@ -1095,7 +1353,7 @@ export const gameEngine = {
   // ------------------------------------------------------------------
   // SELF-PACED / OFFLINE CHALLENGE METHODS
   // ------------------------------------------------------------------
-  createChallenge(quiz: Quiz, expiresAt?: number | null): ChallengeSession {
+  createChallenge(quiz: Quiz, expiresAt?: number | null, settings?: ChallengeSession['settings']): ChallengeSession {
     const id = 'ch' + Math.floor(100000 + Math.random() * 900000).toString();
     const challenge: ChallengeSession = {
       id,
@@ -1105,6 +1363,7 @@ export const gameEngine = {
       createdAt: Date.now(),
       expiresAt: expiresAt || null,
       entries: [],
+      settings,
     };
     localStorage.setItem('qm_challenge_' + id, JSON.stringify(challenge));
 
@@ -1200,7 +1459,7 @@ export const gameEngine = {
   },
 
   // Subscribe to real-time events for a specific game PIN
-  subscribe(pin: string, callback: (event: GameEvent, session: GameSession | null) => void): () => void {
+  subscribe(pin: string, callback: (event: GameEvent, session: GameSession | null) => void, role: 'host' | 'player' | 'display' = 'player'): () => void {
     const handleCustomEvent = (e: Event) => {
       const customEvent = e as CustomEvent<GameEvent>;
       const currentSession = this.getSession(pin);
@@ -1244,7 +1503,7 @@ export const gameEngine = {
             return;
           }
           const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-          const wsUrl = `${proto}//${window.location.host}/ws?pin=${encodeURIComponent(pin)}`;
+          const wsUrl = `${proto}//${window.location.host}/ws?pin=${encodeURIComponent(pin)}&role=${role}`;
           ws = new WebSocket(wsUrl);
           ws.onmessage = (msg) => {
             try {

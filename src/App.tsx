@@ -9,6 +9,8 @@ import { JoinScreen } from './components/player/JoinScreen';
 import { PlayerLobby } from './components/player/PlayerLobby';
 import { HostLobby } from './components/host/HostLobby';
 import { LoginModal } from './components/auth/LoginModal';
+import { AccountModal } from './components/auth/AccountModal';
+import { Toaster } from './components/common/Toaster';
 import { Quiz } from './types/quiz';
 import { GameSession, Participant, QuestionResults, LeaderboardEntry, PodiumEntry, PlayerFeedback, SessionReport } from './types/game';
 import { gameEngine } from './services/gameEngine';
@@ -20,9 +22,12 @@ import { QuestionResultsScreen } from './components/game/QuestionResultsScreen';
 import { LeaderboardScreen } from './components/game/LeaderboardScreen';
 import { PodiumScreen } from './components/game/PodiumScreen';
 import { PostGameReportScreen } from './components/game/PostGameReportScreen';
+import { saveReport } from './services/reportStore';
 import { SelfPacedQuizScreen } from './components/game/SelfPacedQuizScreen';
 import { FullBodyKahootCharacter } from './components/common/FullBodyKahootCharacter';
 import { ChallengeSession } from './types/game';
+import { ProjectorScreen } from './components/display/ProjectorScreen';
+import { HostConsole } from './components/host/HostConsole';
 
 type AppView =
   | 'dashboard'
@@ -89,6 +94,44 @@ const AppContent: React.FC = () => {
 
   // Modals
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
+  const [isHostConsoleOpen, setIsHostConsoleOpen] = useState(false);
+
+  // Reclaim a host session after a refresh (never hijack an active player tab)
+  useEffect(() => {
+    if (sessionStorage.getItem('qm_player_session')) return;
+    gameEngine.reclaimHostSession().then((session) => {
+      if (!session) return;
+      setActiveHostSession(session);
+      switch (session.status) {
+        case 'LOBBY':
+        case 'STARTING':
+          setCurrentView('host-lobby');
+          break;
+        case 'QUESTION_INTRO':
+          setCurrentView('host-intro');
+          break;
+        case 'QUESTION_ACTIVE':
+          setCurrentView('host-question');
+          break;
+        case 'QUESTION_RESULTS':
+          if (session.questionResults) setLastResults(session.questionResults);
+          setCurrentView('host-results');
+          break;
+        case 'LEADERBOARD':
+          setCurrentLeaderboard(session.leaderboard || []);
+          setCurrentView('host-leaderboard');
+          break;
+        case 'PODIUM':
+          setPodiumData(gameEngine.getPodium(session.pin));
+          setCurrentLeaderboard(gameEngine.getLeaderboard(session.pin));
+          setCurrentView('host-podium');
+          break;
+        default:
+          break;
+      }
+    });
+  }, []);
 
   // Automatic Reconnection Recovery for Participants
   useEffect(() => {
@@ -116,11 +159,15 @@ const AppContent: React.FC = () => {
   // Synchronize Host Session with game engine events
   useEffect(() => {
     if (!activeHostSession) return;
-    const unsub = gameEngine.subscribe(activeHostSession.pin, (event, updatedSession) => {
-      if (updatedSession) {
-        setActiveHostSession(updatedSession);
-      }
-    });
+    const unsub = gameEngine.subscribe(
+      activeHostSession.pin,
+      (event, updatedSession) => {
+        if (updatedSession) {
+          setActiveHostSession(updatedSession);
+        }
+      },
+      'host'
+    );
     return () => unsub();
   }, [activeHostSession?.pin]);
 
@@ -288,8 +335,10 @@ const AppContent: React.FC = () => {
         playCount: (activeHostSession.quiz.playCount || 0) + 1,
       });
       gameEngine.endGame(activeHostSession.pin);
+      gameEngine.clearHostSession();
     }
     setActiveHostSession(null);
+    setIsHostConsoleOpen(false);
     setCurrentView('dashboard');
   };
 
@@ -299,6 +348,7 @@ const AppContent: React.FC = () => {
     if (report) {
       setPostGameReport(report);
       setCurrentView('host-summary');
+      void saveReport(report);
     }
   };
 
@@ -339,6 +389,7 @@ const AppContent: React.FC = () => {
             setCurrentView(view);
           }}
           onOpenLogin={() => setIsLoginModalOpen(true)}
+          onOpenAccount={() => setIsAccountModalOpen(true)}
           onCreateNewQuiz={handleCreateNewQuiz}
         />
       )}
@@ -407,8 +458,10 @@ const AppContent: React.FC = () => {
           <HostLobby
             session={activeHostSession}
             onStartGame={handleHostStartGame}
+            onOpenConsole={() => setIsHostConsoleOpen(true)}
             onCancelGame={() => {
               setActiveHostSession(null);
+              setIsHostConsoleOpen(false);
               setCurrentView('dashboard');
             }}
           />
@@ -422,6 +475,7 @@ const AppContent: React.FC = () => {
             questionTitle={activeHostSession.quiz.questions[activeHostSession.currentQuestionIndex]?.title || ''}
             isHost={true}
             avatarKeys={Object.values(activeHostSession.participants || {}).map((p) => p.avatar)}
+            roundAnnouncement={activeHostSession.roundAnnouncement}
             onIntroComplete={handleHostIntroComplete}
           />
         )}
@@ -430,6 +484,7 @@ const AppContent: React.FC = () => {
           <HostQuestionScreen
             session={activeHostSession}
             onQuestionEnd={handleHostQuestionEnd}
+            onOpenConsole={() => setIsHostConsoleOpen(true)}
           />
         )}
 
@@ -440,6 +495,7 @@ const AppContent: React.FC = () => {
             question={activeHostSession.quiz.questions[lastResults.questionIndex]}
             onNext={handleHostResultsNext}
             onSkipLeaderboard={handleHostLeaderboardNext}
+            onOpenConsole={() => setIsHostConsoleOpen(true)}
           />
         )}
 
@@ -448,6 +504,13 @@ const AppContent: React.FC = () => {
             leaderboard={currentLeaderboard.length > 0 ? currentLeaderboard : gameEngine.getLeaderboard(activeHostSession.pin)}
             onNext={handleHostLeaderboardNext}
             isLastQuestion={activeHostSession.currentQuestionIndex >= activeHostSession.quiz.questions.length - 1}
+            onOpenConsole={() => setIsHostConsoleOpen(true)}
+            sessionPin={activeHostSession.pin}
+            leaderboardVisible={activeHostSession.leaderboardVisible !== false}
+            roundSummary={activeHostSession.lastRoundSummary}
+            onToggleLeaderboard={() =>
+              gameEngine.setLeaderboardVisible(activeHostSession.pin, !(activeHostSession.leaderboardVisible !== false))
+            }
             onAdjustScore={(playerId, delta) => {
               const updatedLb = gameEngine.adjustPlayerScore(activeHostSession.pin, playerId, delta);
               setCurrentLeaderboard(updatedLb);
@@ -479,6 +542,7 @@ const AppContent: React.FC = () => {
             questionTitle=""
             isHost={false}
             avatarKeys={[activePlayerState.participant.avatar]}
+            roundAnnouncement={gameEngine.getSession(activePlayerState.pin)?.roundAnnouncement}
             onIntroComplete={() => {
               setCurrentView('player-question');
             }}
@@ -550,15 +614,29 @@ const AppContent: React.FC = () => {
         isOpen={isLoginModalOpen}
         onClose={() => setIsLoginModalOpen(false)}
       />
+
+      <AccountModal isOpen={isAccountModalOpen} onClose={() => setIsAccountModalOpen(false)} />
+
+      {/* Private host console */}
+      {isHostConsoleOpen && activeHostSession && (
+        <HostConsole session={activeHostSession} onClose={() => setIsHostConsoleOpen(false)} />
+      )}
     </div>
   );
 };
 
 export const App: React.FC = () => {
+  const displayPin = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('display')
+    : null;
+  if (displayPin) {
+    return <ProjectorScreen pin={displayPin} />;
+  }
   return (
     <AuthProvider>
       <QuizProvider>
         <AppContent />
+        <Toaster />
       </QuizProvider>
     </AuthProvider>
   );

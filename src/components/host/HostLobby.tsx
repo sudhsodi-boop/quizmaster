@@ -15,19 +15,25 @@ import {
   Volume2, 
   VolumeX, 
   UserX,
-  Sparkles
+  Sparkles,
+  PanelRightOpen,
+  MonitorPlay,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 
 interface HostLobbyProps {
   session: GameSession;
   onStartGame: () => void;
   onCancelGame: () => void;
+  onOpenConsole?: () => void;
 }
 
 export const HostLobby: React.FC<HostLobbyProps> = ({
   session: initialSession,
   onStartGame,
   onCancelGame,
+  onOpenConsole,
 }) => {
   const [session, setSession] = useState<GameSession>(initialSession);
   const [qrCodeUrl, setQrCodeUrl] = useState<string>('');
@@ -131,6 +137,46 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
 
         {/* Room Controls */}
         <div className="flex items-center space-x-3">
+          {/* Private host console */}
+          {onOpenConsole && (
+            <button
+              onClick={onOpenConsole}
+              className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-black transition flex items-center space-x-1.5 border border-white/20"
+              title="Open private host console"
+            >
+              <PanelRightOpen className="w-4 h-4" />
+              <span className="hidden sm:inline">Console</span>
+            </button>
+          )}
+
+          {/* Projector window */}
+          <button
+            onClick={() => window.open(`${window.location.origin}/?display=${session.pin}`, '_blank', 'noopener')}
+            className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-black transition flex items-center space-x-1.5 border border-white/20"
+            title="Open the read-only projector screen"
+          >
+            <MonitorPlay className="w-4 h-4" />
+            <span className="hidden sm:inline">Projector</span>
+          </button>
+
+          {/* Two-step reveal toggle */}
+          <button
+            onClick={() => {
+              const next = !session.revealMode;
+              gameEngine.setRevealMode(session.pin, next);
+              setSession((prev) => ({ ...prev, revealMode: next, optionsVisible: !next }));
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center space-x-1.5 border ${
+              session.revealMode
+                ? 'bg-amber-400 text-slate-900 border-amber-300'
+                : 'bg-white/15 text-white border-white/20 hover:bg-white/25'
+            }`}
+            title="Hide answer options until you reveal them"
+          >
+            {session.revealMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            <span className="hidden md:inline">{session.revealMode ? 'Reveal step ON' : 'Reveal step'}</span>
+          </button>
+
           {/* Sound Toggle */}
           <button
             onClick={toggleSound}

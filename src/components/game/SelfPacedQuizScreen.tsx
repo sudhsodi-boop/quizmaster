@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { ChallengeSession, ChallengeEntry } from '../../types/game';
 import { gameEngine } from '../../services/gameEngine';
 import { sfx } from '../../services/audio';
@@ -11,6 +11,35 @@ import {
 import { FullBodyCharacterModal } from '../common/FullBodyCharacterModal';
 import confetti from 'canvas-confetti';
 import { Shuffle, ArrowRight, CheckCircle2, XCircle, Trophy, Send, ArrowUp, ArrowDown, Clock, AlertTriangle } from 'lucide-react';
+
+// Deterministic PRNG so a player gets the same shuffled order every time they resume.
+function hashSeed(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function mulberry32(a: number): () => number {
+  return function () {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffleWith<T>(arr: T[], rnd: () => number): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
 interface SelfPacedQuizScreenProps {
   challenge: ChallengeSession;
@@ -52,12 +81,34 @@ export const SelfPacedQuizScreen: React.FC<SelfPacedQuizScreenProps> = ({ challe
   const [lastCorrect, setLastCorrect] = useState(false);
   const [lastPoints, setLastPoints] = useState(0);
 
-  const questions = challenge.quiz.questions;
+  // Timer / attempt state
+  const [remainingSec, setRemainingSec] = useState<number | null>(null);
+  const [startError, setStartError] = useState<string | null>(null);
+  const autoSubmittedRef = useRef(false);
+
+  const timerEnabled = !!challenge.settings?.timerEnabled;
+  const attemptLimit = Number(challenge.settings?.attemptLimit) || 0;
+
+  const questions = useMemo(() => {
+    const settings = challenge.settings || {};
+    const seed = hashSeed(challenge.id + '|' + nickname.trim().toLowerCase());
+    const rnd = mulberry32(seed);
+    let qs = [...challenge.quiz.questions];
+    if (settings.randomizeQuestions) qs = shuffleWith(qs, rnd);
+    if (settings.randomizeAnswers) {
+      qs = qs.map((q) =>
+        q.type === 'PUZZLE' ? q : { ...q, options: shuffleWith(q.options, rnd) }
+      );
+    }
+    return qs;
+  }, [challenge.id, challenge.quiz.questions, challenge.settings, nickname]);
+
   const currentQ = questions[qIndex];
   const isExpired = challenge.expiresAt ? Date.now() > challenge.expiresAt : false;
 
   useEffect(() => {
     if (phase === 'question' && currentQ) {
+      autoSubmittedRef.current = false;
       setSelectedIds([]);
       setTypedAnswer('');
       setQuestionStartMs(Date.now());
@@ -83,13 +134,83 @@ export const SelfPacedQuizScreen: React.FC<SelfPacedQuizScreenProps> = ({ challe
   const handleStart = (e: React.FormEvent) => {
     e.preventDefault();
     if (!nickname.trim()) return;
+    setStartError(null);
+
+    const nameKey = nickname.trim().toLowerCase();
+    const attemptKey = `qm_attempts_${challenge.id}_${nameKey}`;
+    const attempts = Number(localStorage.getItem(attemptKey) || 0);
+    if (attemptLimit > 0 && attempts >= attemptLimit) {
+      setStartError(
+        `You have used all ${attemptLimit} allowed attempt${attemptLimit !== 1 ? 's' : ''} for this quiz.`
+      );
+      return;
+    }
+
     sfx.playCorrect();
+    localStorage.setItem(attemptKey, String(attempts + 1));
+
+    // Resume saved progress for this player, if any
+    const progressKey = `qm_progress_${challenge.id}_${nameKey}`;
+    try {
+      const raw = localStorage.getItem(progressKey);
+      if (raw) {
+        const p = JSON.parse(raw) as { qIndex: number; score: number; streak: number; correctCount: number };
+        if (p && p.qIndex > 0 && p.qIndex < questions.length) {
+          setQIndex(p.qIndex);
+          setScore(p.score || 0);
+          setStreak(p.streak || 0);
+          setCorrectCount(p.correctCount || 0);
+          setPhase('question');
+          return;
+        }
+      }
+    } catch {
+      // Ignore malformed progress
+    }
+
     setQIndex(0);
     setScore(0);
     setStreak(0);
     setCorrectCount(0);
     setPhase('question');
   };
+
+  // Countdown timer (optional per assignment)
+  useEffect(() => {
+    if (phase !== 'question' || !currentQ || !timerEnabled) {
+      setRemainingSec(null);
+      return;
+    }
+    const limit = currentQ.timeLimit || 20;
+    const tick = () => {
+      const elapsed = (Date.now() - questionStartMs) / 1000;
+      const rem = Math.max(0, limit - elapsed);
+      setRemainingSec(rem);
+      if (rem <= 0 && !autoSubmittedRef.current) {
+        autoSubmittedRef.current = true;
+        if (currentQ.type === 'PUZZLE') evaluateAnswer(puzzleOrder);
+        else if (currentQ.type === 'SLIDER') evaluateAnswer([], sliderValue);
+        else if (currentQ.type === 'TYPE_ANSWER') evaluateAnswer([], typedAnswer);
+        else evaluateAnswer(selectedIds);
+      }
+    };
+    tick();
+    const id = setInterval(tick, 200);
+    return () => clearInterval(id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, qIndex, questionStartMs, timerEnabled, currentQ?.id]);
+
+  // Persist progress after every answered question
+  useEffect(() => {
+    if (phase !== 'question' && phase !== 'feedback') return;
+    if (!nickname.trim()) return;
+    const key = `qm_progress_${challenge.id}_${nickname.trim().toLowerCase()}`;
+    try {
+      localStorage.setItem(key, JSON.stringify({ qIndex, score, streak, correctCount }));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [phase, qIndex, score, streak, correctCount, challenge.id, nickname]);
 
   const evaluateAnswer = (optionIds: string[], rawAnswer?: string | number) => {
     if (!currentQ) return;
@@ -171,6 +292,11 @@ export const SelfPacedQuizScreen: React.FC<SelfPacedQuizScreenProps> = ({ challe
       };
       const updated = await gameEngine.submitChallengeEntry(challenge.id, entry);
       if (updated) setChallenge(updated);
+      try {
+        localStorage.removeItem(`qm_progress_${challenge.id}_${nickname.trim().toLowerCase()}`);
+      } catch {
+        // Ignored
+      }
       setPhase('leaderboard');
       sfx.playFanfare();
       try {
@@ -265,6 +391,12 @@ export const SelfPacedQuizScreen: React.FC<SelfPacedQuizScreenProps> = ({ challe
           </div>
 
           <form onSubmit={handleStart} className="space-y-3">
+            {startError && (
+              <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold rounded-xl px-3 py-2 flex items-start gap-1.5">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{startError}</span>
+              </div>
+            )}
             <input
               type="text"
               maxLength={20}
@@ -313,9 +445,20 @@ export const SelfPacedQuizScreen: React.FC<SelfPacedQuizScreenProps> = ({ challe
                 </span>
               )}
             </div>
-            <span className="px-3 py-1 rounded-xl bg-black/30 text-amber-300 font-mono font-black text-sm">
-              {score.toLocaleString()} pts
-            </span>
+            <div className="flex items-center gap-2">
+              {timerEnabled && remainingSec !== null && (
+                <span
+                  className={`px-3 py-1 rounded-xl font-mono font-black text-sm ${
+                    remainingSec <= 5 ? 'bg-rose-500 text-white animate-pulse' : 'bg-black/30 text-cyan-300'
+                  }`}
+                >
+                  {Math.ceil(remainingSec)}s
+                </span>
+              )}
+              <span className="px-3 py-1 rounded-xl bg-black/30 text-amber-300 font-mono font-black text-sm">
+                {score.toLocaleString()} pts
+              </span>
+            </div>
           </div>
 
           <div className="bg-white text-slate-900 rounded-2xl p-5 shadow-xl border-b-4 border-slate-300 text-center">

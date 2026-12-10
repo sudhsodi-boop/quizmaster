@@ -151,6 +151,13 @@ export interface ChallengeSession {
   createdAt: number;
   expiresAt?: number | null; // epoch timestamp in ms when quiz link expires
   entries: ChallengeEntry[];
+  settings?: {
+    timerEnabled?: boolean;
+    randomizeAnswers?: boolean;
+    randomizeQuestions?: boolean;
+    attemptLimit?: number;
+    showSolutionsWhileOpen?: boolean;
+  };
 }
 
 export interface GameSession {
@@ -179,6 +186,54 @@ export interface GameSession {
   questionResults?: QuestionResults;
   playerFeedback?: Record<string, PlayerFeedback>; // playerId -> feedback
   buzzQueue?: Record<number, BuzzEntry[]>; // questionIndex -> ordered buzzes
+
+  // ------------------------------------------------------------------
+  // Live-show presentation state (projector / private host console)
+  // ------------------------------------------------------------------
+  /** When true the host must explicitly reveal answer options before the clock starts. */
+  revealMode?: boolean;
+  /** Whether answer options are currently visible on the projector/player screens. */
+  optionsVisible?: boolean;
+  /** Timestamp the options were revealed; the countdown is measured from here. */
+  optionsRevealedAt?: number;
+  /** Whether the leaderboard is currently broadcast to the projector. */
+  leaderboardVisible?: boolean;
+  /** Round name currently announced on the projector. */
+  roundAnnouncement?: string | null;
+  /** Last round name shown, used to detect round changes. */
+  lastRound?: string | null;
+  /** Broadcast music state controlled from the host console. */
+  musicState?: {
+    playing: boolean;
+    volume: number;
+    trackUrl?: string;
+    updatedAt?: number;
+  };
+  /** Whether the buzz queue is open for new buzzes. */
+  buzzOpen?: boolean;
+  /** Secret token that lets a host reclaim this session after a refresh. */
+  hostToken?: string;
+  /** Secret token used by the read-only projector screen. */
+  displayToken?: string;
+  /** Cumulative scores captured at the end of each round (round name -> playerId -> score). */
+  roundScores?: Record<string, Record<string, number>>;
+  /** Points earned by each player in the round that just finished. */
+  lastRoundSummary?: {
+    round: string;
+    entries: {
+      playerId: string;
+      nickname: string;
+      avatar: string;
+      roundPoints: number;
+      totalScore: number;
+    }[];
+  };
+  /** Live connection counts reported by the server. */
+  connectionCounts?: { total: number; hosts: number; displays: number; players: number };
+  /** Server-side diagnostics for media loading on the projector. */
+  imageDiagnostics?: Record<string, { status: 'pending' | 'loaded' | 'error'; ms?: number; at: number }>;
+  /** Ephemeral emoji reactions from players (kept short, newest last). */
+  reactions?: { id: string; playerId: string; nickname: string; emoji: string; at: number }[];
 }
 
 export type GameEvent =
@@ -195,4 +250,12 @@ export type GameEvent =
   | { type: 'BUZZ_RESET'; questionIndex: number }
   | { type: 'QUESTION_ENDED'; questionIndex: number; results: QuestionResults }
   | { type: 'LEADERBOARD_READY'; leaderboard: LeaderboardEntry[] }
-  | { type: 'PODIUM_READY'; podium: PodiumEntry[] };
+  | { type: 'PODIUM_READY'; podium: PodiumEntry[] }
+  | { type: 'OPTIONS_REVEALED'; questionIndex: number; revealedAt: number }
+  | { type: 'LEADERBOARD_VISIBILITY'; visible: boolean }
+  | { type: 'MUSIC_STATE'; playing: boolean; volume: number; trackUrl?: string }
+  | { type: 'ROUND_ANNOUNCED'; round: string }
+  | { type: 'BUZZ_CLOSED'; questionIndex: number }
+  | { type: 'BUZZ_NO_WINNER'; questionIndex: number }
+  | { type: 'REACTION'; reaction: { id: string; playerId: string; nickname: string; emoji: string; at: number } }
+  | { type: 'HOST_RECLAIMED' };

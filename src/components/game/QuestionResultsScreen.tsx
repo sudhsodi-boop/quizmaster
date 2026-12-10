@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { GameSession, QuestionResults } from '../../types/game';
 import { Question } from '../../types/quiz';
-import { ChevronRight, CheckCircle2, HelpCircle, Bell, Music, XCircle } from 'lucide-react';
+import { ChevronRight, CheckCircle2, HelpCircle, Bell, Music, XCircle, PanelRightOpen, MonitorPlay, Eye, EyeOff } from 'lucide-react';
 import { FullBodyKahootCharacter } from '../common/FullBodyKahootCharacter';
+import { gameEngine } from '../../services/gameEngine';
 
 interface QuestionResultsScreenProps {
   session: GameSession;
@@ -10,6 +11,7 @@ interface QuestionResultsScreenProps {
   question: Question;
   onNext: () => void;
   onSkipLeaderboard?: () => void;
+  onOpenConsole?: () => void;
 }
 
 const OPTION_THEMES = [
@@ -49,6 +51,24 @@ const OPTION_THEMES = [
       </svg>
     ),
   },
+  {
+    bg: 'bg-[#8B5CF6]',
+    border: 'border-[#5B21B6]',
+    icon: (
+      <svg viewBox="0 0 48 48" className="w-5 h-5 shrink-0" fill="white">
+        <polygon points="24,5 45,43 3,43" />
+      </svg>
+    ),
+  },
+  {
+    bg: 'bg-[#EC4899]',
+    border: 'border-[#9D174D]',
+    icon: (
+      <svg viewBox="0 0 48 48" className="w-5 h-5 shrink-0" fill="white">
+        <polygon points="24,4 44,24 24,44 4,24" />
+      </svg>
+    ),
+  },
 ];
 
 export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
@@ -57,6 +77,7 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
   question,
   onNext,
   onSkipLeaderboard,
+  onOpenConsole,
 }) => {
   const [animatedHeights, setAnimatedHeights] = useState<number[]>([]);
 
@@ -276,7 +297,7 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
           question.type !== 'PUZZLE' &&
           question.type !== 'BUZZ' && (
             <div className="flex items-end justify-center gap-4 sm:gap-6 py-2">
-              {question.options.slice(0, 4).map((opt, i) => {
+              {question.options.map((opt, i) => {
                 const count = results.answerDistribution[opt.id] || 0;
                 const isCorrect = results.correctOptionIds.includes(opt.id);
                 const heightPct = animatedHeights[i] ?? 0;
@@ -342,6 +363,34 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
       {/* BOTTOM FOOTER: Stats and Next Button */}
       <footer className="px-8 py-4 bg-[#381174]/95 border-t border-purple-800/40 flex items-center justify-between shadow-2xl shrink-0">
         <div className="flex items-center space-x-3">
+          {onOpenConsole && (
+            <button
+              onClick={onOpenConsole}
+              className="px-3 py-2 bg-white/10 hover:bg-white/20 text-purple-200 hover:text-white rounded-xl text-xs font-black transition flex items-center gap-1.5 border border-white/20"
+              title="Open private host console"
+            >
+              <PanelRightOpen className="w-4 h-4" /> Console
+            </button>
+          )}
+          <button
+            onClick={() => window.open(`${window.location.origin}/?display=${session.pin}`, '_blank', 'noopener')}
+            className="px-3 py-2 bg-white/10 hover:bg-white/20 text-purple-200 hover:text-white rounded-xl text-xs font-black transition flex items-center gap-1.5 border border-white/20"
+            title="Open the read-only projector screen"
+          >
+            <MonitorPlay className="w-4 h-4" /> Projector
+          </button>
+          <button
+            onClick={() => gameEngine.setLeaderboardVisible(session.pin, !(session.leaderboardVisible !== false))}
+            className={`px-3 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 border ${
+              session.leaderboardVisible !== false
+                ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200'
+                : 'bg-white/10 hover:bg-white/20 text-purple-200 border-white/20'
+            }`}
+            title="Broadcast the leaderboard on the projector"
+          >
+            {session.leaderboardVisible !== false ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+            {session.leaderboardVisible !== false ? 'Leaderboard shown' : 'Show leaderboard'}
+          </button>
           <div className="px-4 py-2 bg-white/10 rounded-xl border border-white/20 text-xs font-bold text-purple-200">
             {results.isBuzz ? (
               <span>

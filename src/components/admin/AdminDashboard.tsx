@@ -1,14 +1,21 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { useQuiz } from '../../context/QuizContext';
 import { Quiz } from '../../types/quiz';
 import { QuizCard } from './QuizCard';
 import { ImportQuestionsModal } from '../quiz-editor/ImportQuestionsModal';
+import { RehearsalModal } from '../quiz-editor/RehearsalModal';
+import { ReportsModal } from './ReportsModal';
+import { fetchReports, StoredReport } from '../../services/reportStore';
 import {
   listRecoveryDrafts,
   removeRecoveryDraft,
   RecoveryDraft,
 } from '../../utils/recoveryDrafts';
 import { gameEngine } from '../../services/gameEngine';
+import { unbundleQuiz } from '../../utils/quizBundle';
+import { downloadBackup, restoreBackupFile } from '../../services/backupService';
+import { uploadQuizMedia } from '../../services/mediaService';
+import { pushToast } from '../../services/toast';
 import QRCode from 'qrcode';
 import { 
   PlusCircle, 
@@ -19,12 +26,21 @@ import {
   Trophy, 
   RotateCcw,
   Sparkles,
-  Compass,
+  FileBarChart2,
   FileUp,
   Link2,
   Copy,
   Check,
-  X
+  X,
+  Clock,
+  Shuffle,
+  Timer,
+  Trash2,
+  Download,
+  CalendarClock,
+  ListChecks,
+  Archive,
+  Upload
 } from 'lucide-react';
 
 interface AdminDashboardProps {
@@ -52,21 +68,89 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     deleteQuiz,
     resetToDefault,
     createQuiz,
+    updateQuiz,
   } = useQuiz();
   const jsonInputRef = useRef<HTMLInputElement>(null);
+  const backupInputRef = useRef<HTMLInputElement>(null);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [showDraftsModal, setShowDraftsModal] = useState(false);
+  const [rehearsalQuiz, setRehearsalQuiz] = useState<Quiz | null>(null);
+  const [showReports, setShowReports] = useState(false);
+  const [serverReports, setServerReports] = useState<StoredReport[]>([]);
+
+  useEffect(() => {
+    fetchReports().then(setServerReports).catch(() => {});
+  }, []);
   const [recoveryDrafts, setRecoveryDrafts] = useState<RecoveryDraft[]>(() => listRecoveryDrafts());
 
   const refreshDrafts = () => setRecoveryDrafts(listRecoveryDrafts());
+
+  const [backupBusy, setBackupBusy] = useState(false);
+
+  const handleBackup = async () => {
+    setBackupBusy(true);
+    try {
+      const counts = await downloadBackup();
+      pushToast(
+        `Backup downloaded: ${counts.quizzes} quizzes, ${counts.questions} questions, ${counts.reports} reports.`,
+        'success'
+      );
+    } catch (err) {
+      pushToast(err instanceof Error ? err.message : 'Could not create the backup.', 'error');
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
+  const handleRestore = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!confirm('Restoring replaces your current quiz library, reports and drafts. Continue?')) {
+      e.target.value = '';
+      return;
+    }
+    setBackupBusy(true);
+    try {
+      const result = await restoreBackupFile(file);
+      pushToast(`Restored ${result.counts.quizzes} quizzes. Reloading…`, 'success');
+      window.location.reload();
+    } catch (err) {
+      pushToast(err instanceof Error ? err.message : 'Could not restore this backup.', 'error');
+    } finally {
+      setBackupBusy(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleStoreMedia = async (quiz: Quiz) => {
+    const result = await uploadQuizMedia(quiz);
+    if (result.uploaded === 0) {
+      pushToast(
+        result.error ? `Could not upload media: ${result.error}` : 'This quiz has no inline media to move.',
+        result.error ? 'error' : 'info'
+      );
+      return;
+    }
+    updateQuiz(quiz.id, {
+      coverImage: result.quiz.coverImage,
+      backgroundMusicUrl: result.quiz.backgroundMusicUrl,
+      questions: result.quiz.questions,
+    });
+    pushToast(
+      `Moved ${result.uploaded} media file(s) to private server storage.` +
+        (result.skipped.length > 0 ? ` ${result.skipped.length} could not be uploaded.` : ''),
+      'success'
+    );
+  };
 
   const handleJsonImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
       const text = await file.text();
-      const parsed = JSON.parse(text) as Partial<Quiz>;
-      if (!parsed.questions || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
+      const parsedRaw = JSON.parse(text);
+      const parsed = unbundleQuiz(parsedRaw);
+      if (!parsed || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
         alert('Invalid QuizMaster .json file: no questions found.');
         return;
       }
@@ -76,6 +160,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         category: parsed.category || 'General',
         coverImage: parsed.coverImage,
         backgroundMusicUrl: parsed.backgroundMusicUrl,
+        rounds: parsed.rounds,
         questions: parsed.questions,
       });
       onEditQuiz(created);
@@ -97,6 +182,109 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [customExpiryDate, setCustomExpiryDate] = useState<string>('');
   const [copiedChallenge, setCopiedChallenge] = useState(false);
 
+  // Assignment behaviour settings
+  const [assignSettings, setAssignSettings] = useState({
+    timerEnabled: false,
+    randomizeAnswers: false,
+    randomizeQuestions: false,
+    attemptLimit: 0,
+    showSolutionsWhileOpen: false,
+  });
+
+  // Saved assignments (self-paced challenges) in this browser
+  const [showAssignments, setShowAssignments] = useState(false);
+  const [assignments, setAssignments] = useState<Array<{ id: string; title: string; expiresAt?: number | null; entries: number; createdAt: number }>>([]);
+
+  const loadAssignments = () => {
+    const list: Array<{ id: string; title: string; expiresAt?: number | null; entries: number; createdAt: number }> = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || !key.startsWith('qm_challenge_')) continue;
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        const ch = JSON.parse(raw);
+        list.push({
+          id: ch.id,
+          title: ch.quizTitle || 'Untitled quiz',
+          expiresAt: ch.expiresAt ?? null,
+          entries: Array.isArray(ch.entries) ? ch.entries.length : 0,
+          createdAt: ch.createdAt || 0,
+        });
+      }
+    } catch {
+      // Ignore malformed entries
+    }
+    list.sort((a, b) => b.createdAt - a.createdAt);
+    setAssignments(list);
+  };
+
+  const handleExtendAssignment = (id: string, days: number) => {
+    try {
+      const raw = localStorage.getItem('qm_challenge_' + id);
+      if (!raw) return;
+      const ch = JSON.parse(raw);
+      const base = Math.max(Date.now(), ch.expiresAt || Date.now());
+      ch.expiresAt = base + days * 24 * 60 * 60 * 1000;
+      localStorage.setItem('qm_challenge_' + id, JSON.stringify(ch));
+      loadAssignments();
+    } catch {
+      // Ignore
+    }
+  };
+
+  const handleCloseAssignment = (id: string) => {
+    try {
+      const raw = localStorage.getItem('qm_challenge_' + id);
+      if (!raw) return;
+      const ch = JSON.parse(raw);
+      ch.expiresAt = Date.now();
+      localStorage.setItem('qm_challenge_' + id, JSON.stringify(ch));
+      loadAssignments();
+    } catch {
+      // Ignore
+    }
+  };
+
+  const handleDeleteAssignment = (id: string) => {
+    try {
+      localStorage.removeItem('qm_challenge_' + id);
+      loadAssignments();
+    } catch {
+      // Ignore
+    }
+  };
+
+  const handleExportAssignmentCsv = (id: string) => {
+    try {
+      const raw = localStorage.getItem('qm_challenge_' + id);
+      if (!raw) return;
+      const ch = JSON.parse(raw);
+      const rows: string[][] = [['Rank', 'Nickname', 'Score', 'Correct', 'Total', 'Accuracy %', 'Completed At']];
+      (ch.entries || []).forEach((e: any, i: number) => {
+        rows.push([
+          String(i + 1),
+          String(e.nickname ?? ''),
+          String(e.score ?? 0),
+          String(e.correctCount ?? 0),
+          String(e.totalQuestions ?? 0),
+          String(e.accuracyPct ?? 0),
+          e.completedAt ? new Date(e.completedAt).toISOString() : '',
+        ]);
+      });
+      const csv = rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `quizmaster-results-${id}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      // Ignore
+    }
+  };
+
   const computeExpiresAt = (): number | null => {
     const now = Date.now();
     if (expiryOption === 'never') return null;
@@ -114,6 +302,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleOpenAssignModal = (quiz: Quiz) => {
     setAssignQuizTarget(quiz);
     setExpiryOption('24h');
+    setAssignSettings({
+      timerEnabled: false,
+      randomizeAnswers: false,
+      randomizeQuestions: false,
+      attemptLimit: 0,
+      showSolutionsWhileOpen: false,
+    });
     const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
     tomorrow.setMinutes(tomorrow.getMinutes() - tomorrow.getTimezoneOffset());
     setCustomExpiryDate(tomorrow.toISOString().slice(0, 16));
@@ -122,7 +317,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleGenerateChallenge = async () => {
     if (!assignQuizTarget) return;
     const expiresAt = computeExpiresAt();
-    const ch = gameEngine.createChallenge(assignQuizTarget, expiresAt);
+    const ch = gameEngine.createChallenge(assignQuizTarget, expiresAt, { ...assignSettings, attemptLimit: Number(assignSettings.attemptLimit) || 0 });
     const url = `${window.location.origin}/?challenge=${ch.id}`;
     let qr = '';
     try {
@@ -153,8 +348,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }, [quizzes]);
 
   const totalPlays = useMemo(() => {
-    return quizzes.reduce((sum, q) => sum + (q.playCount || 0), 0);
-  }, [quizzes]);
+    const local = quizzes.reduce((sum, q) => sum + (q.playCount || 0), 0);
+    return Math.max(local, serverReports.length);
+  }, [quizzes, serverReports]);
+
+  const totalPlayerSeats = useMemo(
+    () => serverReports.reduce((sum, r) => sum + (r.totalPlayers || 0), 0),
+    [serverReports]
+  );
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -175,6 +376,53 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            onClick={handleBackup}
+            disabled={backupBusy}
+            title="Download a ZIP backup of quizzes, reports and drafts"
+            className="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center space-x-1.5 transition active:scale-95 disabled:opacity-50"
+          >
+            <Archive className="w-4 h-4 text-slate-500" />
+            <span>Backup</span>
+          </button>
+          <button
+            onClick={() => backupInputRef.current?.click()}
+            disabled={backupBusy}
+            title="Restore a QuizMaster ZIP backup"
+            className="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center space-x-1.5 transition active:scale-95 disabled:opacity-50"
+          >
+            <Upload className="w-4 h-4 text-slate-500" />
+            <span>Restore</span>
+          </button>
+          <input
+            ref={backupInputRef}
+            type="file"
+            accept=".zip,application/zip"
+            className="hidden"
+            onChange={handleRestore}
+          />
+
+          <button
+            onClick={() => setShowReports(true)}
+            title="View saved game reports"
+            className="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center space-x-1.5 transition active:scale-95"
+          >
+            <FileBarChart2 className="w-4 h-4 text-slate-500" />
+            <span>Reports{serverReports.length > 0 ? ` (${serverReports.length})` : ''}</span>
+          </button>
+
+          <button
+            onClick={() => {
+              loadAssignments();
+              setShowAssignments(true);
+            }}
+            title="Manage self-paced assignments, deadlines, and results"
+            className="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center space-x-1.5 transition active:scale-95"
+          >
+            <CalendarClock className="w-4 h-4 text-slate-500" />
+            <span>Assignments</span>
+          </button>
+
           <button
             onClick={resetToDefault}
             title="Reload initial seed quizzes"
@@ -267,11 +515,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-4">
           <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <Compass className="w-6 h-6" />
+            <Users className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Categories</p>
-            <h3 className="text-2xl font-extrabold text-slate-900">{categories.length - 1 || 1}</h3>
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Player Seats</p>
+            <h3 className="text-2xl font-extrabold text-slate-900">{totalPlayerSeats}</h3>
           </div>
         </div>
       </div>
@@ -343,6 +591,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               onDelete={deleteQuiz}
               onHost={onHostQuiz}
               onAssign={handleOpenAssignModal}
+              onRehearse={setRehearsalQuiz}
+              onStoreMedia={handleStoreMedia}
             />
           ))}
         </div>
@@ -504,6 +754,67 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               )}
             </div>
 
+            {/* Assignment behaviour */}
+            <div className="space-y-2 border-t border-slate-100 pt-3">
+              <label className="block text-xs font-bold text-slate-700">Assignment options</label>
+              <div className="grid grid-cols-1 gap-1.5">
+                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={assignSettings.timerEnabled}
+                    onChange={(e) => setAssignSettings((s) => ({ ...s, timerEnabled: e.target.checked }))}
+                    className="rounded text-purple-600"
+                  />
+                  <Timer className="w-3.5 h-3.5 text-purple-600" />
+                  Per-question timer (auto-submits when time runs out)
+                </label>
+                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={assignSettings.randomizeQuestions}
+                    onChange={(e) => setAssignSettings((s) => ({ ...s, randomizeQuestions: e.target.checked }))}
+                    className="rounded text-purple-600"
+                  />
+                  <Shuffle className="w-3.5 h-3.5 text-purple-600" />
+                  Shuffle question order (stable per player)
+                </label>
+                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={assignSettings.randomizeAnswers}
+                    onChange={(e) => setAssignSettings((s) => ({ ...s, randomizeAnswers: e.target.checked }))}
+                    className="rounded text-purple-600"
+                  />
+                  <Shuffle className="w-3.5 h-3.5 text-purple-600" />
+                  Shuffle answer order (stable per player)
+                </label>
+                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={assignSettings.showSolutionsWhileOpen}
+                    onChange={(e) => setAssignSettings((s) => ({ ...s, showSolutionsWhileOpen: e.target.checked }))}
+                    className="rounded text-purple-600"
+                  />
+                  <ListChecks className="w-3.5 h-3.5 text-purple-600" />
+                  Show solutions while the assignment is open
+                </label>
+              </div>
+              <div className="flex items-center gap-2 pt-1">
+                <label className="text-xs font-bold text-slate-700 shrink-0">Attempt limit</label>
+                <input
+                  type="number"
+                  min={0}
+                  max={20}
+                  value={assignSettings.attemptLimit}
+                  onChange={(e) =>
+                    setAssignSettings((s) => ({ ...s, attemptLimit: Math.max(0, Math.min(20, Number(e.target.value) || 0)) }))
+                  }
+                  className="w-20 px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800"
+                />
+                <span className="text-[11px] text-slate-400">0 = unlimited</span>
+              </div>
+            </div>
+
             <div className="flex items-center justify-end space-x-2 pt-3 border-t border-slate-100">
               <button
                 type="button"
@@ -583,6 +894,104 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         </div>
       )}
+
+      {/* Assignments manager */}
+      {showAssignments && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 space-y-4 border border-slate-200 max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+              <div>
+                <h3 className="text-lg font-black text-slate-900">Assignments</h3>
+                <p className="text-xs text-slate-500">
+                  Self-paced quizzes saved in this browser. Extend, close, delete, or export results.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowAssignments(false)}
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {assignments.length === 0 ? (
+              <p className="text-xs text-slate-500 py-8 text-center">
+                No assignments yet. Use <strong>Assign</strong> on a quiz card to create one.
+              </p>
+            ) : (
+              <div className="space-y-2 overflow-y-auto pr-1">
+                {assignments.map((a) => {
+                  const expired = a.expiresAt ? Date.now() > a.expiresAt : false;
+                  return (
+                    <div key={a.id} className="border border-slate-200 rounded-2xl p-3 bg-slate-50/60 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-black text-slate-900 truncate">{a.title}</p>
+                          <p className="text-[11px] font-bold text-slate-500">
+                            {a.entries} participant{a.entries !== 1 ? 's' : ''} •{' '}
+                            {a.expiresAt ? (
+                              <span className={expired ? 'text-rose-600' : 'text-emerald-600'}>
+                                {expired ? 'Closed' : 'Closes'} {new Date(a.expiresAt).toLocaleString()}
+                              </span>
+                            ) : (
+                              <span className="text-emerald-600">No deadline</span>
+                            )}
+                          </p>
+                        </div>
+                        <span className="text-[10px] font-mono font-bold text-slate-400 shrink-0">{a.id}</span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          onClick={() => {
+                            navigator.clipboard.writeText(`${window.location.origin}/?challenge=${a.id}`).catch(() => {});
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-bold text-slate-700 flex items-center gap-1"
+                        >
+                          <Copy className="w-3.5 h-3.5" /> Copy link
+                        </button>
+                        <button
+                          onClick={() => handleExtendAssignment(a.id, 7)}
+                          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-bold text-slate-700 flex items-center gap-1"
+                        >
+                          <Clock className="w-3.5 h-3.5" /> +7 days
+                        </button>
+                        <button
+                          onClick={() => handleCloseAssignment(a.id)}
+                          className="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-[11px] font-bold text-amber-800 flex items-center gap-1"
+                        >
+                          <X className="w-3.5 h-3.5" /> Close now
+                        </button>
+                        <button
+                          onClick={() => handleExportAssignmentCsv(a.id)}
+                          className="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-[11px] font-bold text-emerald-800 flex items-center gap-1"
+                        >
+                          <Download className="w-3.5 h-3.5" /> CSV
+                        </button>
+                        <button
+                          onClick={() => handleDeleteAssignment(a.id)}
+                          className="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-[11px] font-bold text-rose-700 flex items-center gap-1"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" /> Delete
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {rehearsalQuiz && (
+        <RehearsalModal
+          quiz={rehearsalQuiz}
+          isOpen={!!rehearsalQuiz}
+          onClose={() => setRehearsalQuiz(null)}
+        />
+      )}
+
+      <ReportsModal isOpen={showReports} onClose={() => setShowReports(false)} />
     </div>
   );
 };

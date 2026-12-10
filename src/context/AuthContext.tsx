@@ -1,12 +1,13 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { User } from '../types/quiz';
 import { storageService } from '../services/storage';
 import { auth, isFirebaseConfigured } from '../services/firebase';
-import { 
-  signInWithEmailAndPassword, 
-  createUserWithEmailAndPassword, 
-  signOut as fbSignOut, 
-  onAuthStateChanged 
+import { accountService, ServerAccount, AuthSessionInfo } from '../services/accountService';
+import {
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut as fbSignOut,
+  onAuthStateChanged
 } from 'firebase/auth';
 
 interface AuthContextType {
@@ -15,15 +16,58 @@ interface AuthContextType {
   isAdmin: boolean;
   loginAsDemo: (role: 'admin' | 'host' | 'player') => void;
   loginWithEmail: (email: string, pass: string) => Promise<{ success: boolean; error?: string }>;
-  registerWithEmail: (email: string, pass: string, name: string) => Promise<{ success: boolean; error?: string }>;
+  registerWithEmail: (
+    email: string,
+    pass: string,
+    name: string,
+    invitationToken?: string
+  ) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   isFirebaseActive: boolean;
+  /** True when the QuizMaster API (accounts/drafts/reports) is reachable. */
+  serverAuthAvailable: boolean;
+  /** True when at least one server account exists (registration becomes invite-only). */
+  hasServerAccounts: boolean;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; error?: string }>;
+  listSessions: () => Promise<AuthSessionInfo[]>;
+  revokeSession: (id: string) => Promise<void>;
+  createRecoveryCode: () => Promise<string | null>;
+  refreshServerStatus: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function mapAccount(account: ServerAccount): User {
+  return {
+    id: account.id,
+    email: account.email,
+    displayName: account.displayName,
+    role: account.role,
+  };
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(() => storageService.getCurrentUser());
+  const [serverAuthAvailable, setServerAuthAvailable] = useState(false);
+  const [hasServerAccounts, setHasServerAccounts] = useState(false);
+
+  const refreshServerStatus = useCallback(async () => {
+    const status = await accountService.status();
+    setServerAuthAvailable(!status.offline);
+    setHasServerAccounts(status.hasAccounts);
+  }, []);
+
+  useEffect(() => {
+    refreshServerStatus();
+    // Restore a cookie-backed server session if one exists.
+    accountService.me().then((me) => {
+      if (me?.account) {
+        const mapped = mapAccount(me.account);
+        setUser(mapped);
+        storageService.setCurrentUser(mapped);
+      }
+    });
+  }, [refreshServerStatus]);
 
   useEffect(() => {
     if (isFirebaseConfigured && auth) {
@@ -73,8 +117,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const error = err as Error;
         return { success: false, error: error.message || 'Login failed' };
       }
-    } else {
-      // Local demo fallback login
+    }
+
+    // Server-backed accounts
+    const result = await accountService.login(email, pass);
+    if (result.success && result.account) {
+      const mapped = mapAccount(result.account);
+      setUser(mapped);
+      storageService.setCurrentUser(mapped);
+      setHasServerAccounts(true);
+      setServerAuthAvailable(true);
+      return { success: true };
+    }
+    if (result.offline || !hasServerAccounts) {
+      // Local demo fallback (static hosting, or no accounts created yet)
       const localUser: User = {
         id: 'user-' + Date.now(),
         email,
@@ -85,9 +141,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       storageService.setCurrentUser(localUser);
       return { success: true };
     }
+    return { success: false, error: result.error || 'Sign-in failed' };
   };
 
-  const registerWithEmail = async (email: string, pass: string, name: string) => {
+  const registerWithEmail = async (email: string, pass: string, name: string, invitationToken?: string) => {
     if (isFirebaseConfigured && auth) {
       try {
         const cred = await createUserWithEmailAndPassword(auth, email, pass);
@@ -104,7 +161,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const error = err as Error;
         return { success: false, error: error.message || 'Registration failed' };
       }
-    } else {
+    }
+
+    const result = await accountService.register(email, pass, name, invitationToken);
+    if (result.success && result.account) {
+      const mapped = mapAccount(result.account);
+      setUser(mapped);
+      storageService.setCurrentUser(mapped);
+      setHasServerAccounts(true);
+      setServerAuthAvailable(true);
+      return { success: true };
+    }
+    if (result.offline) {
+      // No API available: keep the old local-only behaviour
       const localUser: User = {
         id: 'user-' + Date.now(),
         email,
@@ -115,6 +184,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       storageService.setCurrentUser(localUser);
       return { success: true };
     }
+    return { success: false, error: result.error || 'Registration failed' };
   };
 
   const logout = async () => {
@@ -125,8 +195,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         console.error('Firebase sign out error:', err);
       }
     }
+    await accountService.logout();
     setUser(null);
     storageService.setCurrentUser(null);
+  };
+
+  const changePassword = async (currentPassword: string, newPassword: string) => {
+    const result = await accountService.changePassword(currentPassword, newPassword);
+    return { success: result.success, error: result.error };
   };
 
   return (
@@ -140,6 +216,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         registerWithEmail,
         logout,
         isFirebaseActive: isFirebaseConfigured,
+        serverAuthAvailable,
+        hasServerAccounts,
+        changePassword,
+        listSessions: () => accountService.listSessions(),
+        revokeSession: (id: string) => accountService.revokeSession(id),
+        createRecoveryCode: () => accountService.createRecoveryCode(),
+        refreshServerStatus,
       }}
     >
       {children}

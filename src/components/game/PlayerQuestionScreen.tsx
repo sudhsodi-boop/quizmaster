@@ -3,6 +3,7 @@ import { GameSession, Participant, PlayerFeedback } from '../../types/game';
 import { gameEngine } from '../../services/gameEngine';
 import { sfx } from '../../services/audio';
 import { Check, ArrowUp, ArrowDown, Send, Bell, Music } from 'lucide-react';
+import { ReactionBar } from '../common/Reactions';
 
 interface PlayerQuestionScreenProps {
   session: GameSession;
@@ -89,8 +90,12 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
     }
   }, [question?.id, session.currentQuestionIndex]);
 
-  // Timer progress bar
+  // Timer progress bar (frozen while the host is still revealing the question)
   useEffect(() => {
+    if (session.optionsVisible === false) {
+      setTimeProgress(1);
+      return;
+    }
     const startTime = session.questionStartTime || Date.now();
     const tick = () => {
       const elapsed = (Date.now() - startTime) / 1000;
@@ -100,7 +105,7 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
     tick();
     const id = setInterval(tick, 100);
     return () => clearInterval(id);
-  }, [session.questionStartTime, duration]);
+  }, [session.questionStartTime, duration, session.optionsVisible]);
 
   // Subscribe to session updates
   useEffect(() => {
@@ -174,6 +179,7 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
   if (!question) return null;
 
   const options = question.options.slice(0, 4);
+  const optionsHidden = session.optionsVisible === false && question.type !== 'BUZZ';
   const sliderCfg = question.sliderConfig || { min: 0, max: 100, step: 1, correctValue: 50, tolerance: 5 };
   const buzzQueue = session.buzzQueue?.[session.currentQuestionIndex] || [];
   const myBuzzIndex = buzzQueue.findIndex((b) => b.playerId === participant.id);
@@ -215,6 +221,11 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
           <span className="text-xs font-black text-purple-200 uppercase tracking-widest">
             Question {session.currentQuestionIndex + 1} of {session.quiz.questions.length}
           </span>
+          {participant.streak >= 2 && (
+            <span className="ml-2 text-[10px] font-black text-amber-300 bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-500/40">
+              🔥 {participant.streak}
+            </span>
+          )}
           {submitted ? (
             <span className="text-xs font-black text-emerald-400 bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-500/40 animate-pulse">
               {headerHint()}
@@ -249,6 +260,22 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
           />
         </div>
       </div>
+
+      {/* HOST IS STILL REVEALING THE QUESTION */}
+      {optionsHidden && (
+        <div className="flex-1 flex flex-col items-center justify-center p-8 gap-4 text-center max-w-md mx-auto w-full">
+          <div className="w-20 h-20 rounded-full bg-white/10 border-2 border-white/25 flex items-center justify-center animate-pulse">
+            <Bell className="w-9 h-9 text-amber-300" />
+          </div>
+          <h2 className="text-xl font-black text-white tracking-tight">Get Ready…</h2>
+          <p className="text-sm font-bold text-purple-200/80 leading-relaxed">
+            The host is reading the question. Answer options will appear on your screen when they are revealed.
+          </p>
+          <span className="text-[11px] font-black uppercase tracking-widest text-purple-300/60">
+            {session.quiz.questions.length} questions in this quiz
+          </span>
+        </div>
+      )}
 
       {/* BUZZ (MUSIC / INSTRUMENTAL RECOGNITION) UI */}
       {question.type === 'BUZZ' && (
@@ -303,7 +330,7 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
       )}
 
       {/* TYPE_ANSWER UI */}
-      {question.type === 'TYPE_ANSWER' && (
+      {!optionsHidden && question.type === 'TYPE_ANSWER' && (
         <div className="flex-1 flex flex-col items-center justify-center p-5 gap-4 max-w-lg mx-auto w-full">
           <input
             type="text"
@@ -331,7 +358,7 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
       )}
 
       {/* SLIDER UI */}
-      {question.type === 'SLIDER' && (
+      {!optionsHidden && question.type === 'SLIDER' && (
         <div className="flex-1 flex flex-col items-center justify-center p-5 gap-6 max-w-lg mx-auto w-full">
           <div className="bg-white/10 border border-white/20 rounded-3xl px-8 py-5 text-center shadow-xl">
             <span className="text-xs font-bold uppercase tracking-widest text-purple-200 block mb-1">
@@ -372,7 +399,7 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
       )}
 
       {/* PUZZLE UI */}
-      {question.type === 'PUZZLE' && (
+      {!optionsHidden && question.type === 'PUZZLE' && (
         <div className="flex-1 flex flex-col justify-between p-4 gap-3 max-w-xl mx-auto w-full overflow-y-auto">
           <div className="space-y-2.5 flex-1 flex flex-col justify-center">
             {puzzleOrder.map((optId, idx) => {
@@ -427,7 +454,8 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
       )}
 
       {/* STANDARD / TRUE_FALSE / MULTI_SELECT / IMAGE_CHOICE / POLL 2x2 CARDS */}
-      {(question.type === 'MULTIPLE_CHOICE' ||
+      {!optionsHidden &&
+        (question.type === 'MULTIPLE_CHOICE' ||
         question.type === 'TRUE_FALSE' ||
         question.type === 'MULTI_SELECT' ||
         question.type === 'IMAGE_CHOICE' ||
@@ -484,6 +512,15 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
               <span>Submit ({selectedOptionIds.length} selected)</span>
             </button>
           )}
+        </div>
+      )}
+
+      {/* Emoji reactions */}
+      {!optionsHidden && (
+        <div className="shrink-0 bg-[#250854]/80 border-t border-purple-800/40">
+          <ReactionBar
+            onReact={(emoji) => gameEngine.sendReaction(session.pin, participant.id, emoji)}
+          />
         </div>
       )}
     </div>

@@ -6,6 +6,18 @@ class SoundEffectsEngine {
   private musicTimer: ReturnType<typeof setInterval> | null = null;
   private activeMusicMode: 'lobby' | 'question' | null = null;
   private musicStep: number = 0;
+  private musicGain: number = 1;
+  private duckTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** Temporarily lower the music bed so a sound effect cuts through. */
+  public duckMusic(durationMs = 320) {
+    this.musicGain = 0.3;
+    if (this.duckTimer) clearTimeout(this.duckTimer);
+    this.duckTimer = setTimeout(() => {
+      this.musicGain = 1;
+      this.duckTimer = null;
+    }, durationMs);
+  }
 
   private getContext(): AudioContext | null {
     if (this.isMuted) return null;
@@ -45,15 +57,17 @@ class SoundEffectsEngine {
     this.stopMusicLoopOnly();
   }
 
-  private playSynthNote(freq: number, duration: number, type: OscillatorType, volume: number) {
+  private playSynthNote(freq: number, duration: number, type: OscillatorType, volume: number, isMusic = false) {
     const ctx = this.getContext();
     if (!ctx) return;
     try {
+      if (!isMusic) this.duckMusic();
+      const effectiveVolume = isMusic ? volume * this.musicGain : volume;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      gain.gain.setValueAtTime(volume, ctx.currentTime);
+      gain.gain.setValueAtTime(effectiveVolume, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -77,9 +91,9 @@ class SoundEffectsEngine {
     this.musicTimer = setInterval(() => {
       if (this.isMuted) return;
       const idx = this.musicStep % bassPattern.length;
-      this.playSynthNote(bassPattern[idx], 0.22, 'triangle', 0.05);
+      this.playSynthNote(bassPattern[idx], 0.22, 'triangle', 0.05, true);
       if (leadPattern[idx] > 0) {
-        this.playSynthNote(leadPattern[idx], 0.14, 'sine', 0.035);
+        this.playSynthNote(leadPattern[idx], 0.14, 'sine', 0.035, true);
       }
       this.musicStep++;
     }, 320);
@@ -97,9 +111,9 @@ class SoundEffectsEngine {
     this.musicTimer = setInterval(() => {
       if (this.isMuted) return;
       const idx = this.musicStep % pulseNotes.length;
-      this.playSynthNote(pulseNotes[idx], 0.16, 'triangle', 0.045);
+      this.playSynthNote(pulseNotes[idx], 0.16, 'triangle', 0.045, true);
       if (idx % 2 === 0) {
-        this.playSynthNote(98.0, 0.18, 'sine', 0.04);
+        this.playSynthNote(98.0, 0.18, 'sine', 0.04, true);
       }
       this.musicStep++;
     }, 240);

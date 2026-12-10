@@ -96,7 +96,7 @@ export const PlayerFeedbackScreen: React.FC<PlayerFeedbackScreenProps> = ({
 
         {/* Points counter */}
         {!feedback.isPoll && feedback.pointsAwarded > 0 && (
-          <div className="text-5xl font-black text-white drop-shadow-lg">
+          <div className="qm-points-pop text-5xl font-black text-white drop-shadow-lg">
             +{displayedPoints} pts
           </div>
         )}

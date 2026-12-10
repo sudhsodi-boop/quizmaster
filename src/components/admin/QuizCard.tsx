@@ -12,9 +12,12 @@ import {
   CheckCircle2,
   AlertTriangle,
   Link2,
-  Download
+  Download,
+  ClipboardCheck,
+  Lock
 } from 'lucide-react';
 import { Modal } from '../common/Modal';
+import { bundleQuizMedia, downloadJsonFile, slugify } from '../../utils/quizBundle';
 
 interface QuizCardProps {
   quiz: Quiz;
@@ -24,6 +27,8 @@ interface QuizCardProps {
   onDelete: (id: string) => void;
   onHost: (quiz: Quiz) => void;
   onAssign?: (quiz: Quiz) => void;
+  onRehearse?: (quiz: Quiz) => void;
+  onStoreMedia?: (quiz: Quiz) => void;
 }
 
 export const QuizCard: React.FC<QuizCardProps> = ({
@@ -34,9 +39,34 @@ export const QuizCard: React.FC<QuizCardProps> = ({
   onDelete,
   onHost,
   onAssign,
+  onRehearse,
+  onStoreMedia,
 }) => {
   const [showMenu, setShowMenu] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [bundling, setBundling] = useState(false);
+
+  const handleDownloadBundle = async () => {
+    setShowMenu(false);
+    setBundling(true);
+    try {
+      const { bundle, skipped, tooLarge } = await bundleQuizMedia(quiz);
+      if (tooLarge) {
+        alert('This quiz with its media is larger than 64 MB and may not import on every server.');
+      }
+      if (skipped.length > 0) {
+        alert(
+          `${skipped.length} media file(s) could not be embedded (cross-origin or offline) and will stay as links:\n` +
+            skipped.slice(0, 5).join('\n')
+        );
+      }
+      downloadJsonFile(`quizmaster-${slugify(quiz.title)}-with-media.json`, bundle);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Could not bundle this quiz.');
+    } finally {
+      setBundling(false);
+    }
+  };
 
   // Total time estimate
   const totalSeconds = quiz.questions.reduce((acc, q) => acc + (q.timeLimit || 20), 0);
@@ -112,6 +142,24 @@ export const QuizCard: React.FC<QuizCardProps> = ({
                   <Eye className="w-3.5 h-3.5 text-slate-500" />
                   <span>Preview</span>
                 </button>
+                {onRehearse && (
+                  <button
+                    onClick={() => { setShowMenu(false); onRehearse(quiz); }}
+                    className="w-full text-left px-3.5 py-1.5 text-xs text-slate-700 hover:bg-slate-100 flex items-center space-x-2 font-medium"
+                  >
+                    <ClipboardCheck className="w-3.5 h-3.5 text-slate-500" />
+                    <span>Rehearse</span>
+                  </button>
+                )}
+                {onStoreMedia && (
+                  <button
+                    onClick={() => { setShowMenu(false); onStoreMedia(quiz); }}
+                    className="w-full text-left px-3.5 py-1.5 text-xs text-slate-700 hover:bg-slate-100 flex items-center space-x-2 font-medium"
+                  >
+                    <Lock className="w-3.5 h-3.5 text-slate-500" />
+                    <span>Store media privately</span>
+                  </button>
+                )}
                 <button
                   onClick={() => {
                     setShowMenu(false);
@@ -127,6 +175,14 @@ export const QuizCard: React.FC<QuizCardProps> = ({
                 >
                   <Download className="w-3.5 h-3.5 text-slate-500" />
                   <span>Download (.json)</span>
+                </button>
+                <button
+                  onClick={handleDownloadBundle}
+                  disabled={bundling}
+                  className="w-full text-left px-3.5 py-1.5 text-xs text-slate-700 hover:bg-slate-100 flex items-center space-x-2 font-medium disabled:opacity-50"
+                >
+                  <Download className="w-3.5 h-3.5 text-slate-500" />
+                  <span>{bundling ? 'Bundling media…' : 'Download with media'}</span>
                 </button>
                 <div className="border-t border-slate-100 my-1" />
                 <button
