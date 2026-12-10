@@ -3,6 +3,8 @@ import { GameSession, Participant } from '../../types/game';
 import { gameEngine } from '../../services/gameEngine';
 import { sfx } from '../../services/audio';
 import { FullBodyKahootCharacter } from '../common/FullBodyKahootCharacter';
+import QRCode from 'qrcode';
+import { copyText } from '../../utils/clipboard';
 import { EndGameControl } from './EndGameControl';
 import { 
   Users, 
@@ -36,6 +38,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
   onOpenConsole,
 }) => {
   const [session, setSession] = useState<GameSession>(initialSession);
+  const [qrCodeUrl, setQrCodeUrl] = useState<string>('');
   const [copiedLink, setCopiedLink] = useState(false);
   const [isMuted, setIsMuted] = useState(sfx.getMuted());
 
@@ -43,6 +46,20 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
   const joinUrl = `${window.location.origin}/?pin=${session.pin}`;
   const maxPlayers = Number(session.maxParticipants) || 0;
   const isFull = maxPlayers > 0 && participants.length >= maxPlayers;
+
+  // Generate QR Code for fast mobile joining
+  useEffect(() => {
+    QRCode.toDataURL(joinUrl, {
+      width: 240,
+      margin: 1.5,
+      color: {
+        dark: '#250854',
+        light: '#ffffff',
+      },
+    })
+      .then((url) => setQrCodeUrl(url))
+      .catch((err) => console.error('Failed to generate QR Code:', err));
+  }, [joinUrl]);
 
   // Subscribe to real-time events for this room
   useEffect(() => {
@@ -85,11 +102,12 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
     gameEngine.kickParticipant(session.pin, playerId);
   };
 
-  // Copy Join Link
+  // Copy Join Link (with a fallback for browsers that block the Clipboard API)
   const handleCopyLink = () => {
-    navigator.clipboard.writeText(joinUrl);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
+    copyText(joinUrl).then(() => {
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    });
   };
 
   const toggleSound = () => {
@@ -254,34 +272,27 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
             </div>
           </div>
 
-          {/* Join link — copy instead of QR */}
-          <div className="w-full md:w-auto md:min-w-[280px] bg-slate-50 p-3.5 rounded-2xl shadow-inner border-2 border-slate-200 shrink-0">
-            <span className="block text-[11px] font-black uppercase tracking-widest text-slate-500 mb-1.5">
-              Join link
-            </span>
-            <div className="flex items-center gap-2">
-              <input
-                readOnly
-                value={joinUrl}
-                onFocus={(e) => e.currentTarget.select()}
-                aria-label="Join link"
-                className="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-[11px] font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-400/40"
+          {/* QR code + Copy link tab */}
+          <div className="bg-slate-50 p-3.5 rounded-2xl shadow-inner border-2 border-slate-200 shrink-0 text-center flex flex-col items-center gap-2">
+            {qrCodeUrl ? (
+              <img
+                src={qrCodeUrl}
+                alt="Scan to Join"
+                className="w-36 h-36 sm:w-44 sm:h-44 rounded-xl object-contain"
               />
-              <button
-                onClick={handleCopyLink}
-                className={`shrink-0 px-3 py-2 rounded-lg text-xs font-black transition flex items-center gap-1.5 ${
-                  copiedLink
-                    ? 'bg-emerald-500 text-white'
-                    : 'bg-[#46178F] hover:bg-purple-800 text-white'
-                }`}
-              >
-                {copiedLink ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                <span>{copiedLink ? 'Copied' : 'Copy link'}</span>
-              </button>
-            </div>
-            <p className="text-[10px] font-bold text-slate-500 mt-1.5">
-              Share this link or the Game PIN above.
-            </p>
+            ) : (
+              <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-xl bg-white border border-slate-200 animate-pulse" />
+            )}
+            <span className="text-[11px] font-black text-slate-700">Scan with camera to join</span>
+            <button
+              onClick={handleCopyLink}
+              className={`w-full px-3 py-2 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5 ${
+                copiedLink ? 'bg-emerald-500 text-white' : 'bg-[#46178F] hover:bg-purple-800 text-white'
+              }`}
+            >
+              {copiedLink ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              <span>{copiedLink ? 'Copied' : 'Copy link'}</span>
+            </button>
           </div>
         </div>
 

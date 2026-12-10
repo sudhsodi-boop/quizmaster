@@ -3,6 +3,7 @@ import { GameSession } from '../../types/game';
 import { gameEngine } from '../../services/gameEngine';
 import { preloadImages, getCacheStats } from '../../services/imageCache';
 import { EndGameControl } from './EndGameControl';
+import { copyText } from '../../utils/clipboard';
 import {
   X,
   Eye,
@@ -74,9 +75,10 @@ export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose, onEn
   }, [question?.imageUrl, nextQuestion?.imageUrl]);
 
   const handleCopyProjector = () => {
-    navigator.clipboard.writeText(projectorUrl).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+    copyText(projectorUrl).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    });
   };
 
   const handleSaveCopy = () => {
