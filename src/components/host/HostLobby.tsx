@@ -144,7 +144,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
           {onOpenConsole && (
             <button
               onClick={onOpenConsole}
-              className="px-3 py-2 sm:py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-black transition flex items-center space-x-1.5 border border-white/20"
+              className="tap-target px-3 py-2 sm:py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-black transition flex items-center space-x-1.5 border border-white/20"
               title="Open private host console"
             >
               <PanelRightOpen className="w-4 h-4" />
@@ -155,7 +155,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
           {/* Projector window */}
           <button
             onClick={() => window.open(`${window.location.origin}/?display=${session.pin}`, '_blank', 'noopener')}
-            className="px-3 py-2 sm:py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-black transition flex items-center space-x-1.5 border border-white/20"
+            className="tap-target px-3 py-2 sm:py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-black transition flex items-center space-x-1.5 border border-white/20"
             title="Open the read-only projector screen"
           >
             <MonitorPlay className="w-4 h-4" />
@@ -169,7 +169,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
               gameEngine.setRevealMode(session.pin, next);
               setSession((prev) => ({ ...prev, revealMode: next, optionsVisible: !next }));
             }}
-            className={`px-3 py-2 sm:py-1.5 rounded-xl text-xs font-black transition flex items-center space-x-1.5 border ${
+            className={`tap-target px-3 py-2 sm:py-1.5 rounded-xl text-xs font-black transition flex items-center space-x-1.5 border ${
               session.revealMode
                 ? 'bg-amber-400 text-slate-900 border-amber-300'
                 : 'bg-white/15 text-white border-white/20 hover:bg-white/25'
@@ -192,7 +192,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
           {/* Lock / Unlock Toggle */}
           <button
             onClick={handleToggleLock}
-            className={`px-3 py-2 sm:py-1.5 rounded-xl text-xs font-black transition flex items-center space-x-1.5 border ${
+            className={`tap-target px-3 py-2 sm:py-1.5 rounded-xl text-xs font-black transition flex items-center space-x-1.5 border ${
               session.isLocked
                 ? 'bg-amber-400 text-slate-900 border-amber-300 shadow-sm'
                 : 'bg-white/15 text-white border-white/20 hover:bg-white/25'
@@ -234,7 +234,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
           {/* Copy Direct Join Link */}
           <button
             onClick={handleCopyLink}
-            className="px-3 py-2 sm:py-1.5 bg-white/15 hover:bg-white/25 text-white border border-white/20 rounded-xl text-xs font-black transition flex items-center space-x-1.5"
+            className="tap-target px-3 py-2 sm:py-1.5 bg-white/15 hover:bg-white/25 text-white border border-white/20 rounded-xl text-xs font-black transition flex items-center space-x-1.5"
           >
             {copiedLink ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-purple-300" />}
             <span>{copiedLink ? 'Copied' : 'Copy link'}</span>

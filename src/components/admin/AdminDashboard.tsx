@@ -561,7 +561,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <button
                 key={cat.name}
                 onClick={() => setActiveCategory(cat.name)}
-                className={`px-4 py-2 sm:py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                className={`tap-target px-4 py-2 sm:py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
                   isActive
                     ? 'bg-slate-900 text-white shadow-xs scale-105'
                     : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200'

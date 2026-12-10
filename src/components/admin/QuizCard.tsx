@@ -219,7 +219,7 @@ export const QuizCard: React.FC<QuizCardProps> = ({
               <button
                 onClick={() => onPreview(quiz)}
                 title="Preview Quiz as Player"
-                className="px-3 py-2 sm:py-1.5 rounded-lg border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center space-x-1.5 transition active:scale-95"
+                className="tap-target px-3 py-2 sm:py-1.5 rounded-lg border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center space-x-1.5 transition active:scale-95"
               >
                 <Eye className="w-3.5 h-3.5 text-slate-500" />
                 <span>Preview</span>
@@ -230,7 +230,7 @@ export const QuizCard: React.FC<QuizCardProps> = ({
                 <button
                   onClick={() => onAssign(quiz)}
                   title="Create Offline / Self-Paced Link"
-                  className="px-2.5 py-2 sm:py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 text-xs font-bold flex items-center space-x-1 transition active:scale-95"
+                  className="tap-target px-2.5 py-2 sm:py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 text-xs font-bold flex items-center space-x-1 transition active:scale-95"
                 >
                   <Link2 className="w-3.5 h-3.5" />
                   <span>Assign</span>
@@ -240,7 +240,7 @@ export const QuizCard: React.FC<QuizCardProps> = ({
               {/* Host Live Button */}
               <button
                 onClick={() => onHost(quiz)}
-                className="px-3 py-2 sm:py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1.5 transition shadow-xs hover:shadow-sm active:scale-95"
+                className="tap-target px-3 py-2 sm:py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1.5 transition shadow-xs hover:shadow-sm active:scale-95"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 <span>Host</span>
@@ -249,7 +249,7 @@ export const QuizCard: React.FC<QuizCardProps> = ({
               {/* Edit Button */}
               <button
                 onClick={() => onEdit(quiz)}
-                className="p-2 sm:p-1.5 rounded-lg border border-slate-200 hover:border-brand-500 hover:text-brand-600 text-slate-600 transition"
+                className="tap-target p-2 sm:p-1.5 rounded-lg border border-slate-200 hover:border-brand-500 hover:text-brand-600 text-slate-600 transition"
                 title="Edit questions and settings"
                 aria-label="Edit quiz"
               >

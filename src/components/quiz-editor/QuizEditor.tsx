@@ -1526,7 +1526,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                     {activeQuestion.imageUrl && (
                       <button
                         onClick={() => updateActiveQuestion({ imageUrl: undefined })}
-                        className="text-xs text-rose-500 hover:text-rose-700 font-semibold"
+                        className="tap-target text-xs text-rose-500 hover:text-rose-700 font-semibold"
                       >
                         Remove
                       </button>
@@ -1579,7 +1579,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                     {activeQuestion.audioUrl && (
                       <button
                         onClick={() => updateActiveQuestion({ audioUrl: undefined })}
-                        className="text-xs text-rose-500 hover:text-rose-700 font-semibold"
+                        className="tap-target text-xs text-rose-500 hover:text-rose-700 font-semibold"
                       >
                         Remove
                       </button>
@@ -1809,7 +1809,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                           type="button"
                           onClick={() => handleToggleCorrect(optIdx)}
                           title={opt.isCorrect ? 'Marked Correct' : 'Click to mark as correct'}
-                          className={`w-9 h-9 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition shrink-0 ${
+                          className={`tap-target w-9 h-9 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition shrink-0 ${
                             opt.isCorrect
                               ? 'bg-emerald-500 text-white shadow-sm ring-2 ring-emerald-200'
                               : 'bg-slate-200 text-slate-400 hover:bg-slate-300'
@@ -1822,7 +1822,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                           <button
                             type="button"
                             onClick={() => handleDeleteOption(optIdx)}
-                            className="text-slate-300 hover:text-rose-500 transition p-2.5 sm:p-1"
+                            className="tap-target text-slate-300 hover:text-rose-500 transition p-2.5 sm:p-1"
                             title="Remove this option"
                           >
                             <Trash2 className="w-3.5 h-3.5" />

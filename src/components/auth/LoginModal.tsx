@@ -82,7 +82,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
       <div className="flex bg-slate-100 p-1 rounded-xl mb-6">
         <button
           onClick={() => { setTab('demo'); setError(null); }}
-          className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
+          className={`tap-target flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
             tab === 'demo' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -90,7 +90,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
         </button>
         <button
           onClick={() => { setTab('login'); setError(null); }}
-          className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
+          className={`tap-target flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
             tab === 'login' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -98,7 +98,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
         </button>
         <button
           onClick={() => { setTab('register'); setError(null); }}
-          className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
+          className={`tap-target flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
             tab === 'register' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -106,7 +106,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
         </button>
         <button
           onClick={() => { setTab('recover'); setError(null); }}
-          className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
+          className={`tap-target flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
             tab === 'recover' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
           }`}
         >
