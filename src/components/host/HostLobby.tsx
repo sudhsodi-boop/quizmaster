@@ -117,7 +117,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#46178F] text-white flex flex-col justify-between select-none font-sans relative overflow-hidden">
+    <div className="min-h-screen bg-[#46178F] text-white flex flex-col justify-between select-none font-sans relative overflow-x-hidden">
       {/* Background ambient lighting */}
       <div className="absolute inset-0 pointer-events-none opacity-20">
         <div className="absolute top-10 left-1/4 w-96 h-96 bg-purple-400 rounded-full blur-[100px]" />
@@ -125,8 +125,8 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
       </div>
 
       {/* TOP HEADER: Kahoot! Brand + Title + Quick Actions */}
-      <header className="px-8 py-3.5 bg-[#381174]/95 border-b border-purple-800/40 flex items-center justify-between shrink-0 z-10 shadow-md">
-        <div className="flex items-center space-x-3">
+      <header className="px-4 sm:px-8 py-2.5 sm:py-3.5 bg-[#381174]/95 border-b border-purple-800/40 flex flex-wrap items-center justify-between gap-2 shrink-0 z-10 shadow-md">
+        <div className="flex items-center space-x-3 min-w-0">
           <span className="text-2xl font-black text-white tracking-tight">
             Quiz<span className="text-amber-400">Master</span>
           </span>
@@ -139,7 +139,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
         </div>
 
         {/* Room Controls */}
-        <div className="flex items-center space-x-3">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {/* Private host console */}
           {onOpenConsole && (
             <button
@@ -254,7 +254,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
       {/* CENTER PRESENTATION STAGE: Kahoot Giant Banner */}
       <main className="flex-1 max-w-6xl w-full mx-auto p-6 sm:p-8 flex flex-col justify-between z-10">
         {/* TOP BANNER: Instruction + Big PIN + QR Code */}
-        <div className="bg-white rounded-3xl shadow-[0_15px_35px_rgba(0,0,0,0.3)] p-6 sm:p-8 border-b-6 border-slate-300 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="bg-white rounded-3xl shadow-[0_15px_35px_rgba(0,0,0,0.3)] p-4 sm:p-6 border-b-6 border-slate-300 flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
           <div className="text-center md:text-left space-y-2 flex-1">
             <span className="text-xs font-black uppercase tracking-widest text-purple-700 bg-purple-100 px-3 py-1 rounded-full border border-purple-200">
               Join at
@@ -278,10 +278,10 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
               <img
                 src={qrCodeUrl}
                 alt="Scan to Join"
-                className="w-36 h-36 sm:w-44 sm:h-44 rounded-xl object-contain"
+                className="w-28 h-28 sm:w-40 sm:h-40 rounded-xl object-contain"
               />
             ) : (
-              <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-xl bg-white border border-slate-200 animate-pulse" />
+              <div className="w-28 h-28 sm:w-40 sm:h-40 rounded-xl bg-white border border-slate-200 animate-pulse" />
             )}
             <span className="text-[11px] font-black text-slate-700">Scan with camera to join</span>
             <button
@@ -297,7 +297,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
         </div>
 
         {/* PARTICIPANTS STAGE */}
-        <div className="my-6 flex-1 flex flex-col min-h-[220px]">
+        <div className="my-4 flex-1 flex flex-col min-h-[150px]">
           <div className="flex items-center justify-between mb-4 px-2">
             <div className="flex items-center space-x-2">
               <Users className="w-5 h-5 text-amber-300" />
@@ -354,7 +354,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
       </main>
 
       {/* BOTTOM FOOTER WITH GIANT START BUTTON */}
-      <footer className="px-8 py-5 bg-[#381174]/95 border-t border-purple-800/40 flex items-center justify-between z-10 shadow-2xl">
+      <footer className="px-4 sm:px-8 py-3 sm:py-4 bg-[#381174]/95 border-t border-purple-800/40 flex flex-wrap items-center justify-between gap-3 z-10 shadow-2xl">
         <div className="flex items-center space-x-2 text-xs font-bold text-purple-200">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
           <span>QuizMaster Engine Active</span>

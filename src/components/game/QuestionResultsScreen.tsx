@@ -107,7 +107,7 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
     results.totalPlayers > 0 ? Math.round((correctCount / results.totalPlayers) * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-[#46178F] text-white flex flex-col justify-between font-sans select-none overflow-hidden">
+    <div className="min-h-screen bg-[#46178F] text-white flex flex-col justify-between font-sans select-none overflow-x-hidden">
       {/* TOP: Question title banner */}
       <div className="px-6 pt-5 pb-2">
         <div className="max-w-4xl mx-auto bg-white text-slate-900 rounded-2xl shadow-xl px-8 py-4 border-b-4 border-slate-300 text-center">
@@ -364,8 +364,8 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
       </div>
 
       {/* BOTTOM FOOTER: Stats and Next Button */}
-      <footer className="px-8 py-4 bg-[#381174]/95 border-t border-purple-800/40 flex items-center justify-between shadow-2xl shrink-0">
-        <div className="flex items-center space-x-3">
+      <footer className="px-4 sm:px-8 py-4 bg-[#381174]/95 border-t border-purple-800/40 flex flex-wrap items-center justify-between gap-3 shadow-2xl shrink-0">
+        <div className="flex flex-wrap items-center gap-3">
           {onOpenConsole && (
             <button
               onClick={onOpenConsole}
@@ -416,7 +416,7 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex flex-wrap items-center justify-end gap-3">
           {onSkipLeaderboard && (
             <button
               onClick={onSkipLeaderboard}

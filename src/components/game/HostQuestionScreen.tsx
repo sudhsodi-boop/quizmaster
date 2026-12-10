@@ -225,7 +225,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
   });
 
   return (
-    <div className="min-h-screen bg-[#46178F] text-white flex flex-col justify-between select-none relative overflow-hidden font-sans">
+    <div className="min-h-screen bg-[#46178F] text-white flex flex-col justify-between select-none relative overflow-x-hidden font-sans">
       {/* Background festive floating shapes */}
       <div className="absolute inset-0 pointer-events-none opacity-10">
         <div className="absolute top-10 left-10 w-40 h-40 bg-pink-500 rounded-full blur-3xl" />
@@ -233,17 +233,17 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
       </div>
 
       {/* TOP BAR */}
-      <header className="px-8 py-3 bg-[#381174]/90 backdrop-blur-md border-b border-purple-800/40 flex items-center justify-between shrink-0 z-10 shadow-md">
-        <div className="flex items-center space-x-3">
-          <span className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-sm font-black tracking-wide text-white uppercase">
+      <header className="px-4 sm:px-8 py-3 bg-[#381174]/90 backdrop-blur-md border-b border-purple-800/40 flex flex-wrap items-center justify-between gap-2 shrink-0 z-10 shadow-md">
+        <div className="flex items-center space-x-3 min-w-0">
+          <span className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+          <span className="text-sm font-black tracking-wide text-white uppercase truncate max-w-[38vw]">
             {session.quizTitle}
           </span>
         </div>
         <div className="px-4 py-1 bg-white/10 rounded-full font-black text-sm tracking-wider text-purple-200 border border-white/20">
           Question {session.currentQuestionIndex + 1} of {session.quiz.questions.length}
         </div>
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {session.revealMode && !optionsVisible && (
             <button
               onClick={() => {

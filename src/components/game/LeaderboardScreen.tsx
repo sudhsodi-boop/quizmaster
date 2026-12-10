@@ -53,7 +53,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
   const top5 = leaderboard.slice(0, 5);
 
   return (
-    <div className="min-h-screen bg-[#46178F] text-white flex flex-col justify-between font-sans select-none overflow-hidden">
+    <div className="min-h-screen bg-[#46178F] text-white flex flex-col justify-between font-sans select-none overflow-x-hidden">
       {/* TOP HEADER */}
       <div className="px-8 pt-6 pb-3 text-center relative">
         <div className="inline-flex items-center space-x-2 px-5 py-1.5 bg-[#381174] rounded-full border border-purple-500/30 text-xs font-black uppercase tracking-widest text-amber-300 mb-2 shadow-md">
@@ -192,7 +192,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
       </div>
 
       {/* FOOTER */}
-      <footer className="px-8 py-5 bg-[#381174]/95 border-t border-purple-800/40 flex items-center justify-between shadow-2xl">
+      <footer className="px-4 sm:px-8 py-4 sm:py-5 bg-[#381174]/95 border-t border-purple-800/40 flex flex-wrap items-center justify-between gap-3 shadow-2xl">
         {onAdjustScore ? (
           <button
             type="button"
@@ -210,7 +210,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
           <div />
         )}
 
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {onOpenConsole && (
             <button
               onClick={onOpenConsole}
