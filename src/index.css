@@ -21,61 +21,78 @@
        same factor as a 280px-wide portrait one. The 13.5px floor keeps the
        smallest label (0.5625rem) at ~7.6px instead of unreadable.
 
-       Touch targets are deliberately excluded: .tap-target and the tab bar
-       keep their 44px minimum in px, so shrinking the UI never makes a
-       control harder to hit. */
+       Touch targets are deliberately excluded: --tap-min and the tab bar keep
+       their minimum in px, so shrinking the UI never makes a control harder
+       to hit. */
     font-size: clamp(13.5px, 3.2vmin + 4px, 16px);
   }
 
   /* Hit areas do not scale.
 
-     Most controls get their height from padding + text, both of which are rem
-     based, so they shrink with the root dial: a 36px button became 30px and a
-     32px icon button became 27px on the smallest screens. A finger does not
-     shrink with the layout, so every interactive control keeps a 32px floor
-     measured in px. Primary controls keep their 44px .tap-target instead. */
-  button,
-  [role='button'],
-  summary,
-  select,
-  a[href] {
-    min-height: 32px;
-    min-width: 32px;
+     Everything else in this file is sized in rem, so the fluid root dial above
+     shrinks it: a 36px button became 30px and a 32px icon button 27px on the
+     smallest screens. A finger does not shrink with the viewport, so the
+     minimum hit area is the one measurement expressed in px — and it is a
+     single token, so the value lives in exactly one place.
+
+     24px is the WCAG 2.5.8 minimum for a pointer. 44px is what Apple's HIG,
+     Material and WCAG 2.5.5 ask of a finger, so the token is replaced wherever
+     the primary input is coarse.
+
+     `min-height` is used rather than `height` because it must never fight a
+     component that already asks for more: it wins over a Tailwind `h-9` (a
+     different property, so `w-9 h-9` becomes 44x44 without touching markup)
+     but loses to a taller natural box. Inline links are unaffected —
+     `min-height` has no effect on an inline box — so prose links keep their
+     natural line height. */
+  :root {
+    --tap-min: 24px;
+  }
+  @media (pointer: coarse) {
+    :root {
+      --tap-min: 44px;
+    }
   }
 
-  /* A finger needs 44px, not 32px.
+  button,
+  [role='button'],
+  [role='tab'],
+  [role='switch'],
+  [role='menuitem'],
+  summary,
+  select,
+  a[href],
+  .tap-target {
+    min-height: var(--tap-min);
+    min-width: var(--tap-min);
+  }
 
-     32px clears WCAG 2.5.8 (24px) but is below the 44px that Apple's HIG,
-     Android's Material guidelines and WCAG 2.5.5 all ask for. On a device
-     whose primary input is a finger the floor is therefore 44px, applied to
-     every control rather than to the handful that remembered to ask for
-     .tap-target.
-
-     `min-height` wins over a Tailwind `h-9` because they are different
-     properties, so an icon button written as `w-9 h-9` becomes 44x44 without
-     touching its markup. Inline links are unaffected — `min-height` has no
-     effect on an inline box — so prose links keep their natural line height. */
+  /* A checkbox, radio or slider is a form control, not a button: on a mouse a
+     16px box is the correct size and growing it would reflow every form. Only
+     a finger needs the floor here, so these are the one group that takes the
+     token under `pointer: coarse` alone. */
   @media (pointer: coarse) {
-    button,
-    [role='button'],
-    [role='tab'],
-    [role='switch'],
-    [role='menuitem'],
-    summary,
-    select,
     input[type='checkbox'],
     input[type='radio'],
-    input[type='range'],
-    a[href] {
-      min-height: 44px;
-      min-width: 44px;
+    input[type='range'] {
+      min-height: var(--tap-min);
+      min-width: var(--tap-min);
     }
   }
 
   body {
     @apply bg-slate-50 text-slate-900 font-sans antialiased selection:bg-brand-500 selection:text-white;
-    /* A stray wide child must never create a sideways-scrolling page. */
-    overflow-x: hidden;
+    /* Deliberately no `overflow-x: hidden` here.
+
+       It was added with the first responsive commit as a guard against a wide
+       child, but a guard on the body clips the symptom instead of the cause:
+       the page stops scrolling and the offending element is simply cut off at
+       the edge. Measured with the guard disabled, the document scroll width
+       equals the viewport at 21 geometries from 280x280 to 1920x1080 on the
+       dashboard, join and login screens, so there is nothing to clip. The one
+       element that does extend past a narrow viewport is the blurred ambient
+       orb on the join screen, and its own `fixed inset-0 overflow-hidden`
+       parent already contains it. */
   }
 
   #root {
@@ -96,14 +113,6 @@
 }
 
 @layer utilities {
-  /* Comfortable minimum touch target on touch devices. */
-  @media (pointer: coarse) {
-    .tap-target {
-      min-height: 44px;
-      min-width: 44px;
-    }
-  }
-
   /* Horizontal chip/filter rows that scroll instead of overflowing. */
   .scroll-row {
     overflow-x: auto;

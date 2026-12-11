@@ -111,7 +111,7 @@ export const QuizCard: React.FC<QuizCardProps> = ({
           <div className="absolute top-3 right-3">
             <button
               onClick={() => setShowMenu(!showMenu)}
-              className="p-2 rounded-lg bg-black/50 hover:bg-black/70 text-white backdrop-blur-xs transition"
+              className="p-1.5 rounded-lg bg-black/50 hover:bg-black/70 text-white backdrop-blur-xs transition"
               aria-label="More quiz actions"
             >
               <MoreVertical className="w-4 h-4" />
@@ -209,12 +209,12 @@ export const QuizCard: React.FC<QuizCardProps> = ({
             </p>
           </div>
 
-          <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap xl:flex-nowrap items-center justify-between gap-y-2">
             <span className="text-[0.6875rem] font-medium text-slate-400">
               Plays: <span className="font-bold text-slate-600">{quiz.playCount || 0}</span>
             </span>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap xl:flex-nowrap items-center gap-2">
               {/* Preview Button */}
               <button
                 onClick={() => onPreview(quiz)}
