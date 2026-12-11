@@ -58,7 +58,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 Quiz<span className="text-brand-600">Master</span>
               </span>
               <div className="hidden sm:flex items-center space-x-1.5 -mt-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400">
                   Live Quiz Engine
                 </span>
                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500" />
@@ -127,10 +127,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="flex items-center space-x-2 p-1.5 pl-2.5 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition"
               >
                 <div className="flex flex-col text-right">
-                  <span className="text-xs font-bold text-slate-800 max-w-[120px] truncate">
+                  <span className="text-xs font-bold text-slate-800 max-w-[7.5rem] truncate">
                     {user.displayName}
                   </span>
-                  <span className="text-[10px] font-semibold text-brand-600 uppercase">
+                  <span className="text-[0.625rem] font-semibold text-brand-600 uppercase">
                     {user.role}
                   </span>
                 </div>
@@ -151,30 +151,30 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200/80 py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
                   <div className="px-4 py-2 border-b border-slate-100">
                     <p className="text-xs font-bold text-slate-800 truncate">{user.displayName}</p>
-                    <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
+                    <p className="text-[0.6875rem] text-slate-500 truncate">{user.email}</p>
                     <div className="mt-1.5 flex items-center space-x-1.5">
                       <span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />
-                      <span className="text-[10px] font-medium text-slate-500">
+                      <span className="text-[0.625rem] font-medium text-slate-500">
                         {isFirebaseActive ? 'Firebase Auth' : 'Local Storage Mode'}
                       </span>
                     </div>
                   </div>
 
                   <div className="p-1">
-                    <p className="px-3 py-1 text-[10px] font-bold uppercase text-slate-400">Switch Demo Role</p>
+                    <p className="px-3 py-1 text-[0.625rem] font-bold uppercase text-slate-400">Switch Demo Role</p>
                     <button
                       onClick={() => { loginAsDemo('admin'); setShowUserDropdown(false); }}
                       className="w-full text-left px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100 rounded-lg flex items-center justify-between"
                     >
                       <span>Admin Mode</span>
-                      <span className="text-[10px] bg-purple-100 text-purple-700 font-semibold px-1.5 py-0.5 rounded">All Access</span>
+                      <span className="text-[0.625rem] bg-purple-100 text-purple-700 font-semibold px-1.5 py-0.5 rounded">All Access</span>
                     </button>
                     <button
                       onClick={() => { loginAsDemo('host'); setShowUserDropdown(false); }}
                       className="w-full text-left px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100 rounded-lg flex items-center justify-between"
                     >
                       <span>Host Mode</span>
-                      <span className="text-[10px] bg-blue-100 text-blue-700 font-semibold px-1.5 py-0.5 rounded">Host Games</span>
+                      <span className="text-[0.625rem] bg-blue-100 text-blue-700 font-semibold px-1.5 py-0.5 rounded">Host Games</span>
                     </button>
                   </div>
 
@@ -221,7 +221,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={() => onNavigate('dashboard')}
             aria-current={currentView === 'dashboard' ? 'page' : undefined}
-            className={`flex flex-col items-center justify-center tabbar-item gap-0.5 py-2 min-h-[52px] text-[10px] font-bold transition ${
+            className={`flex flex-col items-center justify-center tabbar-item gap-0.5 py-2 min-h-[52px] text-[0.625rem] font-bold transition ${
               currentView === 'dashboard' ? 'text-brand-600' : 'text-slate-500'
             }`}
           >
@@ -231,7 +231,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={() => onNavigate('join')}
             aria-current={currentView === 'join' ? 'page' : undefined}
-            className={`flex flex-col items-center justify-center tabbar-item gap-0.5 py-2 min-h-[52px] text-[10px] font-bold transition ${
+            className={`flex flex-col items-center justify-center tabbar-item gap-0.5 py-2 min-h-[52px] text-[0.625rem] font-bold transition ${
               currentView === 'join' ? 'text-emerald-600' : 'text-slate-500'
             }`}
           >
@@ -240,7 +240,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
           <button
             onClick={onCreateNewQuiz}
-            className="flex flex-col items-center justify-center tabbar-item gap-0.5 py-2 min-h-[52px] text-[10px] font-bold text-slate-500"
+            className="flex flex-col items-center justify-center tabbar-item gap-0.5 py-2 min-h-[52px] text-[0.625rem] font-bold text-slate-500"
           >
             <PlusCircle className="w-5 h-5" />
             Create
@@ -248,7 +248,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={toggleSound}
             aria-pressed={!muted}
-            className="flex flex-col items-center justify-center tabbar-item gap-0.5 py-2 min-h-[52px] text-[10px] font-bold text-slate-500"
+            className="flex flex-col items-center justify-center tabbar-item gap-0.5 py-2 min-h-[52px] text-[0.625rem] font-bold text-slate-500"
           >
             {muted ? <VolumeX className="w-5 h-5 text-rose-500" /> : <Volume2 className="w-5 h-5" />}
             Sound

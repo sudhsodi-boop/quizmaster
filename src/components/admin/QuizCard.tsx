@@ -210,7 +210,7 @@ export const QuizCard: React.FC<QuizCardProps> = ({
           </div>
 
           <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] font-medium text-slate-400">
+            <span className="text-[0.6875rem] font-medium text-slate-400">
               Plays: <span className="font-bold text-slate-600">{quiz.playCount || 0}</span>
             </span>
 

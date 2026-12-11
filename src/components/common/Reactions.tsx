@@ -78,7 +78,7 @@ export const ReactionOverlay: React.FC<ReactionOverlayProps> = ({
           style={{ left: `${offsetFor(r.id)}%` }}
         >
           <span className="text-4xl sm:text-5xl drop-shadow-lg">{r.emoji}</span>
-          <span className="text-[10px] font-black text-white/80 bg-black/30 px-1.5 rounded-full mt-0.5 max-w-[90px] truncate">
+          <span className="text-[0.625rem] font-black text-white/80 bg-black/30 px-1.5 rounded-full mt-0.5 max-w-[5.625rem] truncate">
             {r.nickname}
           </span>
         </div>

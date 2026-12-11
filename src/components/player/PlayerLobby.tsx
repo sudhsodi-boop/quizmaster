@@ -152,7 +152,7 @@ export const PlayerLobby: React.FC<PlayerLobbyProps> = ({
           <LogOut className="w-3.5 h-3.5" />
           <span>Leave game</span>
         </button>
-        <span className="text-[11px] font-bold text-slate-400/70">PIN: {pin}</span>
+        <span className="text-[0.6875rem] font-bold text-slate-400/70">PIN: {pin}</span>
       </footer>
 
       {/* Character Customizer Modal */}

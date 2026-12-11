@@ -179,7 +179,7 @@ export const RehearsalModal: React.FC<RehearsalModalProps> = ({ quiz, isOpen, on
             <h2 className="text-white font-black text-sm sm:text-base truncate">
               Rehearsal — {quiz.title}
             </h2>
-            <p className="text-[11px] font-bold text-slate-400">
+            <p className="text-[0.6875rem] font-bold text-slate-400">
               {questions.length} questions · {errorCount} error{errorCount === 1 ? '' : 's'} ·{' '}
               {warningCount} warning{warningCount === 1 ? '' : 's'}
             </p>
@@ -242,7 +242,7 @@ export const RehearsalModal: React.FC<RehearsalModalProps> = ({ quiz, isOpen, on
               <>
                 <div className="bg-white rounded-2xl p-5 shadow-xl border-b-4 border-slate-300">
                   <div className="flex items-center justify-between gap-3 mb-2">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                    <span className="text-[0.625rem] font-black uppercase tracking-widest text-slate-400">
                       {question.type.replace(/_/g, ' ')}
                       {question.round ? ` · ${question.round}` : ''}
                     </span>
@@ -276,7 +276,7 @@ export const RehearsalModal: React.FC<RehearsalModalProps> = ({ quiz, isOpen, on
                         revealed && !opt.isCorrect ? 'opacity-50' : ''
                       }`}
                     >
-                      <span className="w-6 h-6 rounded-md bg-black/25 flex items-center justify-center text-[11px] font-mono shrink-0">
+                      <span className="w-6 h-6 rounded-md bg-black/25 flex items-center justify-center text-[0.6875rem] font-mono shrink-0">
                         {String.fromCharCode(65 + i)}
                       </span>
                       <span className="leading-snug">{opt.text || <em className="opacity-70">(empty)</em>}</span>
@@ -343,22 +343,22 @@ export const RehearsalModal: React.FC<RehearsalModalProps> = ({ quiz, isOpen, on
         </div>
 
         {/* Simulated phone */}
-        <div className="shrink-0 lg:w-[360px] bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-700 p-4 flex flex-col items-center gap-3 overflow-y-auto">
-          <div className="flex items-center gap-2 text-slate-400 text-[11px] font-black uppercase tracking-widest">
+        <div className="shrink-0 lg:w-[22.5rem] bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-700 p-4 flex flex-col items-center gap-3 overflow-y-auto">
+          <div className="flex items-center gap-2 text-slate-400 text-[0.6875rem] font-black uppercase tracking-widest">
             <Smartphone className="w-4 h-4" /> Player preview
           </div>
-          <div className="w-full max-w-[300px] rounded-[2rem] border-4 border-slate-700 bg-[#381174] shadow-2xl overflow-hidden">
+          <div className="w-full max-w-[18.75rem] rounded-[2rem] border-4 border-slate-700 bg-[#381174] shadow-2xl overflow-hidden">
             <div className="h-5 bg-slate-800 flex items-center justify-center">
               <div className="w-16 h-1.5 rounded-full bg-slate-600" />
             </div>
-            <div className="p-3 min-h-[380px] flex flex-col gap-2">
-              <div className="flex items-center justify-between text-[9px] font-black text-purple-200 uppercase tracking-widest">
+            <div className="p-3 min-h-[23.75rem] flex flex-col gap-2">
+              <div className="flex items-center justify-between text-[0.5625rem] font-black text-purple-200 uppercase tracking-widest">
                 <span>
                   Q{index + 1}/{Math.max(questions.length, 1)}
                 </span>
                 <span className={secondsLeft <= 5 ? 'text-rose-400' : 'text-amber-300'}>{secondsLeft}s</span>
               </div>
-              <div className="bg-white rounded-lg px-2.5 py-2 text-slate-900 text-[11px] font-black leading-snug line-clamp-3">
+              <div className="bg-white rounded-lg px-2.5 py-2 text-slate-900 text-[0.6875rem] font-black leading-snug line-clamp-3">
                 {question?.title || '(empty question)'}
               </div>
               <div className="flex-1 grid grid-cols-2 gap-1.5 content-start">
@@ -370,7 +370,7 @@ export const RehearsalModal: React.FC<RehearsalModalProps> = ({ quiz, isOpen, on
                     <button
                       key={opt.id}
                       onClick={() => toggleOption(opt.id)}
-                      className={`rounded-lg p-2 text-white text-[10px] font-black leading-tight min-h-[52px] transition ${
+                      className={`rounded-lg p-2 text-white text-[0.625rem] font-black leading-tight min-h-[52px] transition ${
                         OPTION_COLORS[i % OPTION_COLORS.length]
                       } ${isSel ? 'ring-2 ring-white brightness-110' : ''} ${
                         showCorrect ? 'ring-4 ring-emerald-300' : ''
@@ -381,7 +381,7 @@ export const RehearsalModal: React.FC<RehearsalModalProps> = ({ quiz, isOpen, on
                   );
                 })}
               </div>
-              <div className="text-center text-[10px] font-black text-purple-200">
+              <div className="text-center text-[0.625rem] font-black text-purple-200">
                 {revealed
                   ? isSelectedCorrect
                     ? 'Correct!'
@@ -394,14 +394,14 @@ export const RehearsalModal: React.FC<RehearsalModalProps> = ({ quiz, isOpen, on
               </div>
             </div>
           </div>
-          <div className="w-full max-w-[300px] flex items-center justify-center gap-2 text-[10px] font-bold text-slate-500">
+          <div className="w-full max-w-[18.75rem] flex items-center justify-center gap-2 text-[0.625rem] font-bold text-slate-500">
             <MonitorPlay className="w-3.5 h-3.5" /> Simulated player — nothing is saved
           </div>
         </div>
 
         {/* Preflight panel */}
         {showPreflight && (
-          <div className="shrink-0 lg:w-[320px] bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-700 p-4 overflow-y-auto">
+          <div className="shrink-0 lg:w-[20rem] bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-700 p-4 overflow-y-auto">
             <h3 className="text-white font-black text-xs uppercase tracking-widest mb-3 flex items-center gap-2">
               <ClipboardCheck className="w-4 h-4 text-amber-300" /> Preflight checklist
             </h3>
@@ -415,7 +415,7 @@ export const RehearsalModal: React.FC<RehearsalModalProps> = ({ quiz, isOpen, on
                 {issues.map((issue, i) => (
                   <li
                     key={i}
-                    className={`rounded-xl p-2.5 text-[11px] font-bold flex items-start gap-2 border ${
+                    className={`rounded-xl p-2.5 text-[0.6875rem] font-bold flex items-start gap-2 border ${
                       issue.level === 'error'
                         ? 'bg-rose-500/10 border-rose-400/30 text-rose-200'
                         : 'bg-amber-500/10 border-amber-400/30 text-amber-200'

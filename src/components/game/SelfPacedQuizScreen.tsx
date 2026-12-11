@@ -317,7 +317,7 @@ export const SelfPacedQuizScreen: React.FC<SelfPacedQuizScreenProps> = ({ challe
               <Clock className="w-7 h-7" />
             </div>
             <div>
-              <span className="text-[11px] font-black uppercase tracking-widest text-rose-700 bg-rose-100 px-3 py-1 rounded-full">
+              <span className="text-[0.6875rem] font-black uppercase tracking-widest text-rose-700 bg-rose-100 px-3 py-1 rounded-full">
                 Challenge Expired
               </span>
               <h1 className="text-2xl font-black text-slate-900 mt-2">{challenge.quizTitle}</h1>
@@ -349,7 +349,7 @@ export const SelfPacedQuizScreen: React.FC<SelfPacedQuizScreenProps> = ({ challe
       <div className="fixed inset-0 bg-[#46178F] text-white flex flex-col items-center justify-center p-6 select-none overflow-y-auto">
         <div className="w-full max-w-md bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border-b-4 border-slate-300 text-center space-y-5">
           <div>
-            <span className="text-[11px] font-black uppercase tracking-widest text-purple-700 bg-purple-100 px-3 py-1 rounded-full">
+            <span className="text-[0.6875rem] font-black uppercase tracking-widest text-purple-700 bg-purple-100 px-3 py-1 rounded-full">
               Self-Paced Quiz
             </span>
             <h1 className="text-2xl font-black text-slate-900 mt-2">{challenge.quizTitle}</h1>
@@ -357,7 +357,7 @@ export const SelfPacedQuizScreen: React.FC<SelfPacedQuizScreenProps> = ({ challe
               {questions.length} questions • Play at your own pace
             </p>
             {challenge.expiresAt && (
-              <p className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl mt-2 inline-flex items-center space-x-1">
+              <p className="text-[0.6875rem] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl mt-2 inline-flex items-center space-x-1">
                 <Clock className="w-3.5 h-3.5 shrink-0" />
                 <span>Expires: {new Date(challenge.expiresAt).toLocaleString()}</span>
               </p>
@@ -440,7 +440,7 @@ export const SelfPacedQuizScreen: React.FC<SelfPacedQuizScreenProps> = ({ challe
                 Question {qIndex + 1} / {questions.length}
               </span>
               {currentQ.round && (
-                <span className="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">
+                <span className="text-[0.6875rem] font-black px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">
                   {currentQ.round}
                 </span>
               )}

@@ -283,7 +283,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
             ) : (
               <div className="w-28 h-28 sm:w-40 sm:h-40 rounded-xl bg-white border border-slate-200 animate-pulse" />
             )}
-            <span className="text-[11px] font-black text-slate-700">Scan with camera to join</span>
+            <span className="text-[0.6875rem] font-black text-slate-700">Scan with camera to join</span>
             <button
               onClick={handleCopyLink}
               className={`w-full px-3 py-2 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5 ${
@@ -297,7 +297,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
         </div>
 
         {/* PARTICIPANTS STAGE */}
-        <div className="my-3 sm:my-4 flex-1 flex flex-col min-h-[110px] sm:min-h-[150px]">
+        <div className="my-3 sm:my-4 flex-1 flex flex-col min-h-[6.875rem] sm:min-h-[9.375rem]">
           <div className="flex items-center justify-between mb-4 px-2">
             <div className="flex items-center space-x-2">
               <Users className="w-5 h-5 text-amber-300" />
@@ -305,7 +305,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
                 Players ({participants.length}{maxPlayers > 0 ? ` / ${maxPlayers}` : ''})
               </h3>
               {isFull && (
-                <span className="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[0.625rem] font-black uppercase tracking-wider">
                   Full
                 </span>
               )}
@@ -320,14 +320,14 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
 
           {/* Player Cards */}
           {participants.length > 0 ? (
-            <div className="flex-1 flex flex-wrap gap-3.5 content-start overflow-y-auto max-h-[300px] p-1">
+            <div className="flex-1 flex flex-wrap gap-3.5 content-start overflow-y-auto max-h-[18.75rem] p-1">
               {participants.map((p) => (
                 <div
                   key={p.id}
                   className="bg-white text-slate-900 rounded-2xl px-4 py-2 flex items-center space-x-3 shadow-lg border-b-4 border-slate-300 group transition-all duration-200 animate-in zoom-in-95 hover:scale-105"
                 >
                   <FullBodyKahootCharacter avatarKey={p.avatar} size="sm" animate={true} />
-                  <span className="text-base font-black tracking-tight max-w-[150px] truncate">
+                  <span className="text-base font-black tracking-tight max-w-[9.375rem] truncate">
                     {p.nickname}
                   </span>
                   <button

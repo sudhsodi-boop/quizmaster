@@ -768,13 +768,13 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                 className="text-base sm:text-lg font-extrabold text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-brand-500 focus:outline-none w-full px-1 py-0.5 transition"
               />
               {isDirty && (
-                <span className="shrink-0 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                <span className="shrink-0 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[0.625rem] font-bold">
                   Unsaved
                 </span>
               )}
               {draftSync !== 'idle' && (
                 <span
-                  className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  className={`shrink-0 px-2 py-0.5 rounded-full text-[0.625rem] font-bold ${
                     draftSync === 'saved'
                       ? 'bg-emerald-100 text-emerald-700'
                       : draftSync === 'saving'
@@ -911,7 +911,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
         <div className="bg-rose-50 border-b border-rose-200 px-6 py-3">
           <div className="max-w-5xl mx-auto flex flex-wrap items-center gap-3">
             <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
-            <p className="text-xs font-bold text-rose-800 flex-1 min-w-[220px]">
+            <p className="text-xs font-bold text-rose-800 flex-1 min-w-[13.75rem]">
               This quiz was also changed in another tab ({new Date(draftConflict.summary.savedAt).toLocaleString()}).
               Choose which version to keep.
             </p>
@@ -1012,7 +1012,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSetAllQuestionsTime(activeQuestion?.timeLimit || 20)}
-                  className="text-[11px] font-bold text-brand-600 hover:text-brand-800"
+                  className="text-[0.6875rem] font-bold text-brand-600 hover:text-brand-800"
                 >
                   Same time everywhere ({activeQuestion?.timeLimit || 20}s)
                 </button>
@@ -1068,7 +1068,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                 <button
                   type="button"
                   onClick={handleAddRound}
-                  className="px-2 py-1 tap-target rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 text-[11px] font-bold transition"
+                  className="px-2 py-1 tap-target rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 text-[0.6875rem] font-bold transition"
                   title="Add a new Round"
                 >
                   + Round
@@ -1091,7 +1091,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                 setOrganizeRounds((o) => !o);
                 setSelectedQuestionIds([]);
               }}
-              className={`w-full py-1.5 tap-target px-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center space-x-1.5 border transition ${
+              className={`w-full py-1.5 tap-target px-2.5 rounded-xl text-[0.6875rem] font-bold flex items-center justify-center space-x-1.5 border transition ${
                 organizeRounds
                   ? 'bg-purple-600 text-white border-purple-600'
                   : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200'
@@ -1103,7 +1103,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
 
             {organizeRounds && (
               <div className="p-2.5 rounded-xl bg-purple-50 border border-purple-200 space-y-2">
-                <p className="text-[11px] font-bold text-purple-800">
+                <p className="text-[0.6875rem] font-bold text-purple-800">
                   Selected: {selectedQuestionIds.length} question{selectedQuestionIds.length !== 1 ? 's' : ''}
                 </p>
                 <select
@@ -1157,11 +1157,11 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                           : ''
                       }`}
                     >
-                      <span className="text-[10px] font-black uppercase tracking-wider text-purple-700">
+                      <span className="text-[0.625rem] font-black uppercase tracking-wider text-purple-700">
                         {qRound}
                       </span>
                       {drag?.moved && drag.overRound === qRound && drag.overIndex == null && (
-                        <span className="text-[9px] font-black text-purple-600">Drop to move here</span>
+                        <span className="text-[0.5625rem] font-black text-purple-600">Drop to move here</span>
                       )}
                     </div>
                   )}
@@ -1229,7 +1229,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                         </span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 uppercase">
+                        <span className="text-[0.625rem] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 uppercase">
                           {q.type.replace('_', ' ')}
                         </span>
                       </div>
@@ -1239,7 +1239,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                       {q.title || 'Untitled question...'}
                     </p>
 
-                    <div className="mt-2 flex items-center space-x-3 text-[10px] text-slate-400">
+                    <div className="mt-2 flex items-center space-x-3 text-[0.625rem] text-slate-400">
                       <span className="flex items-center space-x-1">
                         <Clock className="w-3 h-3" />
                         <span>{q.timeLimit}s</span>
@@ -1326,8 +1326,8 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                       : 'border-slate-200 bg-white hover:border-purple-300'
                   }`}
                 >
-                  <div className="text-[10px] font-black text-slate-400">#{i + 1}</div>
-                  <div className="text-[9px] font-bold text-slate-600 truncate">{q.type.replace('_', ' ')}</div>
+                  <div className="text-[0.625rem] font-black text-slate-400">#{i + 1}</div>
+                  <div className="text-[0.5625rem] font-bold text-slate-600 truncate">{q.type.replace('_', ' ')}</div>
                   <div className="mt-0.5 h-1 rounded-full bg-slate-200 overflow-hidden">
                     <div className="h-full bg-purple-400" style={{ width: `${Math.min(100, (q.title.length / 40) * 100)}%` }} />
                   </div>
@@ -1338,7 +1338,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
             {/* Active Round Header Bar */}
             <div className="bg-purple-50/90 border border-purple-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center space-x-2">
-                <span className="text-[11px] font-black uppercase tracking-wider text-purple-700">
+                <span className="text-[0.6875rem] font-black uppercase tracking-wider text-purple-700">
                   Round:
                 </span>
                 <input
@@ -1351,7 +1351,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <label className="text-[11px] font-bold text-purple-800">
+                <label className="text-[0.6875rem] font-bold text-purple-800">
                   Time for round:
                 </label>
                 <select
@@ -1368,7 +1368,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSetAllQuestionsTime(activeQuestion.timeLimit)}
-                  className="px-2.5 py-1 tap-target rounded-lg bg-white hover:bg-purple-100 border border-purple-200 text-[11px] font-bold text-purple-800 transition"
+                  className="px-2.5 py-1 tap-target rounded-lg bg-white hover:bg-purple-100 border border-purple-200 text-[0.6875rem] font-bold text-purple-800 transition"
                 >
                   Use in all rounds
                 </button>
@@ -1377,7 +1377,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                   <button
                     type="button"
                     onClick={() => handleRemoveRound(activeRoundName)}
-                    className="px-2.5 py-1 tap-target rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-50 transition"
+                    className="px-2.5 py-1 tap-target rounded-lg text-[0.6875rem] font-bold text-rose-600 hover:bg-rose-50 transition"
                   >
                     Remove round
                   </button>
@@ -1419,7 +1419,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center justify-between">
                   <span>Question Prompt</span>
-                  <span className="text-[11px] text-slate-400 font-normal">
+                  <span className="text-[0.6875rem] text-slate-400 font-normal">
                     {activeQuestion.title.length}/120 characters
                   </span>
                 </label>
@@ -1746,13 +1746,13 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
                         Answer choices · one per line (2–6)
                       </label>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] font-bold text-slate-500">Correct:</span>
+                        <span className="text-[0.6875rem] font-bold text-slate-500">Correct:</span>
                         {activeQuestion.options.map((opt, idx) => (
                           <button
                             key={opt.id}
                             type="button"
                             onClick={() => handleToggleCorrect(idx)}
-                            className={`px-2 py-0.5 tap-target rounded-lg text-[11px] font-bold border transition ${
+                            className={`px-2 py-0.5 tap-target rounded-lg text-[0.6875rem] font-bold border transition ${
                               opt.isCorrect
                                 ? 'bg-emerald-500 text-white border-emerald-600'
                                 : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
@@ -1938,8 +1938,8 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
           className="fixed z-[100] pointer-events-none"
           style={{ left: drag.x + 14, top: drag.y + 10 }}
         >
-          <div className="bg-white border-2 border-purple-500 rounded-xl shadow-2xl px-3 py-2 max-w-[230px] rotate-2">
-            <div className="text-[10px] font-black text-purple-600 uppercase tracking-wider">
+          <div className="bg-white border-2 border-purple-500 rounded-xl shadow-2xl px-3 py-2 max-w-[14.375rem] rotate-2">
+            <div className="text-[0.625rem] font-black text-purple-600 uppercase tracking-wider">
               #{drag.fromIndex + 1} · {quiz.questions[drag.fromIndex].type.replace('_', ' ')}
             </div>
             <div className="text-xs font-bold text-slate-800 line-clamp-2">

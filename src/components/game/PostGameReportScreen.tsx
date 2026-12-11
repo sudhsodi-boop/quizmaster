@@ -112,7 +112,7 @@ export const PostGameReportScreen: React.FC<PostGameReportScreenProps> = ({
             <span className="text-3xl sm:text-4xl font-black text-emerald-400 font-mono mt-1">
               {report.overallAccuracyPct}%
             </span>
-            <span className="text-[11px] text-slate-500 mt-1">Across all graded rounds</span>
+            <span className="text-[0.6875rem] text-slate-500 mt-1">Across all graded rounds</span>
           </div>
 
           <div className="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 flex flex-col">
@@ -120,7 +120,7 @@ export const PostGameReportScreen: React.FC<PostGameReportScreenProps> = ({
             <span className="text-3xl sm:text-4xl font-black text-amber-300 font-mono mt-1">
               {report.totalPlayers}
             </span>
-            <span className="text-[11px] text-slate-500 mt-1">
+            <span className="text-[0.6875rem] text-slate-500 mt-1">
               {report.dnfCount > 0 ? `${report.dnfCount} incomplete (DNF)` : '100% completion'}
             </span>
           </div>
@@ -130,7 +130,7 @@ export const PostGameReportScreen: React.FC<PostGameReportScreenProps> = ({
             <span className="text-2xl sm:text-3xl font-black text-rose-400 font-mono mt-1 truncate">
               {report.toughestQuestion ? `Q${report.toughestQuestion.index + 1}` : 'N/A'}
             </span>
-            <span className="text-[11px] text-slate-500 mt-1 truncate">
+            <span className="text-[0.6875rem] text-slate-500 mt-1 truncate">
               {report.toughestQuestion ? `${report.toughestQuestion.accuracyPct}% accuracy` : 'None'}
             </span>
           </div>
@@ -140,7 +140,7 @@ export const PostGameReportScreen: React.FC<PostGameReportScreenProps> = ({
             <span className="text-3xl sm:text-4xl font-black text-purple-300 font-mono mt-1">
               {report.needHelpPlayers.length}
             </span>
-            <span className="text-[11px] text-slate-500 mt-1">Players needing review</span>
+            <span className="text-[0.6875rem] text-slate-500 mt-1">Players needing review</span>
           </div>
         </div>
 
@@ -196,7 +196,7 @@ export const PostGameReportScreen: React.FC<PostGameReportScreenProps> = ({
                   </span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-white truncate">{q.title}</p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[0.6875rem] text-slate-400">
                       Type: <span className="uppercase text-slate-300">{q.type.replace('_', ' ')}</span> • Avg Time:{' '}
                       {(q.avgTimeMs / 1000).toFixed(1)}s
                     </p>
@@ -241,7 +241,7 @@ export const PostGameReportScreen: React.FC<PostGameReportScreenProps> = ({
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-700">
+              <thead className="text-[0.6875rem] uppercase tracking-wider text-slate-400 border-b border-slate-700">
                 <tr>
                   <th className="py-2.5 px-1.5 sm:px-3">Rank</th>
                   <th className="py-2.5 px-1.5 sm:px-3">Player</th>

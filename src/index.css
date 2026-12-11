@@ -7,6 +7,40 @@
     /* Stop iOS from inflating text in landscape. */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+
+    /* Fluid UI scale.
+
+       Every Tailwind size — text, padding, gaps, icons, panels, the character
+       art — is expressed in rem, so the root font size is a single dial for
+       the whole interface. It stays at 16px wherever the viewport is roomy
+       and contracts smoothly on cramped ones (narrow Fold cover screens and
+       short landscape phones), so the layout shrinks to fit instead of
+       overflowing or needing a scroll.
+
+       vmin is used rather than vw so a 653x280 landscape phone shrinks by the
+       same factor as a 280px-wide portrait one. The 13.5px floor keeps the
+       smallest label (0.5625rem) at ~7.6px instead of unreadable.
+
+       Touch targets are deliberately excluded: .tap-target and the tab bar
+       keep their 44px minimum in px, so shrinking the UI never makes a
+       control harder to hit. */
+    font-size: clamp(13.5px, 3.2vmin + 4px, 16px);
+  }
+
+  /* Hit areas do not scale.
+
+     Most controls get their height from padding + text, both of which are rem
+     based, so they shrink with the root dial: a 36px button became 30px and a
+     32px icon button became 27px on the smallest screens. A finger does not
+     shrink with the layout, so every interactive control keeps a 32px floor
+     measured in px. Primary controls keep their 44px .tap-target instead. */
+  button,
+  [role='button'],
+  summary,
+  select,
+  a[href] {
+    min-height: 32px;
+    min-width: 32px;
   }
 
   body {

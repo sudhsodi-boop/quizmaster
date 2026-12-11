@@ -222,7 +222,7 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
             Question {session.currentQuestionIndex + 1} of {session.quiz.questions.length}
           </span>
           {participant.streak >= 2 && (
-            <span className="ml-2 text-[10px] font-black text-amber-300 bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-500/40">
+            <span className="ml-2 text-[0.625rem] font-black text-amber-300 bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-500/40">
               🔥 {participant.streak}
             </span>
           )}
@@ -271,7 +271,7 @@ export const PlayerQuestionScreen: React.FC<PlayerQuestionScreenProps> = ({
           <p className="text-sm font-bold text-purple-200/80 leading-relaxed">
             The host is reading the question. Answer options will appear on your screen when they are revealed.
           </p>
-          <span className="text-[11px] font-black uppercase tracking-widest text-purple-300/60">
+          <span className="text-[0.6875rem] font-black uppercase tracking-widest text-purple-300/60">
             {session.quiz.questions.length} questions in this quiz
           </span>
         </div>

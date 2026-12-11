@@ -65,11 +65,13 @@ export const FullBodyKahootCharacter: React.FC<{
 }> = ({ avatarKey, size = 'md', className = '', animate = true, pose = 'idle' }) => {
   const config = parseFullBodyAvatar(avatarKey);
 
+  // Sized in rem so the character scales with the fluid root font size, like
+  // every other panel and control. (75/110/160/220px at a 16px root.)
   const dimensions = {
-    sm: { width: 75, height: 75 },
-    md: { width: 110, height: 110 },
-    lg: { width: 160, height: 160 },
-    xl: { width: 220, height: 220 },
+    sm: { width: '4.6875rem', height: '4.6875rem' },
+    md: { width: '6.875rem', height: '6.875rem' },
+    lg: { width: '10rem', height: '10rem' },
+    xl: { width: '13.75rem', height: '13.75rem' },
   }[size];
 
   // Motion class mappings according to pose

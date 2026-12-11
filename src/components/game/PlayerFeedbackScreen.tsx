@@ -116,7 +116,7 @@ export const PlayerFeedbackScreen: React.FC<PlayerFeedbackScreenProps> = ({
         {/* Learning Explanation Note */}
         {question?.explanation && (
           <div className="w-full bg-black/25 border border-white/20 rounded-2xl px-4 py-3 text-center mt-2">
-            <p className="text-[11px] font-black uppercase tracking-wider text-white/70 mb-1">
+            <p className="text-[0.6875rem] font-black uppercase tracking-wider text-white/70 mb-1">
               Did you know?
             </p>
             <p className="text-sm font-bold text-white leading-snug">

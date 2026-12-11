@@ -114,7 +114,7 @@ export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose, onEn
         <header className="flex items-center justify-between px-5 py-4 border-b border-purple-700/40 shrink-0">
           <div>
             <h2 className="text-lg font-black text-white">Host Console</h2>
-            <p className="text-[11px] font-bold text-purple-300">Private — not shown on the projector</p>
+            <p className="text-[0.6875rem] font-bold text-purple-300">Private — not shown on the projector</p>
           </div>
           <button
             onClick={onClose}
@@ -129,18 +129,18 @@ export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose, onEn
           {/* Connection status */}
           <section className="grid grid-cols-2 gap-2">
             <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2">
-              <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-purple-300">
+              <div className="flex items-center gap-1.5 text-[0.625rem] font-black uppercase tracking-wider text-purple-300">
                 <Users className="w-3.5 h-3.5" /> Players
               </div>
               <div className="text-2xl font-black text-white">{participants.length}</div>
-              <div className="text-[10px] font-bold text-purple-300">{connectedCount} connected</div>
+              <div className="text-[0.625rem] font-bold text-purple-300">{connectedCount} connected</div>
             </div>
             <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2">
-              <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-purple-300">
+              <div className="flex items-center gap-1.5 text-[0.625rem] font-black uppercase tracking-wider text-purple-300">
                 {session.connectionCounts?.total ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />} Live sockets
               </div>
               <div className="text-2xl font-black text-white">{session.connectionCounts?.total ?? 0}</div>
-              <div className="text-[10px] font-bold text-purple-300">
+              <div className="text-[0.625rem] font-bold text-purple-300">
                 {session.connectionCounts?.displays ?? 0} projector • {session.connectionCounts?.hosts ?? 0} host
               </div>
             </div>
@@ -148,7 +148,7 @@ export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose, onEn
 
           {/* Projector controls */}
           <section className="space-y-2">
-            <h3 className="text-[11px] font-black uppercase tracking-widest text-purple-300 flex items-center gap-1.5">
+            <h3 className="text-[0.6875rem] font-black uppercase tracking-widest text-purple-300 flex items-center gap-1.5">
               <Maximize2 className="w-3.5 h-3.5" /> Projector
             </h3>
             <div className="flex gap-2">
@@ -193,7 +193,7 @@ export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose, onEn
 
           {/* Music */}
           <section className="space-y-2">
-            <h3 className="text-[11px] font-black uppercase tracking-widest text-purple-300 flex items-center gap-1.5">
+            <h3 className="text-[0.6875rem] font-black uppercase tracking-widest text-purple-300 flex items-center gap-1.5">
               <Music className="w-3.5 h-3.5" /> Projector music
             </h3>
             <div className="flex items-center gap-2">
@@ -230,18 +230,18 @@ export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose, onEn
                   }}
                   className="w-full accent-amber-400"
                 />
-                <span className="text-[10px] font-black text-purple-200 w-8 text-right">{Math.round(volume * 100)}%</span>
+                <span className="text-[0.625rem] font-black text-purple-200 w-8 text-right">{Math.round(volume * 100)}%</span>
               </div>
             </div>
             {!session.quiz.backgroundMusicUrl && (
-              <p className="text-[10px] font-bold text-purple-400">No background track set for this quiz.</p>
+              <p className="text-[0.625rem] font-bold text-purple-400">No background track set for this quiz.</p>
             )}
           </section>
 
           {/* Buzz controls */}
           {question?.type === 'BUZZ' && (
             <section className="space-y-2">
-              <h3 className="text-[11px] font-black uppercase tracking-widest text-purple-300 flex items-center gap-1.5">
+              <h3 className="text-[0.6875rem] font-black uppercase tracking-widest text-purple-300 flex items-center gap-1.5">
                 <BellOff className="w-3.5 h-3.5" /> Buzz round
               </h3>
               <div className="flex gap-2">
@@ -258,7 +258,7 @@ export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose, onEn
                   <Flag className="w-4 h-4" /> No winner
                 </button>
               </div>
-              <p className="text-[10px] font-bold text-purple-400">
+              <p className="text-[0.625rem] font-bold text-purple-400">
                 Wrong-answer penalty: {question.buzzPenalty ?? 0}% of the question's points.
               </p>
             </section>
@@ -266,7 +266,7 @@ export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose, onEn
 
           {/* Host notes */}
           <section className="space-y-2">
-            <h3 className="text-[11px] font-black uppercase tracking-widest text-purple-300 flex items-center gap-1.5">
+            <h3 className="text-[0.6875rem] font-black uppercase tracking-widest text-purple-300 flex items-center gap-1.5">
               <StickyNote className="w-3.5 h-3.5" /> Host notes
             </h3>
             <div className="bg-amber-400/10 border border-amber-300/30 rounded-xl px-3 py-2.5 text-xs font-bold text-amber-100 whitespace-pre-wrap min-h-[44px]">
@@ -274,7 +274,7 @@ export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose, onEn
             </div>
             {question?.explanation && (
               <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs font-bold text-purple-100">
-                <span className="block text-[10px] font-black uppercase tracking-wider text-purple-300 mb-0.5">Explanation</span>
+                <span className="block text-[0.625rem] font-black uppercase tracking-wider text-purple-300 mb-0.5">Explanation</span>
                 {question.explanation}
               </div>
             )}
@@ -282,12 +282,12 @@ export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose, onEn
 
           {/* Upcoming */}
           <section className="space-y-2">
-            <h3 className="text-[11px] font-black uppercase tracking-widest text-purple-300 flex items-center gap-1.5">
+            <h3 className="text-[0.6875rem] font-black uppercase tracking-widest text-purple-300 flex items-center gap-1.5">
               <ListOrdered className="w-3.5 h-3.5" /> Up next
             </h3>
             {nextQuestion ? (
               <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2.5">
-                <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-purple-300">
+                <div className="flex items-center gap-2 text-[0.625rem] font-black uppercase tracking-wider text-purple-300">
                   <span>Q{session.currentQuestionIndex + 2}</span>
                   {nextQuestion.round && <span className="text-amber-300">• {nextQuestion.round}</span>}
                   <span className="ml-auto">{nextQuestion.type.replace('_', ' ')}</span>
@@ -302,13 +302,13 @@ export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose, onEn
           {/* Image diagnostics */}
           {question?.imageUrl && (
             <section className="space-y-2">
-              <h3 className="text-[11px] font-black uppercase tracking-widest text-purple-300 flex items-center gap-1.5">
+              <h3 className="text-[0.6875rem] font-black uppercase tracking-widest text-purple-300 flex items-center gap-1.5">
                 <ImageIcon className="w-3.5 h-3.5" /> Media check
               </h3>
               <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between">
-                <span className="text-xs font-bold text-purple-100 truncate max-w-[220px]">Question image</span>
+                <span className="text-xs font-bold text-purple-100 truncate max-w-[13.75rem]">Question image</span>
                 <span
-                  className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                  className={`text-[0.625rem] font-black px-2 py-0.5 rounded-full ${
                     imageStatus[question.imageUrl] === 'loaded'
                       ? 'bg-emerald-500/20 text-emerald-300'
                       : imageStatus[question.imageUrl] === 'error'
@@ -319,7 +319,7 @@ export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose, onEn
                   {imageStatus[question.imageUrl] || 'pending'}
                 </span>
               </div>
-              <p className="text-[10px] font-bold text-purple-400">
+              <p className="text-[0.625rem] font-bold text-purple-400">
                 Cache: {cacheStats.entries}/32 images · {Math.round(cacheStats.estimatedBytes / (1024 * 1024))} MB / 24 MB
               </p>
             </section>
@@ -327,7 +327,7 @@ export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose, onEn
 
           {/* Participants */}
           <section className="space-y-2">
-            <h3 className="text-[11px] font-black uppercase tracking-widest text-purple-300 flex items-center gap-1.5">
+            <h3 className="text-[0.6875rem] font-black uppercase tracking-widest text-purple-300 flex items-center gap-1.5">
               <Users className="w-3.5 h-3.5" /> Participants ({participants.length})
             </h3>
             <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
@@ -338,7 +338,7 @@ export const HostConsole: React.FC<HostConsoleProps> = ({ session, onClose, onEn
                     <span className="text-xs font-black text-white truncate">{p.nickname}</span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[10px] font-mono font-bold text-purple-300">{p.score.toLocaleString()}</span>
+                    <span className="text-[0.625rem] font-mono font-bold text-purple-300">{p.score.toLocaleString()}</span>
                     {session.status === 'LOBBY' && (
                       <button
                         onClick={() => gameEngine.kickParticipant(session.pin, p.id)}

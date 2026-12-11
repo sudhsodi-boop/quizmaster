@@ -112,7 +112,7 @@ export const FullBodyCharacterModal: React.FC<FullBodyCharacterModalProps> = ({
           </div>
 
           {/* 5-Column Scrollable Grid */}
-          <div className="flex-1 overflow-y-auto px-4 py-3 min-h-[290px]">
+          <div className="flex-1 overflow-y-auto px-4 py-3 min-h-[18.125rem]">
             {/* TAB 1: ALL 34 UNIQUE KAHOOT CHARACTERS */}
             {activeTab === 'character' && (
               <div className="grid grid-cols-5 gap-2.5">

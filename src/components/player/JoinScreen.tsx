@@ -223,7 +223,7 @@ export const JoinScreen: React.FC<JoinScreenProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsCustomizerOpen(true)}
-                    className="px-2 py-1 tap-target rounded-lg bg-white shadow-xs hover:bg-slate-50 text-purple-700 text-[11px] font-black transition active:scale-95 border border-purple-200"
+                    className="px-2 py-1 tap-target rounded-lg bg-white shadow-xs hover:bg-slate-50 text-purple-700 text-[0.6875rem] font-black transition active:scale-95 border border-purple-200"
                   >
                     Edit
                   </button>
@@ -286,7 +286,7 @@ export const JoinScreen: React.FC<JoinScreenProps> = ({
       </div>
 
       {/* FOOTER */}
-      <footer className="join-footer z-10 text-center py-2 text-[11px] font-bold text-purple-200/60">
+      <footer className="join-footer z-10 text-center py-2 text-[0.6875rem] font-bold text-purple-200/60">
         QuizMaster Live Quiz Platform
       </footer>
 

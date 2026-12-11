@@ -145,7 +145,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
             <div className="flex-1">
               <div className="flex items-center space-x-2">
                 <span className="font-bold text-sm text-slate-900">Admin Mode</span>
-                <span className="text-[10px] bg-purple-100 text-purple-800 font-bold px-1.5 py-0.5 rounded-full">Recommended</span>
+                <span className="text-[0.625rem] bg-purple-100 text-purple-800 font-bold px-1.5 py-0.5 rounded-full">Recommended</span>
               </div>
               <p className="text-xs text-slate-500">Create, edit, duplicate, and manage quizzes</p>
             </div>

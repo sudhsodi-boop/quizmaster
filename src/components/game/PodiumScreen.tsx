@@ -77,7 +77,7 @@ export const PodiumScreen: React.FC<PodiumScreenProps> = ({
       {/* PODIUM STAGE (Kahoot 3-Step Pedestal) */}
       <div className="flex-1 flex items-end justify-center gap-3 sm:gap-6 max-w-4xl mx-auto w-full pb-4 z-10">
         {/* 2ND PLACE (Left of center, medium height) */}
-        <div className="flex-1 max-w-[200px] flex flex-col items-center">
+        <div className="flex-1 max-w-[12.5rem] flex flex-col items-center">
           {getEntry(2) && (
             <div
               className={`flex flex-col items-center transition-all duration-700 ease-out ${
@@ -97,12 +97,12 @@ export const PodiumScreen: React.FC<PodiumScreenProps> = ({
           )}
           <div className="w-full h-40 bg-gradient-to-b from-slate-300 to-slate-400 rounded-t-2xl shadow-2xl flex flex-col items-center justify-start pt-3 border-t-4 border-white/40">
             <span className="text-4xl font-black text-slate-700 font-mono">2</span>
-            <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Silver</span>
+            <span className="text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wider">Silver</span>
           </div>
         </div>
 
         {/* 1ST PLACE (Center, tallest) */}
-        <div className="flex-1 max-w-[240px] flex flex-col items-center">
+        <div className="flex-1 max-w-[15rem] flex flex-col items-center">
           {getEntry(1) && (
             <div
               className={`flex flex-col items-center transition-all duration-700 ease-out ${
@@ -132,7 +132,7 @@ export const PodiumScreen: React.FC<PodiumScreenProps> = ({
         </div>
 
         {/* 3RD PLACE (Right of center, shortest) */}
-        <div className="flex-1 max-w-[200px] flex flex-col items-center">
+        <div className="flex-1 max-w-[12.5rem] flex flex-col items-center">
           {getEntry(3) && (
             <div
               className={`flex flex-col items-center transition-all duration-700 ease-out ${
@@ -152,7 +152,7 @@ export const PodiumScreen: React.FC<PodiumScreenProps> = ({
           )}
           <div className="w-full h-28 bg-gradient-to-b from-amber-700 to-amber-800 rounded-t-2xl shadow-2xl flex flex-col items-center justify-start pt-3 border-t-4 border-white/30">
             <span className="text-4xl font-black text-amber-300 font-mono">3</span>
-            <span className="text-[11px] font-bold text-amber-200 uppercase tracking-wider">Bronze</span>
+            <span className="text-[0.6875rem] font-bold text-amber-200 uppercase tracking-wider">Bronze</span>
           </div>
         </div>
       </div>
@@ -160,7 +160,7 @@ export const PodiumScreen: React.FC<PodiumScreenProps> = ({
       {/* RUNNERS UP (4th & 5th place) */}
       {runners.length > 0 && (
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-bold text-purple-200 py-2 z-10">
-          <span className="uppercase tracking-widest text-[10px] text-purple-400">Runners Up:</span>
+          <span className="uppercase tracking-widest text-[0.625rem] text-purple-400">Runners Up:</span>
           {runners.map((r) => (
             <span key={r.playerId} className="bg-black/20 px-3 py-1 rounded-full border border-white/10">
               #{r.rank} {r.nickname} ({r.score.toLocaleString()} pts)

@@ -121,7 +121,7 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
       </div>
 
       {/* CENTER: Results Breakdown based on question type */}
-      <div className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 flex flex-col justify-center py-4 min-h-[220px] sm:min-h-[300px]">
+      <div className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 flex flex-col justify-center py-4 min-h-[13.75rem] sm:min-h-[18.75rem]">
         {/* TYPE_ANSWER RESULTS LIST */}
         {question.type === 'TYPE_ANSWER' && results.textAnswers && (
           <div className="max-w-2xl mx-auto w-full space-y-2.5">
@@ -164,7 +164,7 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
                   {question.sliderConfig?.correctValue ?? 0}
                   {question.sliderConfig?.unit ? ` ${question.sliderConfig.unit}` : ''}
                 </span>
-                <span className="text-[11px] text-emerald-300/80 block mt-1">
+                <span className="text-[0.6875rem] text-emerald-300/80 block mt-1">
                   ±{question.sliderConfig?.tolerance ?? 0} tolerance
                 </span>
               </div>
@@ -174,7 +174,7 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
                   {results.averageSliderValue ?? '—'}
                   {question.sliderConfig?.unit ? ` ${question.sliderConfig.unit}` : ''}
                 </span>
-                <span className="text-[11px] text-amber-200/80 block mt-1">
+                <span className="text-[0.6875rem] text-amber-200/80 block mt-1">
                   {results.totalAnswered} answered
                 </span>
               </div>
@@ -223,7 +223,7 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
                     />
                   </div>
                   <div>
-                    <span className="text-[11px] font-black uppercase tracking-widest text-emerald-300 block">
+                    <span className="text-[0.6875rem] font-black uppercase tracking-widest text-emerald-300 block">
                       Fastest Correct Buzz!
                     </span>
                     <h3 className="text-2xl sm:text-3xl font-black text-white">
@@ -309,7 +309,7 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
                 return (
                   <div
                     key={opt.id}
-                    className={`flex-1 flex flex-col items-center justify-end h-full max-w-[200px] transition-all duration-300 ${
+                    className={`flex-1 flex flex-col items-center justify-end h-full max-w-[12.5rem] transition-all duration-300 ${
                       !isCorrect && !results.isPoll ? 'opacity-50' : 'opacity-100 scale-105'
                     }`}
                   >
@@ -352,7 +352,7 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
           <div className="max-w-2xl mx-auto w-full mt-4 bg-white/10 border border-white/20 rounded-2xl px-5 py-3 flex items-start gap-3 shadow-lg">
             <HelpCircle className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
             <div>
-              <p className="text-[11px] font-black uppercase tracking-wider text-amber-300">
+              <p className="text-[0.6875rem] font-black uppercase tracking-wider text-amber-300">
                 Explanation & Learning Note
               </p>
               <p className="text-xs sm:text-sm font-bold text-white leading-relaxed mt-0.5">

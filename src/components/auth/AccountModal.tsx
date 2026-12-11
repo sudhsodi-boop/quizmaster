@@ -160,7 +160,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({ isOpen, onClose }) =
             </div>
             <div className="min-w-0">
               <h2 className="text-base font-extrabold text-slate-900 truncate">Account & workspace</h2>
-              <p className="text-[11px] font-semibold text-slate-500 truncate">
+              <p className="text-[0.6875rem] font-semibold text-slate-500 truncate">
                 {user?.displayName} · {user?.email} · {user?.role}
               </p>
             </div>
@@ -195,7 +195,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({ isOpen, onClose }) =
 
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
           {!hasServerAccounts && (
-            <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] font-bold text-amber-800 flex items-start gap-2">
+            <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[0.6875rem] font-bold text-amber-800 flex items-start gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               No server accounts exist yet. Create the first one from the Sign In → Register form to enable
               passwords, sessions and invitations.
@@ -303,7 +303,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({ isOpen, onClose }) =
                     <p className="text-xs font-bold text-slate-800 truncate">
                       {s.userAgent || 'Unknown device'} {s.current && '(this device)'}
                     </p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[0.6875rem] text-slate-500">
                       Started {new Date(s.createdAt).toLocaleString()} · expires{' '}
                       {new Date(s.expiresAt).toLocaleString()}
                     </p>
@@ -384,7 +384,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({ isOpen, onClose }) =
                             {inv.email || 'Any email'} · {inv.role}
                             {inv.workspaceName ? ` · ${inv.workspaceName}` : ''}
                           </p>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-[0.6875rem] text-slate-500">
                             {inv.usedAt
                               ? `Used ${new Date(inv.usedAt).toLocaleString()}`
                               : expired
@@ -412,7 +412,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({ isOpen, onClose }) =
                           </button>
                         </div>
                       </div>
-                      <code className="block text-[10px] text-slate-500 truncate">{link}</code>
+                      <code className="block text-[0.625rem] text-slate-500 truncate">{link}</code>
                     </div>
                   );
                 })}
@@ -441,7 +441,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({ isOpen, onClose }) =
                     <p className="text-xs font-bold text-slate-800 truncate">
                       {a.displayName} <span className="text-slate-400">({a.email})</span>
                     </p>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[0.6875rem] text-slate-500">
                       {a.role}
                       {a.disabled ? ' · disabled' : ''}
                     </p>
@@ -454,7 +454,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({ isOpen, onClose }) =
                       });
                       loadAccounts();
                     }}
-                    className="px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] bg-white"
+                    className="px-2 py-1.5 rounded-lg border border-slate-200 text-[0.6875rem] bg-white"
                   >
                     <option value="admin">admin</option>
                     <option value="host">host</option>
@@ -465,7 +465,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({ isOpen, onClose }) =
                       await accountService.updateAccount(a.id, { disabled: !a.disabled });
                       loadAccounts();
                     }}
-                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${
+                    className={`px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold border transition ${
                       a.disabled
                         ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
                         : 'bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100'
@@ -510,7 +510,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({ isOpen, onClose }) =
                       key={String(label)}
                       className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"
                     >
-                      <span className="text-[11px] font-bold text-slate-600">{label}</span>
+                      <span className="text-[0.6875rem] font-bold text-slate-600">{label}</span>
                       <span className="text-xs font-black text-slate-900 font-mono">{value}</span>
                     </div>
                   ))}

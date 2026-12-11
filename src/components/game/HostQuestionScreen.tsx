@@ -337,7 +337,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
               </span>
             </div>
           </div>
-          <span className="text-[11px] font-black uppercase tracking-wider text-purple-300 mt-2">
+          <span className="text-[0.6875rem] font-black uppercase tracking-wider text-purple-300 mt-2">
             Seconds
           </span>
         </div>
@@ -355,7 +355,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
               <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
                 <span className="text-xl font-black">?</span>
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider">QuizMaster</span>
+              <span className="text-[0.625rem] font-bold uppercase tracking-wider">QuizMaster</span>
             </div>
           )}
         </div>
@@ -366,11 +366,11 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
             <span className="text-3xl md:text-4xl font-black text-white font-mono leading-none">
               {answeredCount}
             </span>
-            <span className="text-[11px] font-bold text-purple-300 mt-0.5">
+            <span className="text-[0.6875rem] font-bold text-purple-300 mt-0.5">
               of {totalPlayers}
             </span>
           </div>
-          <span className="text-[11px] font-black uppercase tracking-wider text-purple-300 mt-2">
+          <span className="text-[0.6875rem] font-black uppercase tracking-wider text-purple-300 mt-2">
             {question.type === 'BUZZ' ? 'Buzzes' : 'Answers'}
           </span>
         </div>
@@ -484,7 +484,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
       ) : (
         <div className="px-6 pb-6 pt-2 max-w-6xl mx-auto w-full z-10">
           {!optionsVisible ? (
-            <div className="min-h-[220px] flex flex-col items-center justify-center gap-3 bg-white/5 border-2 border-dashed border-white/25 rounded-3xl">
+            <div className="min-h-[13.75rem] flex flex-col items-center justify-center gap-3 bg-white/5 border-2 border-dashed border-white/25 rounded-3xl">
               <Eye className="w-10 h-10 text-amber-300 animate-pulse" />
               <p className="text-lg font-black text-white">Answer options are hidden</p>
               <p className="text-xs font-bold text-purple-300">
@@ -502,7 +502,7 @@ export const HostQuestionScreen: React.FC<HostQuestionScreenProps> = ({
               </button>
             </div>
           ) : (
-          <div className="grid grid-cols-2 gap-3 md:gap-4 min-h-[220px]">
+          <div className="grid grid-cols-2 gap-3 md:gap-4 min-h-[13.75rem]">
             {optionCards.map(({ opt, shape, isCorrect, dimmed }) => (
               <div
                 key={opt.id}

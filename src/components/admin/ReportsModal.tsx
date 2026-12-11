@@ -67,7 +67,7 @@ export const ReportsModal: React.FC<ReportsModalProps> = ({ isOpen, onClose }) =
             </div>
             <div>
               <h2 className="text-base font-extrabold text-slate-900">Game reports</h2>
-              <p className="text-[11px] font-semibold text-slate-500">
+              <p className="text-[0.6875rem] font-semibold text-slate-500">
                 Saved on this device and on the server
               </p>
             </div>
@@ -92,18 +92,18 @@ export const ReportsModal: React.FC<ReportsModalProps> = ({ isOpen, onClose }) =
 
         <div className="grid grid-cols-3 gap-3 px-6 py-4 bg-slate-50 border-b border-slate-200 shrink-0">
           <div className="bg-white rounded-xl border border-slate-200 p-3">
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Games</p>
+            <p className="text-[0.625rem] font-black uppercase tracking-wider text-slate-400">Games</p>
             <p className="text-xl font-extrabold text-slate-900">{totals.games}</p>
           </div>
           <div className="bg-white rounded-xl border border-slate-200 p-3">
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Player seats</p>
+            <p className="text-[0.625rem] font-black uppercase tracking-wider text-slate-400">Player seats</p>
             <p className="text-xl font-extrabold text-slate-900 flex items-center gap-1.5">
               <Users className="w-4 h-4 text-blue-500" />
               {totals.players}
             </p>
           </div>
           <div className="bg-white rounded-xl border border-slate-200 p-3">
-            <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Avg accuracy</p>
+            <p className="text-[0.625rem] font-black uppercase tracking-wider text-slate-400">Avg accuracy</p>
             <p className="text-xl font-extrabold text-slate-900 flex items-center gap-1.5">
               <Target className="w-4 h-4 text-emerald-500" />
               {totals.accuracy}%
@@ -134,7 +134,7 @@ export const ReportsModal: React.FC<ReportsModalProps> = ({ isOpen, onClose }) =
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold text-slate-900 truncate">{report.quizTitle}</p>
-                      <p className="text-[11px] font-semibold text-slate-500">
+                      <p className="text-[0.6875rem] font-semibold text-slate-500">
                         {new Date(report.completedAt).toLocaleString()} · PIN {report.pin} ·{' '}
                         {report.totalPlayers} players · {report.overallAccuracyPct}% accuracy
                       </p>
@@ -170,7 +170,7 @@ export const ReportsModal: React.FC<ReportsModalProps> = ({ isOpen, onClose }) =
                 {isOpenRow && (
                   <div className="border-t border-slate-100 p-3 space-y-3 bg-slate-50/60">
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5">
+                      <p className="text-[0.625rem] font-black uppercase tracking-wider text-slate-400 mb-1.5">
                         Standings
                       </p>
                       <div className="space-y-1">
@@ -190,7 +190,7 @@ export const ReportsModal: React.FC<ReportsModalProps> = ({ isOpen, onClose }) =
                       </div>
                     </div>
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5">
+                      <p className="text-[0.625rem] font-black uppercase tracking-wider text-slate-400 mb-1.5">
                         Questions
                       </p>
                       <div className="space-y-1">
@@ -202,7 +202,7 @@ export const ReportsModal: React.FC<ReportsModalProps> = ({ isOpen, onClose }) =
                             <span className="text-xs font-bold text-slate-700 truncate">
                               {q.index + 1}. {q.title}
                             </span>
-                            <span className="text-[11px] font-black text-slate-500 font-mono shrink-0">
+                            <span className="text-[0.6875rem] font-black text-slate-500 font-mono shrink-0">
                               {q.accuracyPct}%
                             </span>
                           </div>

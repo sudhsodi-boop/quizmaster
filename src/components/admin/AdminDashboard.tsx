@@ -489,7 +489,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <Layers className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wide sm:tracking-wider leading-tight">Total Quizzes</p>
+            <p className="text-[0.625rem] sm:text-xs font-bold text-slate-400 uppercase tracking-wide sm:tracking-wider leading-tight">Total Quizzes</p>
             <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">{quizzes.length}</h3>
           </div>
         </div>
@@ -499,7 +499,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <HelpCircle className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wide sm:tracking-wider leading-tight">Total Questions</p>
+            <p className="text-[0.625rem] sm:text-xs font-bold text-slate-400 uppercase tracking-wide sm:tracking-wider leading-tight">Total Questions</p>
             <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">{totalQuestions}</h3>
           </div>
         </div>
@@ -509,7 +509,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <Trophy className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wide sm:tracking-wider leading-tight">Times Hosted</p>
+            <p className="text-[0.625rem] sm:text-xs font-bold text-slate-400 uppercase tracking-wide sm:tracking-wider leading-tight">Times Hosted</p>
             <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">{totalPlays}</h3>
           </div>
         </div>
@@ -519,7 +519,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <Users className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wide sm:tracking-wider leading-tight">Player Seats</p>
+            <p className="text-[0.625rem] sm:text-xs font-bold text-slate-400 uppercase tracking-wide sm:tracking-wider leading-tight">Player Seats</p>
             <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">{totalPlayerSeats}</h3>
           </div>
         </div>
@@ -568,7 +568,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 }`}
               >
                 <span>{cat.name}</span>
-                <span className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] ${
+                <span className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[0.625rem] ${
                   isActive ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-500'
                 }`}>
                   {cat.count}
@@ -655,7 +655,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   >
                     <div className="min-w-0">
                       <p className="text-xs font-extrabold text-slate-900 truncate">{draft.title}</p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[0.6875rem] text-slate-500">
                         {draft.questionCount} questions • Saved {new Date(draft.savedAt).toLocaleString()}
                       </p>
                     </div>
@@ -703,7 +703,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <Link2 className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
+                <span className="text-[0.625rem] font-black uppercase tracking-widest text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
                   Assign Quiz
                 </span>
                 <h3 className="text-lg font-black text-slate-900 mt-0.5">{assignQuizTarget.title}</h3>
@@ -742,7 +742,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               {expiryOption === 'custom' && (
                 <div className="pt-2">
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                  <label className="block text-[0.6875rem] font-bold text-slate-600 mb-1">
                     Select Exact Expiration Date & Time:
                   </label>
                   <input
@@ -812,7 +812,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   }
                   className="w-20 px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800"
                 />
-                <span className="text-[11px] text-slate-400">0 = unlimited</span>
+                <span className="text-[0.6875rem] text-slate-400">0 = unlimited</span>
               </div>
             </div>
 
@@ -853,7 +853,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             <div>
-              <span className="text-[11px] font-black uppercase tracking-widest text-purple-700 bg-purple-100 px-3 py-1 rounded-full">
+              <span className="text-[0.6875rem] font-black uppercase tracking-widest text-purple-700 bg-purple-100 px-3 py-1 rounded-full">
                 Offline / Self-Paced Link Ready
               </span>
               <h3 className="text-xl font-black text-slate-900 mt-2">{assignedLink.title}</h3>
@@ -929,7 +929,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="text-sm font-black text-slate-900 truncate">{a.title}</p>
-                          <p className="text-[11px] font-bold text-slate-500">
+                          <p className="text-[0.6875rem] font-bold text-slate-500">
                             {a.entries} participant{a.entries !== 1 ? 's' : ''} •{' '}
                             {a.expiresAt ? (
                               <span className={expired ? 'text-rose-600' : 'text-emerald-600'}>
@@ -940,38 +940,38 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             )}
                           </p>
                         </div>
-                        <span className="text-[10px] font-mono font-bold text-slate-400 shrink-0">{a.id}</span>
+                        <span className="text-[0.625rem] font-mono font-bold text-slate-400 shrink-0">{a.id}</span>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <button
                           onClick={() => {
                             navigator.clipboard.writeText(`${window.location.origin}/?challenge=${a.id}`).catch(() => {});
                           }}
-                          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-bold text-slate-700 flex items-center gap-1"
+                          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[0.6875rem] font-bold text-slate-700 flex items-center gap-1"
                         >
                           <Copy className="w-3.5 h-3.5" /> Copy link
                         </button>
                         <button
                           onClick={() => handleExtendAssignment(a.id, 7)}
-                          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-bold text-slate-700 flex items-center gap-1"
+                          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[0.6875rem] font-bold text-slate-700 flex items-center gap-1"
                         >
                           <Clock className="w-3.5 h-3.5" /> +7 days
                         </button>
                         <button
                           onClick={() => handleCloseAssignment(a.id)}
-                          className="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-[11px] font-bold text-amber-800 flex items-center gap-1"
+                          className="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-[0.6875rem] font-bold text-amber-800 flex items-center gap-1"
                         >
                           <X className="w-3.5 h-3.5" /> Close now
                         </button>
                         <button
                           onClick={() => handleExportAssignmentCsv(a.id)}
-                          className="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-[11px] font-bold text-emerald-800 flex items-center gap-1"
+                          className="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-[0.6875rem] font-bold text-emerald-800 flex items-center gap-1"
                         >
                           <Download className="w-3.5 h-3.5" /> CSV
                         </button>
                         <button
                           onClick={() => handleDeleteAssignment(a.id)}
-                          className="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-[11px] font-bold text-rose-700 flex items-center gap-1"
+                          className="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-[0.6875rem] font-bold text-rose-700 flex items-center gap-1"
                         >
                           <Trash2 className="w-3.5 h-3.5" /> Delete
                         </button>

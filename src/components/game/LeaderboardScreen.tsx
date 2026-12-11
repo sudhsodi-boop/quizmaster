@@ -70,13 +70,13 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
         <div className="px-6 max-w-3xl mx-auto w-full -mt-1 mb-1">
           <div className="rounded-2xl bg-[#381174]/85 border border-amber-400/40 p-3 shadow-lg">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-[11px] font-black uppercase tracking-widest text-amber-300">
+              <span className="text-[0.6875rem] font-black uppercase tracking-widest text-amber-300">
                 {roundSummary.round} complete — round points
               </span>
               <button
                 type="button"
                 onClick={() => setShowRoundPanel((v) => !v)}
-                className="text-[10px] font-black uppercase tracking-widest text-purple-200 hover:text-white cursor-pointer"
+                className="text-[0.625rem] font-black uppercase tracking-widest text-purple-200 hover:text-white cursor-pointer"
               >
                 {showRoundPanel ? 'Hide' : 'Show'}
               </button>
@@ -85,7 +85,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {roundSummary.entries.slice(0, 3).map((e) => (
                   <div key={e.playerId} className="rounded-xl bg-white/10 px-2 py-1.5 text-center min-w-0">
-                    <div className="text-[10px] font-black text-purple-200 truncate">{e.nickname}</div>
+                    <div className="text-[0.625rem] font-black text-purple-200 truncate">{e.nickname}</div>
                     <div className="text-sm font-black text-amber-300 font-mono">
                       +{e.roundPoints.toLocaleString()}
                     </div>

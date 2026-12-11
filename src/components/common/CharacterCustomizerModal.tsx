@@ -158,7 +158,7 @@ export const CharacterCustomizerModal: React.FC<CharacterCustomizerModalProps> =
                   }`}
                 >
                   <KahootAvatar avatarKey={sampleKey} size="sm" />
-                  <span className="text-[10px] font-bold text-slate-800 truncate w-full">
+                  <span className="text-[0.625rem] font-bold text-slate-800 truncate w-full">
                     {a.name}
                   </span>
                 </button>
@@ -188,7 +188,7 @@ export const CharacterCustomizerModal: React.FC<CharacterCustomizerModalProps> =
                   }`}
                 >
                   <KahootAvatar avatarKey={sampleKey} size="sm" />
-                  <span className="text-[10px] font-bold text-slate-800 truncate w-full">
+                  <span className="text-[0.625rem] font-bold text-slate-800 truncate w-full">
                     {acc.name}
                   </span>
                 </button>

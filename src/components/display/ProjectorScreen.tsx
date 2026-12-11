@@ -202,7 +202,7 @@ export const ProjectorScreen: React.FC<ProjectorScreenProps> = ({ pin }) => {
           <span className="text-2xl font-black tracking-tight">
             Quiz<span className="text-amber-400">Master</span>
           </span>
-          <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-purple-200">
+          <span className="text-[0.625rem] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-purple-200">
             Projector
           </span>
           {session.roundAnnouncement && (
@@ -215,7 +215,7 @@ export const ProjectorScreen: React.FC<ProjectorScreenProps> = ({ pin }) => {
           <span className="text-xs font-black font-mono text-purple-200">
             PIN {session.pin}
           </span>
-          <span className={`flex items-center gap-1.5 text-[11px] font-black px-2.5 py-1 rounded-full border ${
+          <span className={`flex items-center gap-1.5 text-[0.6875rem] font-black px-2.5 py-1 rounded-full border ${
             connected ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300' : 'bg-rose-500/15 border-rose-400/40 text-rose-300'
           }`}>
             {connected ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
@@ -282,7 +282,7 @@ export const ProjectorScreen: React.FC<ProjectorScreenProps> = ({ pin }) => {
               {participants.slice(0, 12).map((p) => (
                 <div key={p.id} className="flex items-center gap-2 bg-white text-slate-900 rounded-xl px-3 py-1.5 shadow-lg">
                   <FullBodyKahootCharacter avatarKey={p.avatar} size="sm" animate={false} />
-                  <span className="font-black text-sm max-w-[120px] truncate">{p.nickname}</span>
+                  <span className="font-black text-sm max-w-[7.5rem] truncate">{p.nickname}</span>
                 </div>
               ))}
             </div>
@@ -292,7 +292,7 @@ export const ProjectorScreen: React.FC<ProjectorScreenProps> = ({ pin }) => {
         {(status === 'QUESTION_INTRO' || status === 'QUESTION_ACTIVE') && question && (
           <div className="flex-1 flex flex-col gap-3">
             <div className="bg-white text-slate-900 rounded-2xl px-8 py-4 text-center shadow-2xl border-b-4 border-slate-300">
-              <div className="text-[11px] font-black uppercase tracking-widest text-purple-700 mb-1">
+              <div className="text-[0.6875rem] font-black uppercase tracking-widest text-purple-700 mb-1">
                 Question {session.currentQuestionIndex + 1} of {session.quiz.questions.length}
               </div>
               <h2 className="qm-question-text font-black">{question.title}</h2>
@@ -303,7 +303,7 @@ export const ProjectorScreen: React.FC<ProjectorScreenProps> = ({ pin }) => {
                 <div className="w-28 h-28 md:w-36 md:h-36 rounded-full bg-[#381174] border-4 border-purple-900/60 flex items-center justify-center">
                   <span className="text-4xl md:text-6xl font-black font-mono">{Math.ceil(remaining)}</span>
                 </div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-purple-300 mt-2">Seconds</span>
+                <span className="text-[0.625rem] font-black uppercase tracking-widest text-purple-300 mt-2">Seconds</span>
               </div>
 
               <div className="flex-1 flex items-center justify-center min-h-0">
@@ -327,9 +327,9 @@ export const ProjectorScreen: React.FC<ProjectorScreenProps> = ({ pin }) => {
                       ? (session.buzzQueue?.[session.currentQuestionIndex] || []).length
                       : Object.keys(session.questionAnswers?.[session.currentQuestionIndex] || {}).length}
                   </span>
-                  <span className="text-[10px] font-bold text-purple-300 mt-1">of {participants.length}</span>
+                  <span className="text-[0.625rem] font-bold text-purple-300 mt-1">of {participants.length}</span>
                 </div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-purple-300 mt-2">
+                <span className="text-[0.625rem] font-black uppercase tracking-widest text-purple-300 mt-2">
                   {question.type === 'BUZZ' ? 'Buzzes' : 'Answers'}
                 </span>
               </div>
@@ -359,7 +359,7 @@ export const ProjectorScreen: React.FC<ProjectorScreenProps> = ({ pin }) => {
         {status === 'QUESTION_RESULTS' && session.questionResults && question && (
           <div className="flex-1 flex flex-col gap-4">
             <div className="bg-white text-slate-900 rounded-2xl px-8 py-3 text-center shadow-2xl border-b-4 border-slate-300">
-              <div className="text-[11px] font-black uppercase tracking-widest text-purple-700">
+              <div className="text-[0.6875rem] font-black uppercase tracking-widest text-purple-700">
                 Question {session.questionResults.questionIndex + 1} results
               </div>
               <h2 className="qm-question-text-sm font-black">{question.title}</h2>
@@ -371,7 +371,7 @@ export const ProjectorScreen: React.FC<ProjectorScreenProps> = ({ pin }) => {
                 const isCorrect = session.questionResults?.correctOptionIds.includes(opt.id);
                 const theme = CARD_THEMES[i % CARD_THEMES.length];
                 return (
-                  <div key={opt.id} className="flex-1 max-w-[220px] flex flex-col items-center justify-end">
+                  <div key={opt.id} className="flex-1 max-w-[13.75rem] flex flex-col items-center justify-end">
                     <span className="text-3xl font-black font-mono mb-2">{count}</span>
                     <div className="w-full h-[38vh] bg-black/25 rounded-2xl p-2 flex flex-col justify-end border-2 border-white/20">
                       <div
@@ -462,7 +462,7 @@ export const ProjectorScreen: React.FC<ProjectorScreenProps> = ({ pin }) => {
       </main>
 
       {/* Footer status */}
-      <footer className="relative z-10 px-8 py-2 bg-[#381174]/80 border-t border-purple-800/40 flex items-center justify-between text-[11px] font-bold text-purple-300">
+      <footer className="relative z-10 px-8 py-2 bg-[#381174]/80 border-t border-purple-800/40 flex items-center justify-between text-[0.6875rem] font-bold text-purple-300">
         <span>{session.quizTitle}</span>
         <span>
           {participants.length} players • {session.connectionCounts?.total ?? 0} connections
