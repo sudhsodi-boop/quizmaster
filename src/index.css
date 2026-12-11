@@ -80,6 +80,31 @@
     }
   }
 
+  /* Text fields must never be smaller than 16px on a touch device.
+
+     This is not a design measurement, it is a browser threshold. Safari on iOS
+     scales the whole page up when a text field is focused whose font-size is
+     below 16px, and the user then has to pinch back out to see the screen
+     again. Every field in this app is `text-xs` (12px) or `text-sm` (14px), so
+     on a phone all of them did exactly that: 20 fields across the dashboard,
+     editor, login, host lobby and host console.
+
+     The value is in px rather than rem for the same reason --tap-min is: the
+     root font shrinks to 13.5px on a Fold cover screen, which would drag a
+     `text-base` field down to 13.5px and re-arm the zoom.
+
+     The selector is `:is(input, textarea, select)` plus five `:not()`
+     attribute tests, which gives it a specificity of (0,5,1). That is what
+     makes it beat Tailwind's `.text-xs` / `.text-sm` utilities without
+     `!important` and without touching 63 elements of markup. Checkboxes,
+     radios, ranges and file/hidden inputs are excluded: they have no text to
+     type and cannot trigger the focus zoom. */
+  @media (pointer: coarse) {
+    :is(input, textarea, select):not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']) {
+      font-size: 16px;
+    }
+  }
+
   body {
     @apply bg-slate-50 text-slate-900 font-sans antialiased selection:bg-brand-500 selection:text-white;
     /* Deliberately no `overflow-x: hidden` here.
