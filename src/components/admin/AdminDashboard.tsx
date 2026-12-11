@@ -554,7 +554,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
 
         {/* Category Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-2 -mx-1 px-1">
+        <div className="flex flex-wrap items-center gap-2 pb-2 -mx-1 px-1">
           {categories.map((cat) => {
             const isActive = activeCategory.toLowerCase() === cat.name.toLowerCase();
             return (

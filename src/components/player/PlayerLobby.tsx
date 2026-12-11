@@ -105,15 +105,15 @@ export const PlayerLobby: React.FC<PlayerLobbyProps> = ({
     <div className="pl-root fixed inset-0 bg-[#09233E] flex flex-col justify-between items-center py-6 px-4 select-none font-sans overflow-y-auto">
       {/* Top Status Pill */}
       <header className="pl-header text-center pt-2">
-        <div className="inline-flex items-center space-x-2 px-4 py-1.5 bg-white/10 rounded-full border border-white/15 text-emerald-300 text-xs font-black">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          <span>You're in! See your nickname on screen?</span>
+        <div className="inline-flex max-w-full items-center space-x-2 px-4 py-1.5 bg-white/10 rounded-full border border-white/15 text-emerald-300 text-xs font-black">
+          <span className="w-2 h-2 shrink-0 rounded-full bg-emerald-400 animate-ping" />
+          <span className="min-w-0">You're in! See your nickname on screen?</span>
         </div>
       </header>
 
       {/* Center Authentic Kahoot Character Stage (Exact match to uploaded screenshot) */}
-      <div className="pl-stage my-auto flex flex-col items-center">
-        <div className="relative">
+      <div className="pl-stage my-auto flex w-full max-w-full flex-col items-center">
+        <div className="relative max-w-full">
           {/* White Circular Pencil Edit Button in top-right corner */}
           <button
             onClick={() => setIsCustomizerOpen(true)}
@@ -126,7 +126,7 @@ export const PlayerLobby: React.FC<PlayerLobbyProps> = ({
           {/* Slightly lighter navy rounded square character frame */}
           <div
             onClick={() => setIsCustomizerOpen(true)}
-            className="char-frame w-64 h-64 sm:w-72 sm:h-72 bg-[#0E3156] rounded-2xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] flex items-center justify-center cursor-pointer hover:bg-[#113964] transition"
+            className="char-frame w-64 h-64 sm:w-72 sm:h-72 max-w-full bg-[#0E3156] rounded-2xl shadow-[0_12px_32px_rgba(0,0,0,0.45)] flex items-center justify-center cursor-pointer hover:bg-[#113964] transition"
           >
             <FullBodyKahootCharacter avatarKey={avatarKey} size="xl" animate={true} />
           </div>

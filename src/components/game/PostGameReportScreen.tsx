@@ -243,33 +243,33 @@ export const PostGameReportScreen: React.FC<PostGameReportScreenProps> = ({
             <table className="w-full text-left text-xs">
               <thead className="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-700">
                 <tr>
-                  <th className="py-2.5 px-3">Rank</th>
-                  <th className="py-2.5 px-3">Player</th>
-                  <th className="py-2.5 px-3 text-right">Score</th>
-                  <th className="py-2.5 px-3 text-right">Correct</th>
-                  <th className="py-2.5 px-3 text-right">Accuracy</th>
-                  <th className="py-2.5 px-3 text-right">Avg Response</th>
+                  <th className="py-2.5 px-1.5 sm:px-3">Rank</th>
+                  <th className="py-2.5 px-1.5 sm:px-3">Player</th>
+                  <th className="py-2.5 px-1.5 sm:px-3 text-right">Score</th>
+                  <th className="hidden sm:table-cell py-2.5 px-1.5 sm:px-3 text-right">Correct</th>
+                  <th className="py-2.5 px-1.5 sm:px-3 text-right">Accuracy</th>
+                  <th className="hidden sm:table-cell py-2.5 px-1.5 sm:px-3 text-right">Avg Response</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800">
                 {report.playerStandings.map((p) => (
                   <tr key={p.playerId} className="hover:bg-slate-800/40 transition">
-                    <td className="py-2.5 px-3 font-mono font-black">
+                    <td className="py-2.5 px-1.5 sm:px-3 font-mono font-black">
                       {p.rank === 1 ? '🥇 1' : p.rank === 2 ? '🥈 2' : p.rank === 3 ? '🥉 3' : `#${p.rank}`}
                     </td>
-                    <td className="py-2.5 px-3">
+                    <td className="py-2.5 px-1.5 sm:px-3">
                       <div className="flex items-center space-x-2">
-                        <FullBodyKahootCharacter avatarKey={p.avatar} size="sm" animate={false} />
+                        <FullBodyKahootCharacter avatarKey={p.avatar} size="sm" animate={false} className="hidden sm:inline-flex" />
                         <span className="font-bold text-white">{p.nickname}</span>
                       </div>
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-black text-amber-300">
+                    <td className="py-2.5 px-1.5 sm:px-3 text-right font-mono font-black text-amber-300">
                       {p.score.toLocaleString()} pts
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-300">
+                    <td className="hidden sm:table-cell py-2.5 px-1.5 sm:px-3 text-right font-mono font-bold text-slate-300">
                       {p.correctCount} / {p.totalAnswered}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-black">
+                    <td className="py-2.5 px-1.5 sm:px-3 text-right font-mono font-black">
                       <span
                         className={
                           p.accuracyPct >= 70 ? 'text-emerald-400' : p.accuracyPct >= 40 ? 'text-amber-400' : 'text-rose-400'
@@ -278,7 +278,7 @@ export const PostGameReportScreen: React.FC<PostGameReportScreenProps> = ({
                         {p.accuracyPct}%
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-slate-400">
+                    <td className="hidden sm:table-cell py-2.5 px-1.5 sm:px-3 text-right font-mono text-slate-400">
                       {(p.avgTimeMs / 1000).toFixed(2)}s
                     </td>
                   </tr>
