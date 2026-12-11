@@ -18,7 +18,7 @@ export const ReactionBar: React.FC<ReactionBarProps> = ({ onReact, disabled }) =
   };
 
   return (
-    <div className="flex items-center justify-center gap-1.5 px-3 py-1.5">
+    <div className="qm-reactions flex items-center justify-center gap-1.5 px-3 py-1.5">
       {REACTION_EMOJIS.map((emoji) => (
         <button
           key={emoji}

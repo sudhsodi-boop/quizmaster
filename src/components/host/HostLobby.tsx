@@ -220,7 +220,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
             <select
               value={maxPlayers}
               onChange={(e) => handleMaxParticipantsChange(Number(e.target.value))}
-              className="bg-transparent text-white text-xs font-black focus:outline-none cursor-pointer min-h-[32px] py-0.5"
+              className="bg-transparent text-white text-xs font-black focus:outline-none cursor-pointer py-0.5"
             >
               <option value={0} className="text-slate-900">No limit</option>
               {[10, 25, 50, 100, 200, 500].map((n) => (

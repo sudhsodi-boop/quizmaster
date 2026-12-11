@@ -43,6 +43,35 @@
     min-width: 32px;
   }
 
+  /* A finger needs 44px, not 32px.
+
+     32px clears WCAG 2.5.8 (24px) but is below the 44px that Apple's HIG,
+     Android's Material guidelines and WCAG 2.5.5 all ask for. On a device
+     whose primary input is a finger the floor is therefore 44px, applied to
+     every control rather than to the handful that remembered to ask for
+     .tap-target.
+
+     `min-height` wins over a Tailwind `h-9` because they are different
+     properties, so an icon button written as `w-9 h-9` becomes 44x44 without
+     touching its markup. Inline links are unaffected — `min-height` has no
+     effect on an inline box — so prose links keep their natural line height. */
+  @media (pointer: coarse) {
+    button,
+    [role='button'],
+    [role='tab'],
+    [role='switch'],
+    [role='menuitem'],
+    summary,
+    select,
+    input[type='checkbox'],
+    input[type='radio'],
+    input[type='range'],
+    a[href] {
+      min-height: 44px;
+      min-width: 44px;
+    }
+  }
+
   body {
     @apply bg-slate-50 text-slate-900 font-sans antialiased selection:bg-brand-500 selection:text-white;
     /* A stray wide child must never create a sideways-scrolling page. */
@@ -644,6 +673,24 @@ textarea,
 select,
 [contenteditable='true'] {
   scroll-margin-block: 5rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Reaction bar on a 280px screen.
+
+   Six reaction buttons at the 44px touch floor need 264px, and the bar's
+   default 12px side padding plus 6px gaps push it to 318px — 38px past the
+   Fold cover screen, which clipped the first and last emoji. Below 320px the
+   bar drops its side padding and tightens the gap to 2px, so all six fit on
+   one line (274px) instead of wrapping into a second row that would push the
+   answer tiles off a 280px-tall screen.
+   --------------------------------------------------------------------------- */
+@media (max-width: 319px) {
+  .qm-reactions {
+    gap: 2px;
+    padding-left: 0;
+    padding-right: 0;
+  }
 }
 
 /* ---------------------------------------------------------------------------
