@@ -32,22 +32,22 @@ export const CharacterAvatar: React.FC<{
 }> = ({ characterId, size = 'md', className = '' }) => {
   const char = CHARACTERS.find((c) => c.id === characterId) || CHARACTERS[0];
 
-  const sizePixels = {
-    sm: 36,
-    md: 56,
-    lg: 84,
-    xl: 120,
+  // rem, not px: the avatar has to follow the fluid root font size like every
+  // other size in the interface, and an inline px style cannot be overridden.
+  const sizeRem = {
+    sm: '2.25rem',
+    md: '3.5rem',
+    lg: '5.25rem',
+    xl: '7.5rem',
   }[size];
 
   return (
     <div
       className={`relative inline-flex items-center justify-center shrink-0 select-none ${className}`}
-      style={{ width: sizePixels, height: sizePixels }}
+      style={{ width: sizeRem, height: sizeRem }}
     >
       <svg
         viewBox="0 0 100 100"
-        width={sizePixels}
-        height={sizePixels}
         className="w-full h-full drop-shadow-md"
       >
         <defs>

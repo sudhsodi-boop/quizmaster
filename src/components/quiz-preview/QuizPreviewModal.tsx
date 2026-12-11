@@ -178,7 +178,7 @@ export const QuizPreviewModal: React.FC<QuizPreviewModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-6 overflow-y-auto">
-      <div className="relative w-full max-w-4xl bg-slate-900 rounded-3xl shadow-2xl border border-slate-800 text-white overflow-hidden flex flex-col min-h-[26.25rem] sm:min-h-[37.5rem] animate-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-4xl bg-slate-900 rounded-3xl shadow-2xl border border-slate-800 text-white overflow-hidden flex flex-col min-h-[min(80dvh,26.25rem)] sm:min-h-[min(80dvh,37.5rem)] animate-in zoom-in-95 duration-200">
         {/* Top Control Bar */}
         <div className="px-6 py-4 bg-slate-900/90 border-b border-slate-800/80 flex items-center justify-between z-10">
           <div className="flex items-center space-x-2">

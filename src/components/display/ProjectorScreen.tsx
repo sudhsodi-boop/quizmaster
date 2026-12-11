@@ -311,7 +311,7 @@ export const ProjectorScreen: React.FC<ProjectorScreenProps> = ({ pin }) => {
                   <img
                     src={question.imageUrl}
                     alt=""
-                    className="max-h-[38vh] max-w-full object-contain rounded-2xl border-4 border-white/20 shadow-2xl"
+                    className="max-h-[38dvh] max-w-full object-contain rounded-2xl border-4 border-white/20 shadow-2xl"
                   />
                 ) : (
                   <div className="w-40 h-40 rounded-3xl bg-white/10 border-2 border-dashed border-white/20 flex items-center justify-center text-white/40 text-5xl font-black">
@@ -373,7 +373,7 @@ export const ProjectorScreen: React.FC<ProjectorScreenProps> = ({ pin }) => {
                 return (
                   <div key={opt.id} className="flex-1 max-w-[13.75rem] flex flex-col items-center justify-end">
                     <span className="text-3xl font-black font-mono mb-2">{count}</span>
-                    <div className="w-full h-[38vh] bg-black/25 rounded-2xl p-2 flex flex-col justify-end border-2 border-white/20">
+                    <div className="w-full h-[38dvh] bg-black/25 rounded-2xl p-2 flex flex-col justify-end border-2 border-white/20">
                       <div
                         className={`w-full ${theme.bg} rounded-xl transition-all duration-700 flex items-center justify-center`}
                         style={{ height: `${Math.max(10, (count / max) * 100)}%` }}

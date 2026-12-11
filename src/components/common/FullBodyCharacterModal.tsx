@@ -59,7 +59,7 @@ export const FullBodyCharacterModal: React.FC<FullBodyCharacterModalProps> = ({
       />
 
       {/* Main Studio Modal Window */}
-      <div className="relative w-full max-w-xl bg-[#EBF5FC] rounded-3xl shadow-2xl overflow-hidden z-10 flex flex-col max-h-[94vh] border border-white">
+      <div className="relative w-full max-w-xl bg-[#EBF5FC] rounded-3xl shadow-2xl overflow-hidden z-10 flex flex-col max-h-[94dvh] border border-white">
         {/* Top Close Button */}
         <button
           onClick={onClose}
@@ -112,7 +112,7 @@ export const FullBodyCharacterModal: React.FC<FullBodyCharacterModalProps> = ({
           </div>
 
           {/* 5-Column Scrollable Grid */}
-          <div className="flex-1 overflow-y-auto px-4 py-3 min-h-[18.125rem]">
+          <div className="flex-1 overflow-y-auto px-4 py-3 min-h-[min(45dvh,18.125rem)]">
             {/* TAB 1: ALL 34 UNIQUE KAHOOT CHARACTERS */}
             {activeTab === 'character' && (
               <div className="grid grid-cols-5 gap-2.5">

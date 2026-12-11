@@ -320,7 +320,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
 
           {/* Player Cards */}
           {participants.length > 0 ? (
-            <div className="flex-1 flex flex-wrap gap-3.5 content-start overflow-y-auto max-h-[18.75rem] p-1">
+            <div className="flex-1 flex flex-wrap gap-3.5 content-start overflow-y-auto max-h-[min(45dvh,18.75rem)] p-1">
               {participants.map((p) => (
                 <div
                   key={p.id}

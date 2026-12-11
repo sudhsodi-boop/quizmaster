@@ -88,22 +88,22 @@ export const KahootAvatar: React.FC<{
 }> = ({ avatarKey, size = 'md', className = '' }) => {
   const { animal, accessory } = parseAvatarKey(avatarKey);
 
-  const sizePixels = {
-    sm: 38,
-    md: 58,
-    lg: 88,
-    xl: 128,
+  // rem, not px: the avatar has to follow the fluid root font size like every
+  // other size in the interface, and an inline px style cannot be overridden.
+  const sizeRem = {
+    sm: '2.375rem',
+    md: '3.625rem',
+    lg: '5.5rem',
+    xl: '8rem',
   }[size];
 
   return (
     <div
       className={`relative inline-flex items-center justify-center shrink-0 select-none ${className}`}
-      style={{ width: sizePixels, height: sizePixels }}
+      style={{ width: sizeRem, height: sizeRem }}
     >
       <svg
         viewBox="0 0 100 100"
-        width={sizePixels}
-        height={sizePixels}
         className="w-full h-full drop-shadow-md overflow-visible"
       >
         <defs>

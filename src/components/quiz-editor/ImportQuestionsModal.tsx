@@ -165,7 +165,7 @@ export const ImportQuestionsModal: React.FC<ImportQuestionsModalProps> = ({
   if (styledParsed) {
     return (
       <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div className="bg-white rounded-3xl shadow-2xl max-w-3xl w-full p-6 space-y-4 border border-slate-200 max-h-[92vh] flex flex-col">
+        <div className="bg-white rounded-3xl shadow-2xl max-w-3xl w-full p-6 space-y-4 border border-slate-200 max-h-[92dvh] flex flex-col">
           <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3 shrink-0">
             <div>
               <div className="flex items-center space-x-2">
@@ -302,7 +302,7 @@ export const ImportQuestionsModal: React.FC<ImportQuestionsModalProps> = ({
   // ------------------------------------------------------------------
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 space-y-5 border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 space-y-5 border border-slate-200 max-h-[90dvh] overflow-y-auto">
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
             <div className="flex items-center space-x-2">

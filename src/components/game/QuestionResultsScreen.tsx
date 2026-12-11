@@ -121,7 +121,7 @@ export const QuestionResultsScreen: React.FC<QuestionResultsScreenProps> = ({
       </div>
 
       {/* CENTER: Results Breakdown based on question type */}
-      <div className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 flex flex-col justify-center py-4 min-h-[13.75rem] sm:min-h-[18.75rem]">
+      <div className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 flex flex-col justify-center py-4 min-h-[min(45dvh,13.75rem)] sm:min-h-[min(45dvh,18.75rem)]">
         {/* TYPE_ANSWER RESULTS LIST */}
         {question.type === 'TYPE_ANSWER' && results.textAnswers && (
           <div className="max-w-2xl mx-auto w-full space-y-2.5">

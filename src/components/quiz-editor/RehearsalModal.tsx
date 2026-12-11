@@ -347,11 +347,11 @@ export const RehearsalModal: React.FC<RehearsalModalProps> = ({ quiz, isOpen, on
           <div className="flex items-center gap-2 text-slate-400 text-[0.6875rem] font-black uppercase tracking-widest">
             <Smartphone className="w-4 h-4" /> Player preview
           </div>
-          <div className="w-full max-w-[18.75rem] rounded-[2rem] border-4 border-slate-700 bg-[#381174] shadow-2xl overflow-hidden">
+          <div className="w-full max-w-[min(85vw,18.75rem)] rounded-[2rem] border-4 border-slate-700 bg-[#381174] shadow-2xl overflow-hidden">
             <div className="h-5 bg-slate-800 flex items-center justify-center">
               <div className="w-16 h-1.5 rounded-full bg-slate-600" />
             </div>
-            <div className="p-3 min-h-[23.75rem] flex flex-col gap-2">
+            <div className="p-3 min-h-[min(55dvh,23.75rem)] flex flex-col gap-2">
               <div className="flex items-center justify-between text-[0.5625rem] font-black text-purple-200 uppercase tracking-widest">
                 <span>
                   Q{index + 1}/{Math.max(questions.length, 1)}
@@ -394,7 +394,7 @@ export const RehearsalModal: React.FC<RehearsalModalProps> = ({ quiz, isOpen, on
               </div>
             </div>
           </div>
-          <div className="w-full max-w-[18.75rem] flex items-center justify-center gap-2 text-[0.625rem] font-bold text-slate-500">
+          <div className="w-full max-w-[min(85vw,18.75rem)] flex items-center justify-center gap-2 text-[0.625rem] font-bold text-slate-500">
             <MonitorPlay className="w-3.5 h-3.5" /> Simulated player — nothing is saved
           </div>
         </div>

@@ -1058,7 +1058,7 @@ export const QuizEditor: React.FC<QuizEditorProps> = ({
       {/* Main Two-Pane Workspace */}
       <div className="flex-1 flex flex-col md:flex-row md:overflow-hidden">
         {/* Left Pane: Question & Round Sidebar */}
-        <aside className="w-full md:w-64 lg:w-72 max-h-[45vh] md:max-h-none bg-white border-b md:border-b-0 md:border-r border-slate-200 flex flex-col shrink-0">
+        <aside className="w-full md:w-64 lg:w-72 max-h-[45dvh] md:max-h-none bg-white border-b md:border-b-0 md:border-r border-slate-200 flex flex-col shrink-0">
           <div className="p-3 border-b border-slate-100 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
