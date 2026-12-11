@@ -80,42 +80,42 @@ export const PlayerFeedbackScreen: React.FC<PlayerFeedbackScreenProps> = ({
   }, [onContinue]);
 
   return (
-    <div className={`fixed inset-0 ${bgClass} flex flex-col items-center justify-between py-8 px-6 text-white overflow-y-auto`}>
+    <div className={`fb-root fixed inset-0 ${bgClass} flex flex-col items-center justify-between py-8 px-6 text-white overflow-y-auto`}>
       {/* TOP: Check/X icon */}
-      <div className="flex flex-col items-center space-y-4 flex-1 justify-center max-w-md w-full">
+      <div className="fb-main flex flex-col items-center space-y-4 flex-1 justify-center max-w-md w-full">
         <div
-          className="text-8xl animate-bounce-short"
+          className="fb-icon text-8xl animate-bounce-short"
           style={{ animation: 'scaleIn 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards' }}
         >
           {feedback.isPoll ? '✓' : feedback.isCorrect ? '✓' : '✗'}
         </div>
 
-        <h2 className="text-4xl font-black tracking-tight text-center">
+        <h2 className="fb-title text-4xl font-black tracking-tight text-center">
           {feedback.isPoll ? 'Vote Recorded!' : feedback.isCorrect ? 'Correct!' : 'Wrong!'}
         </h2>
 
         {/* Points counter */}
         {!feedback.isPoll && feedback.pointsAwarded > 0 && (
-          <div className="qm-points-pop text-5xl font-black text-white drop-shadow-lg">
+          <div className="fb-points qm-points-pop text-5xl font-black text-white drop-shadow-lg">
             +{displayedPoints} pts
           </div>
         )}
         {!feedback.isPoll && !feedback.isCorrect && (
-          <div className="text-lg font-semibold opacity-80">
+          <div className="fb-zero text-lg font-semibold opacity-80">
             +0 pts
           </div>
         )}
 
         {/* Streak display */}
         {!feedback.isPoll && feedback.activeStreak >= 2 && (
-          <div className="text-2xl font-extrabold bg-white/20 rounded-2xl px-6 py-2">
+          <div className="fb-streak text-2xl font-extrabold bg-white/20 rounded-2xl px-6 py-2">
             🔥 {feedback.activeStreak} streak!
           </div>
         )}
 
         {/* Learning Explanation Note */}
         {question?.explanation && (
-          <div className="w-full bg-black/25 border border-white/20 rounded-2xl px-4 py-3 text-center mt-2">
+          <div className="fb-explain w-full bg-black/25 border border-white/20 rounded-2xl px-4 py-3 text-center mt-2">
             <p className="text-[0.6875rem] font-black uppercase tracking-wider text-white/70 mb-1">
               Did you know?
             </p>
@@ -127,8 +127,8 @@ export const PlayerFeedbackScreen: React.FC<PlayerFeedbackScreenProps> = ({
       </div>
 
       {/* BOTTOM: Rank info */}
-      <div className="w-full max-w-sm space-y-3 pt-4">
-        <div className="bg-white/20 rounded-2xl p-4 text-center space-y-1">
+      <div className="fb-side w-full max-w-sm space-y-3 pt-4">
+        <div className="fb-rank bg-white/20 rounded-2xl p-4 text-center space-y-1">
           <p className="text-base font-bold opacity-80">You are in</p>
           <p className="text-3xl font-black">{ordinalSuffix(feedback.currentRank)} place</p>
           {feedback.rankDelta > 0 && (
@@ -141,7 +141,7 @@ export const PlayerFeedbackScreen: React.FC<PlayerFeedbackScreenProps> = ({
             Total: {feedback.totalScore.toLocaleString()} pts
           </p>
         </div>
-        <p className="text-center text-sm font-semibold opacity-60 animate-pulse">
+        <p className="fb-wait text-center text-sm font-semibold opacity-60 animate-pulse">
           Waiting for host...
         </p>
       </div>

@@ -535,11 +535,11 @@
     padding-bottom: 0.5rem;
   }
   .join-logo.join-logo {
-    font-size: 1.75rem;
+    font-size: 1.5rem;
     line-height: 1.1;
   }
   .join-card.join-card {
-    padding: 0.75rem;
+    padding: 0.5rem;
   }
   .join-card.join-card > form > * + * {
     margin-top: 0.5rem;
@@ -618,6 +618,164 @@
   }
   .pq-reactions.pq-reactions {
     display: none;
+  }
+
+  /* Player feedback. The verdict, points and explanation stacked above the
+     rank card came to 447px — more than a 280px-tall screen, so the bottom of
+     the result sat below the fold. Put the verdict and the rank side by side
+     and compact both; the whole result then fits without scrolling. */
+  .fb-root.fb-root {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    justify-items: stretch;
+    gap: 0.5rem;
+    padding: 0.25rem 0.75rem;
+  }
+  .fb-main.fb-main {
+    max-width: none;
+    min-height: 0;
+    justify-content: center;
+    gap: 0.125rem;
+  }
+  .fb-main.fb-main.fb-main > * + * {
+    margin-top: 0.125rem;
+  }
+  .fb-icon.fb-icon {
+    font-size: 2.25rem;
+    line-height: 1;
+  }
+  .fb-title.fb-title {
+    font-size: 1.375rem;
+    line-height: 1.15;
+  }
+  .fb-points.fb-points {
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+  .fb-zero.fb-zero {
+    font-size: 0.75rem;
+  }
+  .fb-streak.fb-streak {
+    font-size: 0.75rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.75rem;
+  }
+  .fb-explain.fb-explain {
+    margin-top: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.75rem;
+  }
+  .fb-explain.fb-explain p:first-child {
+    margin-bottom: 0.125rem;
+  }
+  .fb-explain.fb-explain p:last-child {
+    line-height: 1.2;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .fb-side.fb-side {
+    max-width: none;
+    padding-top: 0;
+  }
+  .fb-side.fb-side.fb-side > * + * {
+    margin-top: 0.25rem;
+  }
+  .fb-rank.fb-rank {
+    padding: 0.375rem;
+    border-radius: 0.75rem;
+  }
+  .fb-rank.fb-rank.fb-rank > * + * {
+    margin-top: 0.125rem;
+  }
+  .fb-rank.fb-rank p:first-child {
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+  .fb-rank.fb-rank p:nth-child(2) {
+    font-size: 1.25rem;
+    line-height: 1.1;
+  }
+
+  /* Dialogs. The shell's 24px padding plus a panel capped at 100dvh - 1.5rem
+     is taller than the screen, which left the dialog edge 20px below the fold.
+     Trim the shell and the body so the dialog box and its content are inside
+     the viewport. */
+  .qm-modal-shell.qm-modal-shell {
+    padding: 0.25rem;
+  }
+  .qm-modal-panel.qm-modal-panel {
+    max-height: calc(100dvh - 0.5rem);
+  }
+  .qm-modal-body.qm-modal-body {
+    padding: 0.5rem 0.75rem;
+  }
+
+  /* Login dialog: the branding block and the three demo role cards are what
+     make the body taller than a 280px-tall screen. Compact them so the role
+     list needs no internal scrolling. */
+  .lm-head.lm-head {
+    margin-bottom: 0.5rem;
+  }
+  .lm-logo.lm-logo {
+    width: 2rem;
+    height: 2rem;
+    margin-bottom: 0.375rem;
+    border-radius: 0.75rem;
+  }
+  .lm-logo.lm-logo > svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .lm-head.lm-head h2 {
+    font-size: 1.125rem;
+    line-height: 1.2;
+  }
+  .lm-sub.lm-sub {
+    display: none;
+  }
+  .lm-tabs.lm-tabs {
+    margin-bottom: 0.5rem;
+  }
+  .lm-demo.lm-demo.lm-demo > * + * {
+    margin-top: 0.25rem;
+  }
+  .lm-demo.lm-demo > p {
+    display: none;
+  }
+  .lm-card.lm-card {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.75rem;
+  }
+  .lm-card.lm-card > div:first-child {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.5rem;
+  }
+  .lm-card.lm-card > div:first-child > svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  /* Join nickname step: brand header + card + host link still came to ~301px,
+     so the "OK, go!" button sat below the fold. Trim the header, the card
+     padding and the two fields. */
+  .join-head.join-head {
+    padding-top: 0;
+  }
+  .join-nick.join-nick.join-nick > form > * + * {
+    margin-top: 0.375rem;
+  }
+  .join-nick-input.join-nick-input {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    font-size: 1.125rem;
+  }
+  .join-nick-btn.join-nick-btn {
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
   }
 }
 

@@ -163,7 +163,7 @@ export const JoinScreen: React.FC<JoinScreenProps> = ({
       </div>
 
       {/* TOP: Brand Logo Header */}
-      <header className="z-10 text-center pt-2">
+      <header className="join-head z-10 text-center pt-2">
         <div className="flex items-center justify-center space-x-1.5 mb-1">
           <span className="join-logo text-4xl sm:text-5xl font-black tracking-tight text-white drop-shadow-md">
             Quiz<span className="text-amber-400">Master</span>
@@ -250,14 +250,14 @@ export const JoinScreen: React.FC<JoinScreenProps> = ({
                     onChange={(e) => setNickname(e.target.value)}
                     placeholder="Nickname"
                     autoFocus
-                    className="w-full text-center text-xl font-black py-3 px-4 rounded-xl border-2 border-slate-300 focus:border-[#46178F] focus:outline-none focus:ring-4 focus:ring-purple-200 placeholder:text-slate-300 placeholder:font-extrabold transition text-slate-900"
+                    className="join-nick-input w-full text-center text-xl font-black py-3 px-4 rounded-xl border-2 border-slate-300 focus:border-[#46178F] focus:outline-none focus:ring-4 focus:ring-purple-200 placeholder:text-slate-300 placeholder:font-extrabold transition text-slate-900"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-4 bg-[#333333] hover:bg-slate-900 active:scale-95 disabled:opacity-50 text-white font-black text-base rounded-xl transition shadow-md flex items-center justify-center space-x-2 cursor-pointer border-b-4 border-black"
+                  className="join-nick-btn w-full py-4 bg-[#333333] hover:bg-slate-900 active:scale-95 disabled:opacity-50 text-white font-black text-base rounded-xl transition shadow-md flex items-center justify-center space-x-2 cursor-pointer border-b-4 border-black"
                 >
                   <span>{loading ? 'Joining...' : 'OK, go!'}</span>
                 </button>

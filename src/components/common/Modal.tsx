@@ -43,7 +43,7 @@ export const Modal: React.FC<ModalProps> = ({
   }[maxWidth];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto overscroll-contain">
+    <div className="qm-modal-shell fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto overscroll-contain">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
@@ -55,7 +55,7 @@ export const Modal: React.FC<ModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={title || 'Dialog'}
-        className={`relative w-full ${widthClasses} my-auto max-h-[calc(100dvh-1.5rem)] flex flex-col bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden z-10 animate-in zoom-in-95 fade-in duration-200`}
+        className={`qm-modal-panel relative w-full ${widthClasses} my-auto max-h-[calc(100dvh-1.5rem)] flex flex-col bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden z-10 animate-in zoom-in-95 fade-in duration-200`}
         onClick={(e) => e.stopPropagation()}
       >
         {title && (
@@ -70,7 +70,7 @@ export const Modal: React.FC<ModalProps> = ({
             </button>
           </div>
         )}
-        <div className="p-4 sm:p-6 overflow-y-auto">{children}</div>
+        <div className="qm-modal-body p-4 sm:p-6 overflow-y-auto">{children}</div>
       </div>
     </div>
   );

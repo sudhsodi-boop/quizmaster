@@ -66,20 +66,20 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} maxWidth="md">
-      <div className="text-center mb-6">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white mx-auto mb-3 shadow-lg shadow-brand-500/25">
+      <div className="lm-head text-center mb-6">
+        <div className="lm-logo w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white mx-auto mb-3 shadow-lg shadow-brand-500/25">
           <Zap className="w-7 h-7 fill-amber-300 text-amber-300" />
         </div>
         <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
           Welcome to QuizMaster
         </h2>
-        <p className="text-sm text-slate-500 mt-1">
+        <p className="lm-sub text-sm text-slate-500 mt-1">
           {isFirebaseActive ? 'Connected to Firebase Authentication' : 'Instant local access & demo modes'}
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex bg-slate-100 p-1 rounded-xl mb-6">
+      <div className="lm-tabs flex bg-slate-100 p-1 rounded-xl mb-6">
         <button
           onClick={() => { setTab('demo'); setError(null); }}
           className={`tap-target flex-1 py-1.5 text-xs font-bold rounded-lg transition ${
@@ -130,14 +130,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
 
       {/* Instant Demo Selection */}
       {tab === 'demo' && (
-        <div className="space-y-3">
+        <div className="lm-demo space-y-3">
           <p className="text-xs font-semibold text-slate-500 mb-2">
             Select a role to start testing immediately with zero credentials required:
           </p>
 
           <button
             onClick={() => handleDemoSelect('admin')}
-            className="w-full p-3.5 border-2 border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 rounded-2xl flex items-center space-x-3 text-left transition group active:scale-[0.99]"
+            className="lm-card w-full p-3.5 border-2 border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 rounded-2xl flex items-center space-x-3 text-left transition group active:scale-[0.99]"
           >
             <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0 group-hover:bg-brand-600 group-hover:text-white transition-colors">
               <Shield className="w-5 h-5" />
@@ -153,7 +153,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
 
           <button
             onClick={() => handleDemoSelect('host')}
-            className="w-full p-3.5 border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 rounded-2xl flex items-center space-x-3 text-left transition group active:scale-[0.99]"
+            className="lm-card w-full p-3.5 border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 rounded-2xl flex items-center space-x-3 text-left transition group active:scale-[0.99]"
           >
             <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
               <Laptop className="w-5 h-5" />
@@ -166,7 +166,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
 
           <button
             onClick={() => handleDemoSelect('player')}
-            className="w-full p-3.5 border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 rounded-2xl flex items-center space-x-3 text-left transition group active:scale-[0.99]"
+            className="lm-card w-full p-3.5 border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 rounded-2xl flex items-center space-x-3 text-left transition group active:scale-[0.99]"
           >
             <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
               <Smartphone className="w-5 h-5" />
