@@ -3,7 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!--
+      width=device-width + initial-scale=1 is the standard responsive setup, and
+      viewport-fit=cover lets the safe-area insets reach CSS so the notch and
+      home indicator are handled.
+
+      No maximum-scale and no user-scalable=no: pinch zoom stays available,
+      which is both an accessibility requirement and the only way to read a
+      dense leaderboard on a phone.
+
+      interactive-widget=resizes-content makes Chrome resize the *layout*
+      viewport when the on-screen keyboard opens, so dvh shrinks and a fixed
+      dialog adapts instead of being covered by the keyboard. Browsers that do
+      not know the key ignore it; iOS Safari is handled in src/utils/viewport.ts.
+    -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <meta name="theme-color" content="#46178F" />
     <title>QuizMaster - Interactive Live Quiz Platform</title>
     <!-- Google Fonts -->

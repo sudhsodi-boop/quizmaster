@@ -606,3 +606,56 @@
     min-height: 100dvh;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   On-screen keyboard and the visual viewport.
+
+   Chrome Android is told to resize the layout viewport for the keyboard (see
+   the viewport meta tag), so dvh shrinks and dialogs adapt on their own. iOS
+   Safari never resizes the layout viewport: only the visual viewport shrinks,
+   so a dialog capped at 90dvh keeps its full height and its lower half sits
+   behind the keyboard.
+
+   --qm-vvh is the measured visual height, published by src/utils/viewport.ts,
+   and html.qm-kb is set while the keyboard is up. Both are inert on a desktop,
+   where the visual viewport equals the window.
+
+   The doubled attribute selector is deliberate: Tailwind emits max-h
+   utilities in @layer utilities, which beats a plain attribute selector on
+   source order, and this rule has to win while the keyboard is open.
+   --------------------------------------------------------------------------- */
+html.qm-kb [aria-modal='true'][aria-modal='true'] {
+  max-height: calc(var(--qm-vvh, 100dvh) - 1rem);
+}
+
+/* While the keyboard is up the bottom tab bar would sit directly on top of the
+   focused field on Android, where the layout viewport has already shrunk. */
+html.qm-kb .qm-tabbar {
+  display: none;
+}
+html.qm-kb .qm-tabbar-spacer {
+  height: 0;
+}
+
+/* A focused field must never end up under the keyboard, even when the browser
+   scrolls it into view itself. */
+input,
+textarea,
+select,
+[contenteditable='true'] {
+  scroll-margin-block: 5rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Hover-only affordances.
+
+   Tailwind's hover: variants are not wrapped in @media (hover: hover) by
+   default, so a control revealed with group-hover is invisible until the first
+   tap on a touch screen and on a phone in desktop mode. Anything that is only
+   discoverable by hovering is shown outright where there is no hover.
+   --------------------------------------------------------------------------- */
+@media (hover: none), (pointer: coarse) {
+  .qm-hover-reveal {
+    opacity: 1;
+  }
+}

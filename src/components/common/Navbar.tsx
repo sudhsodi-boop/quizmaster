@@ -214,7 +214,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile bottom tab bar */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 safe-bottom"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 safe-bottom qm-tabbar"
         aria-label="Primary"
       >
         <div className="grid grid-cols-4">
@@ -255,7 +255,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
         </div>
       </nav>
-      <div className="tabbar-spacer md:hidden h-[52px] safe-bottom" aria-hidden="true" />
+      <div className="tabbar-spacer md:hidden h-[52px] safe-bottom qm-tabbar-spacer" aria-hidden="true" />
     </>
   );
 };

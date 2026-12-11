@@ -333,7 +333,7 @@ export const HostLobby: React.FC<HostLobbyProps> = ({
                   <button
                     onClick={() => handleKick(p.id)}
                     title={`Kick ${p.nickname}`}
-                    className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-600 transition"
+                    className="opacity-0 group-hover:opacity-100 qm-hover-reveal p-1 text-slate-400 hover:text-rose-600 transition"
                   >
                     <UserX className="w-4 h-4" />
                   </button>
