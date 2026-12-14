@@ -205,110 +205,130 @@
 
 /* -------------------------------------------------------------
    KAHOOT OFFICIAL ANIMATED CHARACTER MOTION ENGINE
-   - "Ready to Play" playful hand gesture loop
-   - Natural blinking eyes (open -> blink -> open)
-   - Grooving athletic torso bounce & head bob
-   - Cheering victory arms celebration loop (for Leaderboard & Podium)
-   - Spirit of Quiz intense warmup ready-to-compete stance
+   - Join / Idle (~1.33s): grounded breathing bob, expressive left-hand wave,
+     and smooth natural upper-eyelid blink (~2.8s cycle)
+   - Win / Leaderboard Cheer (~0.92s): celebratory pop-in + continuous harmonic
+     pendulum sway with raised victory peace-sign hands beside the head
+   - Spirit of Quiz: intense pre-question warmup bounce & fist pumps
    ------------------------------------------------------------- */
 @keyframes kahoot-idle-body {
   0%, 100% {
     transform: translateY(0px) scale(1, 1);
   }
   50% {
-    transform: translateY(4.5px) scale(1.025, 0.965);
+    transform: translateY(3.8px) scale(1.022, 0.972);
   }
 }
 
 @keyframes kahoot-head-bob {
   0%, 100% {
-    transform: translateY(0px) rotate(0deg);
+    transform: translateY(0px) rotate(-0.5deg);
   }
   50% {
-    transform: translateY(2.5px) rotate(1.5deg);
+    transform: translateY(2.2px) rotate(0.7deg);
   }
 }
 
-/* Left Hand & Arm "Ready to Play" gesture */
+/* Left Hand & Arm welcoming wave when waiting in lobby / join */
 @keyframes kahoot-ready-left-hand {
   0%, 100% {
     transform: rotate(0deg) translateY(0px);
   }
-  30% {
-    transform: rotate(-10deg) translateY(-3px) scale(1.03);
+  42% {
+    transform: rotate(-7deg) translateY(-3.5px);
   }
-  60% {
-    transform: rotate(6deg) translateY(2px) scale(0.98);
+  75% {
+    transform: rotate(3deg) translateY(1.5px);
   }
 }
 
-/* Right Hand & Arm "Ready to Play" gesture */
+/* Right Hand & Arm subtle counter-breathing float */
 @keyframes kahoot-ready-right-hand {
   0%, 100% {
     transform: rotate(0deg) translateY(0px);
   }
-  30% {
-    transform: rotate(10deg) translateY(-3px) scale(1.03);
-  }
-  60% {
-    transform: rotate(-6deg) translateY(2px) scale(0.98);
+  48% {
+    transform: rotate(2.5deg) translateY(-1.5px);
   }
 }
 
 /* -------------------------------------------------------------
-   CHEERING & CELEBRATION MOTION (Leaderboard & Podium)
-   - Whole character jumps energetically while waving both arms high
+   CHEERING & VICTORY CELEBRATION MOTION (Leaderboard & Podium)
+   - Crisp pop-in entrance followed by smooth harmonic side-to-side sway
+     with raised hands waving beside the head (no face overlap)
    ------------------------------------------------------------- */
-@keyframes kahoot-cheer-jump {
-  0%, 100% {
-    transform: translateY(0px) scale(1, 1);
+@keyframes kahoot-cheer-pop {
+  0% {
+    transform: translateY(14px) scale(0.86);
   }
-  20% {
-    transform: translateY(4px) scale(1.04, 0.94);
+  65% {
+    transform: translateY(-4px) scale(1.05);
   }
-  50% {
-    transform: translateY(-16px) scale(0.96, 1.05);
-  }
-  80% {
-    transform: translateY(2px) scale(1.03, 0.96);
+  100% {
+    transform: translateY(0px) scale(1);
   }
 }
 
 @keyframes kahoot-cheer-body {
   0%, 100% {
-    transform: translateY(0px) rotate(0deg);
+    transform: rotate(-7.5deg) translateY(1.5px) scale(1.01, 0.99);
+  }
+  12.5%, 87.5% {
+    transform: rotate(-5.3deg) translateY(-0.5px);
+  }
+  25%, 75% {
+    transform: rotate(0deg) translateY(-2.5px) scale(0.99, 1.02);
+  }
+  37.5%, 62.5% {
+    transform: rotate(5.3deg) translateY(-0.5px);
   }
   50% {
-    transform: translateY(-2px) rotate(-2deg);
+    transform: rotate(7.5deg) translateY(1.5px) scale(1.01, 0.99);
   }
 }
 
-/* Left arm points down-left (-X, +Y); positive deg rotates CLOCKWISE up into cheer V */
 @keyframes kahoot-cheer-left-arm {
   0%, 100% {
-    transform: rotate(92deg) scale(1.05);
+    transform: rotate(-5deg) translateY(1px);
+  }
+  25%, 75% {
+    transform: rotate(2deg) translateY(-2.5px);
   }
   50% {
-    transform: rotate(122deg) scale(1.1);
+    transform: rotate(7deg) translateY(0px);
   }
 }
 
-/* Right arm points down-right (+X, +Y); negative deg rotates COUNTER-CLOCKWISE up into cheer V */
 @keyframes kahoot-cheer-right-arm {
   0%, 100% {
-    transform: rotate(-92deg) scale(1.05);
+    transform: rotate(-7deg) translateY(0px);
+  }
+  25%, 75% {
+    transform: rotate(-2deg) translateY(-2.5px);
   }
   50% {
-    transform: rotate(-122deg) scale(1.1);
+    transform: rotate(5deg) translateY(1px);
   }
 }
 
 @keyframes kahoot-cheer-head {
   0%, 100% {
-    transform: translateY(0px) rotate(0deg) scale(1);
+    transform: rotate(-3deg) translateY(0.5px);
+  }
+  25%, 75% {
+    transform: rotate(0deg) translateY(-2px);
   }
   50% {
-    transform: translateY(-4px) rotate(3deg) scale(1.04);
+    transform: rotate(3deg) translateY(0.5px);
+  }
+}
+
+@keyframes kahoot-cheer-legs {
+  0%, 100% {
+    transform: scaleY(0.95);
+  }
+  50% {
+    transform: scaleY(1.02);
   }
 }
 
@@ -360,72 +380,75 @@
     transform: scaleY(1);
   }
   50% {
-    transform: scaleY(0.94);
+    transform: scaleY(0.955);
   }
 }
 
-/* Periodic natural eye blink cycle (blinks briefly every ~3.5 seconds) */
-@keyframes kahoot-eye-blink {
-  0%, 92%, 98%, 100% {
-    transform: scaleY(1);
-    opacity: 1;
+/* Natural upper-eyelid blink curtain (~280ms close-open every ~2.8s) */
+@keyframes kahoot-eyelid-blink {
+  0%, 88%, 100% {
+    transform: translateY(-32px);
   }
-  95% {
-    transform: scaleY(0.08);
-    opacity: 0.95;
+  92.5%, 94.5% {
+    transform: translateY(0px);
   }
 }
 
-/* Standard Ready/Idle Classes */
+/* Standard Ready / Join Idle Classes */
 .anim-kahoot-body {
-  animation: kahoot-idle-body 1.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-  transform-origin: 100px 145px;
+  animation: kahoot-idle-body 1.33s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  transform-origin: 100px 148px;
 }
 
 .anim-kahoot-head {
-  animation: kahoot-head-bob 1.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-  transform-origin: 100px 95px;
+  animation: kahoot-head-bob 1.33s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  transform-origin: 100px 108px;
 }
 
 .anim-kahoot-left-arm {
-  animation: kahoot-ready-left-hand 1.2s ease-in-out infinite;
+  animation: kahoot-ready-left-hand 1.33s ease-in-out infinite;
   transform-origin: 76px 118px;
 }
 
 .anim-kahoot-right-arm {
-  animation: kahoot-ready-right-hand 1.2s ease-in-out infinite;
+  animation: kahoot-ready-right-hand 1.33s ease-in-out infinite;
   transform-origin: 124px 118px;
 }
 
 .anim-kahoot-legs {
-  animation: kahoot-leg-compress 1.2s ease-in-out infinite;
-  transform-origin: 100px 185px;
+  animation: kahoot-leg-compress 1.33s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  transform-origin: 100px 183px;
 }
 
 /* Cheering Celebration Classes */
-.anim-kahoot-cheer-jump {
-  animation: kahoot-cheer-jump 0.68s cubic-bezier(0.3, 0.1, 0.4, 1) infinite;
-  transform-origin: 100px 180px;
+.anim-kahoot-cheer-pop {
+  animation: kahoot-cheer-pop 0.42s cubic-bezier(0.22, 1.28, 0.36, 1) 1 both;
+  transform-origin: 100px 182px;
 }
 
 .anim-kahoot-cheer-body {
-  animation: kahoot-cheer-body 0.68s ease-in-out infinite;
-  transform-origin: 100px 145px;
+  animation: kahoot-cheer-body 0.92s linear infinite;
+  transform-origin: 100px 146px;
 }
 
 .anim-kahoot-cheer-head {
-  animation: kahoot-cheer-head 0.68s ease-in-out infinite;
-  transform-origin: 100px 95px;
+  animation: kahoot-cheer-head 0.92s linear infinite;
+  transform-origin: 100px 106px;
 }
 
 .anim-kahoot-cheer-left-arm {
-  animation: kahoot-cheer-left-arm 0.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  transform-origin: 76px 118px;
+  animation: kahoot-cheer-left-arm 0.92s linear infinite;
+  transform-origin: 74px 116px;
 }
 
 .anim-kahoot-cheer-right-arm {
-  animation: kahoot-cheer-right-arm 0.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  transform-origin: 124px 118px;
+  animation: kahoot-cheer-right-arm 0.92s linear infinite;
+  transform-origin: 126px 116px;
+}
+
+.anim-kahoot-cheer-legs {
+  animation: kahoot-cheer-legs 0.46s ease-in-out infinite;
+  transform-origin: 100px 183px;
 }
 
 /* Spirit of Quiz Ready Warmup Classes */
@@ -454,9 +477,8 @@
   transform-origin: 124px 118px;
 }
 
-.anim-kahoot-eyes {
-  animation: kahoot-eye-blink 3.6s ease-in-out infinite;
-  transform-origin: 100px 78px;
+.anim-kahoot-eyelid {
+  animation: kahoot-eyelid-blink 2.8s ease-in-out infinite;
 }
 
 /* ---------------------------------------------------------------------------

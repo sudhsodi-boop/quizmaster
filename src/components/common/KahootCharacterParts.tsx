@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { createContext, useContext, useId } from 'react';
 
 export type KahootCharacterId =
   | 'sun'
@@ -176,6 +176,45 @@ export const KAHOOT_ACCESSORIES_LIST: AccessoryItem[] = [
   { id: 'none', name: 'None' },
 ];
 
+const EYELID_COLORS: Record<KahootCharacterId, string> = {
+  sun: '#F59E0B',
+  snowball: '#BFDBFE',
+  koala: '#E5940A',
+  moose: '#853D2C',
+  pug: '#B88450',
+  cat: '#EA7921',
+  mouse: '#B87A3D',
+  bunny: '#8B8581',
+  fox: '#D94B06',
+  wolf: '#7C8EA3',
+  raccoon: '#0F172A',
+  panda: '#0F172A',
+  snake: '#4D7C0F',
+  frog: '#65A30D',
+  eagle: '#E7E5E4',
+  owl: '#EAB308',
+  chick: '#EAB308',
+  parrot: '#0284C7',
+  penguin: '#E2E8F0',
+  polarbear: '#CBD5E1',
+  camel: '#D97706',
+  tiger: '#EA580C',
+  bear: '#7A8B9E',
+  llama: '#B45309',
+  horse: '#7C2D12',
+  unicorn: '#E2E8F0',
+  dragon: '#65A30D',
+  monster: '#EA580C',
+  elf: '#F9A8D4',
+  brain: '#F43F5E',
+  scarecrow: '#F59E0B',
+  zombie: '#0369A1',
+  skull: '#0F172A',
+  earth: '#0284C7',
+};
+
+const EyelidColorContext = createContext<string>('#E5940A');
+
 interface EyesProps {
   animateEyes?: boolean;
   lx?: number;
@@ -184,6 +223,7 @@ interface EyesProps {
   irisColor?: string;
   eyeRx?: number;
   eyeRy?: number;
+  eyelidColor?: string;
 }
 
 const CartoonEyes: React.FC<EyesProps> = ({
@@ -194,23 +234,66 @@ const CartoonEyes: React.FC<EyesProps> = ({
   irisColor = '#451A03',
   eyeRx = 10,
   eyeRy = 12.5,
-}) => (
-  <g className={animateEyes ? 'anim-kahoot-eyes' : ''}>
-    <ellipse cx={lx} cy={y} rx={eyeRx} ry={eyeRy} fill="#FFFFFF" stroke="#451A03" strokeWidth="1.8" />
-    <circle cx={lx + 1.5} cy={y + 1} r={eyeRx * 0.56} fill={irisColor} />
-    <circle cx={lx - 1} cy={y - 2} r={eyeRx * 0.24} fill="#FFFFFF" />
+  eyelidColor,
+}) => {
+  const clipId = useId();
+  const contextLidColor = useContext(EyelidColorContext);
+  const lidColor = eyelidColor || contextLidColor;
+  const lidH = eyeRy * 2 + 4;
+  const lidY = y - eyeRy - 2;
 
-    <ellipse cx={rx} cy={y} rx={eyeRx} ry={eyeRy} fill="#FFFFFF" stroke="#451A03" strokeWidth="1.8" />
-    <circle cx={rx - 1.5} cy={y + 1} r={eyeRx * 0.56} fill={irisColor} />
-    <circle cx={rx - 3.5} cy={y - 2} r={eyeRx * 0.24} fill="#FFFFFF" />
-  </g>
-);
+  return (
+    <g>
+      {animateEyes && (
+        <defs>
+          <clipPath id={clipId}>
+            <ellipse cx={lx} cy={y} rx={eyeRx + 0.5} ry={eyeRy + 0.5} />
+            <ellipse cx={rx} cy={y} rx={eyeRx + 0.5} ry={eyeRy + 0.5} />
+          </clipPath>
+        </defs>
+      )}
+
+      {/* Open sclera & irises stay steady while upper eyelids sweep down naturally */}
+      <ellipse cx={lx} cy={y} rx={eyeRx} ry={eyeRy} fill="#FFFFFF" stroke="#451A03" strokeWidth="1.8" />
+      <circle cx={lx + 1.5} cy={y + 1} r={eyeRx * 0.56} fill={irisColor} />
+      <circle cx={lx - 1} cy={y - 2} r={eyeRx * 0.24} fill="#FFFFFF" />
+
+      <ellipse cx={rx} cy={y} rx={eyeRx} ry={eyeRy} fill="#FFFFFF" stroke="#451A03" strokeWidth="1.8" />
+      <circle cx={rx - 1.5} cy={y + 1} r={eyeRx * 0.56} fill={irisColor} />
+      <circle cx={rx - 3.5} cy={y - 2} r={eyeRx * 0.24} fill="#FFFFFF" />
+
+      {animateEyes && (
+        <g clipPath={`url(#${clipId})`}>
+          <g className="anim-kahoot-eyelid">
+            <rect x={lx - eyeRx - 2} y={lidY} width={eyeRx * 2 + 4} height={lidH} fill={lidColor} />
+            <path
+              d={`M ${lx - eyeRx - 1} ${lidY + lidH - 1} Q ${lx} ${lidY + lidH + 2.5} ${lx + eyeRx + 1} ${lidY + lidH - 1}`}
+              fill="none"
+              stroke="#451A03"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+            <rect x={rx - eyeRx - 2} y={lidY} width={eyeRx * 2 + 4} height={lidH} fill={lidColor} />
+            <path
+              d={`M ${rx - eyeRx - 1} ${lidY + lidH - 1} Q ${rx} ${lidY + lidH + 2.5} ${rx + eyeRx + 1} ${lidY + lidH - 1}`}
+              fill="none"
+              stroke="#451A03"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+          </g>
+        </g>
+      )}
+    </g>
+  );
+};
 
 export const CharacterHeadSvg: React.FC<{
   character: KahootCharacterId;
   animateEyes?: boolean;
 }> = ({ character, animateEyes = false }) => {
-  switch (character) {
+  const renderHead = () => {
+    switch (character) {
     case 'sun':
       return (
         <g>
@@ -781,7 +864,14 @@ export const CharacterHeadSvg: React.FC<{
           <path d="M 88 94 Q 100 102 112 94" fill="none" stroke="#0F172A" strokeWidth="2.8" strokeLinecap="round" />
         </g>
       );
-  }
+    }
+  };
+
+  return (
+    <EyelidColorContext.Provider value={EYELID_COLORS[character]}>
+      {renderHead()}
+    </EyelidColorContext.Provider>
+  );
 };
 
 export const AccessorySvg: React.FC<{ accessory: KahootAccessoryId }> = ({ accessory }) => {

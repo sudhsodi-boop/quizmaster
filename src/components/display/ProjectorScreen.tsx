@@ -281,7 +281,7 @@ export const ProjectorScreen: React.FC<ProjectorScreenProps> = ({ pin }) => {
             <div className="flex flex-wrap justify-center gap-3 max-w-5xl">
               {participants.slice(0, 12).map((p) => (
                 <div key={p.id} className="flex items-center gap-2 bg-white text-slate-900 rounded-xl px-3 py-1.5 shadow-lg">
-                  <FullBodyKahootCharacter avatarKey={p.avatar} size="sm" animate={false} />
+                  <FullBodyKahootCharacter avatarKey={p.avatar} size="sm" animate={true} />
                   <span className="font-black text-sm max-w-[7.5rem] truncate">{p.nickname}</span>
                 </div>
               ))}
@@ -408,7 +408,7 @@ export const ProjectorScreen: React.FC<ProjectorScreenProps> = ({ pin }) => {
                     }`}>
                       {entry.rank}
                     </div>
-                    <FullBodyKahootCharacter avatarKey={entry.avatar} size="md" animate={false} />
+                    <FullBodyKahootCharacter avatarKey={entry.avatar} size="md" animate={true} pose="cheer" />
                     <span className="text-xl md:text-2xl font-black">{entry.nickname}</span>
                   </div>
                   <span className="text-2xl md:text-3xl font-black font-mono">{entry.score.toLocaleString()}</span>
@@ -440,7 +440,7 @@ export const ProjectorScreen: React.FC<ProjectorScreenProps> = ({ pin }) => {
                 };
                 return (
                   <div key={rank} className="flex-1 flex flex-col items-center">
-                    <FullBodyKahootCharacter avatarKey={entry.avatar} size="lg" animate={rank === 1} pose="cheer" />
+                    <FullBodyKahootCharacter avatarKey={entry.avatar} size="lg" animate={true} pose="cheer" />
                     <div className="text-lg font-black mt-2">{entry.nickname}</div>
                     <div className="text-sm font-black font-mono text-purple-200 mb-2">{entry.score.toLocaleString()} pts</div>
                     <div className={`w-full ${heights[rank]} ${colors[rank]} rounded-t-2xl flex items-start justify-center pt-4 text-4xl font-black shadow-2xl`}>
