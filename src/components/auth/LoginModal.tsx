@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Modal } from '../common/Modal';
 import { useAuth } from '../../context/AuthContext';
 import { accountService } from '../../services/accountService';
-import { Zap, Shield, Laptop, Smartphone, Mail, Lock, User, AlertCircle, KeyRound } from 'lucide-react';
+import { Zap, Shield, Laptop, Smartphone, Mail, Lock, User, AlertCircle, KeyRound, GraduationCap, Presentation, Chrome } from 'lucide-react';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -10,7 +10,7 @@ interface LoginModalProps {
 }
 
 export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
-  const { loginAsDemo, loginWithEmail, registerWithEmail, isFirebaseActive } = useAuth();
+  const { loginAsDemo, loginWithEmail, registerWithEmail, loginWithGoogle, isFirebaseActive } = useAuth();
   const inviteToken = typeof window !== 'undefined'
     ? new URLSearchParams(window.location.search).get('invite') || undefined
     : undefined;
@@ -21,10 +21,30 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
   const [recoveryCode, setRecoveryCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [rememberMe, setRememberMe] = useState(true);
+  const [role, setRole] = useState<'player' | 'host' | 'admin'>('player');
 
-  const handleDemoSelect = (role: 'admin' | 'host' | 'player') => {
-    loginAsDemo(role);
+  const handleDemoSelect = (selectedRole: 'admin' | 'host' | 'player') => {
+    loginAsDemo(selectedRole);
     onClose();
+  };
+
+  const handleGoogleSignIn = async () => {
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await loginWithGoogle();
+      if (res.success) {
+        onClose();
+      } else {
+        setError(res.error || 'Google sign-in failed');
+      }
+    } catch (err: unknown) {
+      const error = err as Error;
+      setError(error.message || 'Google sign-in failed');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
@@ -36,6 +56,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
       if (tab === 'login') {
         const res = await loginWithEmail(email, password);
         if (res.success) {
+          if (!rememberMe) {
+            // Session-only: clear persistence on unload via sessionStorage semantics
+            try { sessionStorage.setItem('qm_session_only', '1'); } catch { /* ignore */ }
+          }
           onClose();
         } else {
           setError(res.error || 'Failed to sign in');
@@ -114,6 +138,17 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
         </button>
       </div>
 
+      {isFirebaseActive && (
+        <button
+          onClick={handleGoogleSignIn}
+          className={`tap-target flex-1 py-1.5 text-xs font-bold rounded-lg transition hover:bg-brand-50/50 text-slate-800`}
+          title="Sign in with Google"
+        >
+          <Chrome className="w-4 h-4 fill-brand-600 text-brand-300 mr-1" />
+          Google
+        </button>
+      )}
+
       {inviteToken && (
         <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs font-bold flex items-center space-x-2">
           <KeyRound className="w-4 h-4 shrink-0 text-emerald-600" />
@@ -137,7 +172,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
 
           <button
             onClick={() => handleDemoSelect('admin')}
-            className="lm-card w-full p-3.5 border-2 border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 rounded-2xl flex items-center space-x-3 text-left transition group active:scale-[0.99]"
+            className={`lm-card w-full p-3.5 border-2 border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 rounded-2xl flex items-center space-x-3 text-left transition group active:scale-[0.99] ${role === 'admin' ? 'border-brand-600' : ''}` }
           >
             <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0 group-hover:bg-brand-600 group-hover:text-white transition-colors">
               <Shield className="w-5 h-5" />
@@ -153,7 +188,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
 
           <button
             onClick={() => handleDemoSelect('host')}
-            className="lm-card w-full p-3.5 border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 rounded-2xl flex items-center space-x-3 text-left transition group active:scale-[0.99]"
+            className={`lm-card w-full p-3.5 border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 rounded-2xl flex items-center space-x-3 text-left transition group active:scale-[0.99] ${role === 'host' ? 'border-brand-600' : ''}` }
           >
             <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
               <Laptop className="w-5 h-5" />
@@ -166,7 +201,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
 
           <button
             onClick={() => handleDemoSelect('player')}
-            className="lm-card w-full p-3.5 border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 rounded-2xl flex items-center space-x-3 text-left transition group active:scale-[0.99]"
+            className={`lm-card w-full p-3.5 border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 rounded-2xl flex items-center space-x-3 text-left transition group active:scale-[0.99] ${role === 'player' ? 'border-brand-600' : ''}` }
           >
             <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
               <Smartphone className="w-5 h-5" />
@@ -227,6 +262,15 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition"
               />
+            </div>
+            <div className="flex items-center space-x-2 mt-1">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="rounded border-slate-400 w-4 h-4 focus:ring-brand-500"
+              />
+              <span className="text-xs text-slate-600">Remember Me</span>
             </div>
           </div>
 

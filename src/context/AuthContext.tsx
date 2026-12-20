@@ -7,7 +7,9 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signOut as fbSignOut,
-  onAuthStateChanged
+  onAuthStateChanged,
+  signInWithPopup,
+  GoogleAuthProvider
 } from 'firebase/auth';
 
 interface AuthContextType {
@@ -22,6 +24,7 @@ interface AuthContextType {
     name: string,
     invitationToken?: string
   ) => Promise<{ success: boolean; error?: string }>;
+  loginWithGoogle: () => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   isFirebaseActive: boolean;
   /** True when the QuizMaster API (accounts/drafts/reports) is reachable. */
@@ -33,6 +36,8 @@ interface AuthContextType {
   revokeSession: (id: string) => Promise<void>;
   createRecoveryCode: () => Promise<string | null>;
   refreshServerStatus: () => Promise<void>;
+  /** Remember me token expiration (days). Default 30. */
+  rememberMeDays: number;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -144,6 +149,41 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { success: false, error: result.error || 'Sign-in failed' };
   };
 
+  const loginWithGoogle = async () => {
+    if (!isFirebaseConfigured || !auth) {
+      const result = await accountService.login('', '');
+      if (result.success && result.account) {
+        const mapped = mapAccount(result.account);
+        setUser(mapped);
+        storageService.setCurrentUser(mapped);
+        setHasServerAccounts(true);
+        setServerAuthAvailable(true);
+        return { success: true };
+      }
+      return { success: false, error: 'Google sign-in requires Firebase configuration or server auth.' };
+    }
+
+    try {
+      const result = await signInWithPopup(auth, new GoogleAuthProvider());
+      const cred = result.user;
+      const mappedUser: User = {
+        id: cred.uid,
+        email: cred.email || 'user@quizmaster.io',
+        displayName: cred.displayName || cred.email?.split('@')[0] || 'Quiz Host',
+        role: 'admin',
+        photoURL: cred.photoURL || undefined,
+      };
+      setUser(mappedUser);
+      storageService.setCurrentUser(mappedUser);
+      setHasServerAccounts(true);
+      setServerAuthAvailable(true);
+      return { success: true };
+    } catch (err: unknown) {
+      const error = err as Error;
+      return { success: false, error: error.message || 'Google sign-in failed' };
+    }
+  };
+
   const registerWithEmail = async (email: string, pass: string, name: string, invitationToken?: string) => {
     if (isFirebaseConfigured && auth) {
       try {
@@ -214,6 +254,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loginAsDemo,
         loginWithEmail,
         registerWithEmail,
+        loginWithGoogle,
         logout,
         isFirebaseActive: isFirebaseConfigured,
         serverAuthAvailable,
@@ -223,6 +264,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         revokeSession: (id: string) => accountService.revokeSession(id),
         createRecoveryCode: () => accountService.createRecoveryCode(),
         refreshServerStatus,
+        rememberMeDays: 30,
       }}
     >
       {children}
